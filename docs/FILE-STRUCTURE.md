@@ -1,0 +1,653 @@
+# MapMyDay File Structure
+
+**What this is:** a map of every folder and file in the MapMyDay project, what goes in each one, and the guide step and week when you fill it.
+
+**How to use it:** before you start a step in `01-PROJECT-GUIDE.md`, find the files for that step here (Part 4 lists them by week). Each code file already holds a three-line comment with the same information. You write the real code under that comment.
+
+Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `github.com/shashindu007/MapMyDay`)
+
+---
+
+## 1. The whole tree
+
+104 files today. Folders are listed first.
+
+```text
+MapMyDay/
+|-- .github/
+|   `-- workflows/
+|       `-- README.md
+|-- client/
+|   |-- public/
+|   |   |-- _headers
+|   |   `-- _redirects
+|   |-- src/
+|   |   |-- api/
+|   |   |   |-- analytics.js
+|   |   |   |-- auth.js
+|   |   |   |-- categories.js
+|   |   |   |-- client.js
+|   |   |   |-- routines.js
+|   |   |   |-- schedules.js
+|   |   |   |-- tasks.js
+|   |   |   `-- wallet.js
+|   |   |-- components/
+|   |   |   |-- common/
+|   |   |   |   |-- AppShell.jsx
+|   |   |   |   |-- Button.jsx
+|   |   |   |   |-- ConfirmDialog.jsx
+|   |   |   |   |-- Input.jsx
+|   |   |   |   |-- NotificationBell.jsx
+|   |   |   |   |-- ProtectedRoute.jsx
+|   |   |   |   `-- Spinner.jsx
+|   |   |   |-- focus/
+|   |   |   |   `-- FocusPanel.jsx
+|   |   |   |-- schedule/
+|   |   |   |   `-- ScheduleEditor.jsx
+|   |   |   |-- tasks/
+|   |   |   |   `-- TaskCard.jsx
+|   |   |   `-- wallet/
+|   |   |       `-- SpendingCalendar.jsx
+|   |   |-- context/
+|   |   |   |-- AuthContext.jsx
+|   |   |   |-- FocusContext.jsx
+|   |   |   |-- NotificationContext.jsx
+|   |   |   |-- RoutineContext.jsx
+|   |   |   |-- ScheduleContext.jsx
+|   |   |   |-- ScheduleEditorContext.jsx
+|   |   |   |-- TaskContext.jsx
+|   |   |   |-- ThemeContext.jsx
+|   |   |   |-- ToastContext.jsx
+|   |   |   `-- WalletContext.jsx
+|   |   |-- hooks/
+|   |   |   |-- useFocusEngine.js
+|   |   |   |-- useNotificationEngine.js
+|   |   |   `-- useTodayItems.js
+|   |   |-- pages/
+|   |   |   |-- Analytics.jsx
+|   |   |   |-- Dashboard.jsx
+|   |   |   |-- FocusMetrics.jsx
+|   |   |   |-- Login.jsx
+|   |   |   |-- Register.jsx
+|   |   |   |-- Routines.jsx
+|   |   |   |-- Settings.jsx
+|   |   |   |-- Tasks.jsx
+|   |   |   |-- Today.jsx
+|   |   |   |-- Wallet.jsx
+|   |   |   `-- Week.jsx
+|   |   |-- styles/
+|   |   |   |-- base.css
+|   |   |   `-- tokens.css
+|   |   `-- utils/
+|   |       |-- dates.js
+|   |       |-- dayItems.js
+|   |       |-- money.js
+|   |       |-- notificationRules.js
+|   |       `-- storage.js
+|   `-- .env.example
+|-- docs/
+|   |-- 01-PROJECT-GUIDE.md
+|   |-- 02-LEARNING-AREAS.md
+|   |-- 03-SIX-WEEK-PLAN.md
+|   |-- FILE-STRUCTURE.md
+|   |-- LEARNING-LOG.md
+|   |-- MapMyDay-Learning-and-6-Week-Plan.pdf
+|   `-- MapMyDay-Rebuild-Guide.pdf
+|-- server/
+|   |-- src/
+|   |   |-- config/
+|   |   |   |-- db.js
+|   |   |   `-- env.js
+|   |   |-- controllers/
+|   |   |   |-- analyticsController.js
+|   |   |   |-- authController.js
+|   |   |   |-- categoryController.js
+|   |   |   |-- routineController.js
+|   |   |   |-- scheduleController.js
+|   |   |   |-- taskController.js
+|   |   |   `-- walletController.js
+|   |   |-- middleware/
+|   |   |   |-- auth.js
+|   |   |   |-- errorHandler.js
+|   |   |   |-- rateLimit.js
+|   |   |   `-- validate.js
+|   |   |-- models/
+|   |   |   |-- Budget.js
+|   |   |   |-- Category.js
+|   |   |   |-- Expense.js
+|   |   |   |-- FocusSession.js
+|   |   |   |-- RoutineInstance.js
+|   |   |   |-- RoutineTemplate.js
+|   |   |   |-- ScheduleTask.js
+|   |   |   |-- Task.js
+|   |   |   `-- User.js
+|   |   |-- routes/
+|   |   |   |-- analyticsRoutes.js
+|   |   |   |-- authRoutes.js
+|   |   |   |-- categoryRoutes.js
+|   |   |   |-- routineRoutes.js
+|   |   |   |-- scheduleRoutes.js
+|   |   |   |-- taskRoutes.js
+|   |   |   `-- walletRoutes.js
+|   |   |-- services/
+|   |   |   |-- routineService.js
+|   |   |   |-- scheduleService.js
+|   |   |   |-- statsService.js
+|   |   |   `-- walletService.js
+|   |   |-- utils/
+|   |   |   |-- AppError.js
+|   |   |   |-- dates.js
+|   |   |   |-- status.js
+|   |   |   `-- time.js
+|   |   |-- app.js
+|   |   `-- server.js
+|   |-- tests/
+|   |   `-- README.md
+|   `-- .env.example
+|-- .gitignore
+`-- README.md
+```
+
+## 2. What each folder is for
+
+| Folder | Purpose |
+|---|---|
+| `.github/workflows/` | GitHub Actions workflow files. |
+| `docs/` | Guides, PDFs and your learning log. |
+| `server/` | The API: Node.js, Express and MongoDB. |
+| `server/tests/` | Automatic API tests (supertest). |
+| `server/src/` | All server code. |
+| `server/src/config/` | Reads settings and connects to the database. |
+| `server/src/middleware/` | Functions that run before a route: auth, validation, limits, errors. |
+| `server/src/models/` | Mongoose schemas: the shape, limits and indexes of the data. |
+| `server/src/controllers/` | Read the request, call a service or model, send the response. |
+| `server/src/services/` | The rules of the app that touch more than one model. Never use req or res here. |
+| `server/src/routes/` | Connect each URL to its middleware and controller. |
+| `server/src/utils/` | Small helpers used everywhere. |
+| `client/` | The website: React built with Vite. |
+| `client/public/` | Files copied to the live site as they are. |
+| `client/src/` | All client code. |
+| `client/src/api/` | One file per server module. Only these files call axios. |
+| `client/src/context/` | Shared data for many pages. |
+| `client/src/hooks/` | Custom hooks: logic shared by several components. |
+| `client/src/pages/` | One component per route (address). |
+| `client/src/components/` | Reusable pieces of the screen. |
+| `client/src/components/common/` | Pieces used on many pages. |
+| `client/src/components/tasks/` | Task and slot cards. |
+| `client/src/components/schedule/` | The schedule editor. |
+| `client/src/components/focus/` | The focus timer controls. |
+| `client/src/components/wallet/` | Wallet-only pieces. |
+| `client/src/utils/` | Pure functions with no React and no network. Easy to test. |
+| `client/src/styles/` | Design tokens and page-wide CSS. |
+
+**Where does new code go?** A rule about the data ("slots cannot overlap") goes in a **service**. Reading the request and sending the response goes in a **controller**. A calculation with no React and no network goes in **client/src/utils**. Logic that two components share goes in a **hook**.
+
+## 3. Every file
+
+**Step** is the step in `01-PROJECT-GUIDE.md`. **Week** is the week in `03-SIX-WEEK-PLAN.md`.
+
+### Project root
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `.gitignore` | Keeps node_modules, .env, dist and backups out of Git. | 1.1 | 1 |
+| `README.md` | Short project intro. You rewrite it in your own words. | 6.9 | 6 |
+
+### `.github/workflows/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `README.md` | Placeholder. You create ci.yml in this folder. | 6.6 | 6 |
+
+### `docs/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `01-PROJECT-GUIDE.md` | How to build each part: features, architecture, data model, API, 51 steps, hosting. | — | — |
+| `02-LEARNING-AREAS.md` | The 29 topics to learn, with exercises and self-check questions. | — | — |
+| `03-SIX-WEEK-PLAN.md` | What to do each day from 12 October to 22 November 2026. | — | — |
+| `FILE-STRUCTURE.md` | This file: every folder and file, and when you fill it. | — | — |
+| `LEARNING-LOG.md` | Your notes: three lines a day, and the Sunday review. | — | — |
+| `MapMyDay-Learning-and-6-Week-Plan.pdf` | PDF of the plan and the learning areas. | — | — |
+| `MapMyDay-Rebuild-Guide.pdf` | PDF of the project guide. | — | — |
+
+### `server/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `.env.example` | Names of the server's environment variables, with fake values. Copy to .env. | 1.1, 1.3, 1.4, 6.1 | 1, 6 |
+
+### `server/tests/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `README.md` | Placeholder. Your test files go in this folder. | 5.7 | 5 |
+
+### `server/src/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `app.js` | Builds the Express app: safety middleware, routes, then the error handlers. Exports app. No app.listen() here. | 1.2, 1.4, 1.5 | 1 |
+| `server.js` | Starts the app: loads .env, connects to MongoDB, then calls app.listen(). Clear log line on start. | 1.2, 1.3, 6.1 | 1, 6 |
+
+### `server/src/config/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `db.js` | Connects to MongoDB with Mongoose. | 1.3 | 1 |
+| `env.js` | Reads every environment variable once. Stops the server with a clear message when a required one is missing. | 1.3 | 1 |
+
+### `server/src/middleware/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `auth.js` | Reads the Bearer token, checks it (type and tokenVersion), and puts the user on req.user. | 1.8 | 1 |
+| `errorHandler.js` | notFound (404) and the final error handler that turns any error into clean JSON. Production hides details. | 1.5, 6.1 | 1, 6 |
+| `rateLimit.js` | The general /api rate limit and the stricter register and login limits. | 1.4, 1.9 | 1 |
+| `validate.js` | Collects express-validator errors and answers 400 with a list of fields. | 1.9 | 1 |
+
+### `server/src/models/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `Budget.js` | Monthly budget per spend category. Unique index { user, period, category }. | 5.2 | 5 |
+| `Category.js` | Category schema with kind 'task' or 'spend'. Unique index { user, kind, name }. | 2.6 | 2 |
+| `Expense.js` | One expense. amount_cents is a whole number. | 5.2 | 5 |
+| `FocusSession.js` | One finished focus session. | 4.2 | 4 |
+| `RoutineInstance.js` | One day's copy of a routine. Unique index { user, template, date }. | 3.5 | 3 |
+| `RoutineTemplate.js` | Routine with recurrence and embedded items. | 3.4 | 3 |
+| `ScheduleTask.js` | One time slot on one day. Unique index { user, scheduled_date, slot_start_time }. | 3.2 | 3 |
+| `Task.js` | Task schema: title, status, priority, scheduled_date, scheduled_time, durations, completed_at. | 2.7 | 2 |
+| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo. | 1.6, 1.10, 4.7, 5.5 | 1, 4, 5 |
+
+### `server/src/controllers/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `analyticsController.js` | Summary, daily, weekly, monthly, trends, time management, focus sessions. | 4.2, 4.4 | 4 |
+| `authController.js` | register, login, me, updateProfile (incl. notification settings and photo), changePassword, logout. | 1.7, 1.8, 1.10, 4.7, 5.5 | 1, 4, 5 |
+| `categoryController.js` | Category CRUD. The owner is always part of the query. Refuse deleting a spend category that has expenses. | 2.6, 5.2 | 2, 5 |
+| `routineController.js` | Routine templates, daily instances, item complete and skip. | 3.4, 3.5, 3.6 | 3 |
+| `scheduleController.js` | Reads requests for slots and calls scheduleService. A slot status change also updates its routine item. | 3.3, 3.6 | 3 |
+| `taskController.js` | Task CRUD, status changes, filters, bulk delete. | 2.7 | 2 |
+| `walletController.js` | Expenses, budgets, month summary, today's spend. | 5.2 | 5 |
+
+### `server/src/services/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `routineService.js` | matchesRecurrence, ensureDailyInstances (upsert), and keeping routine items and slots in step. | 3.5, 3.6 | 3 |
+| `scheduleService.js` | normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything first, then write. | 3.2 | 3 |
+| `statsService.js` | Aggregation pipelines that calculate statistics when asked. | 4.3, 4.4 | 4 |
+| `walletService.js` | Month summary: totals by aggregation, joined with budgets. | 5.2 | 5 |
+
+### `server/src/routes/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `analyticsRoutes.js` | /api/analytics routes. | 4.2, 4.4 | 4 |
+| `authRoutes.js` | /api/auth routes with their limiters and validation rules. | 1.7, 1.9, 1.10, 4.7, 5.5 | 1, 4, 5 |
+| `categoryRoutes.js` | /api/categories routes. | 2.6 | 2 |
+| `routineRoutes.js` | /api/routines routes. | 3.4, 3.5 | 3 |
+| `scheduleRoutes.js` | /api/schedules routes. | 3.3 | 3 |
+| `taskRoutes.js` | /api/tasks routes. | 2.7 | 2 |
+| `walletRoutes.js` | /api/wallet routes. | 5.2 | 5 |
+
+### `server/src/utils/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `AppError.js` | An Error with an HTTP status, so any code can throw a clean 4xx. | 1.5 | 1 |
+| `dates.js` | userToday(timeZone), isRealDate, addDays, monthRange. | 3.1 | 3 |
+| `status.js` | Translate statuses between slots ('missed') and routine items ('skipped'). | 3.6 | 3 |
+| `time.js` | toMinutes('09:30') and padTime('9:5') -> '09:05'. | 3.1 | 3 |
+
+### `client/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `.env.example` | VITE_API_URL with a local value. Copy to .env. Never put a secret here: VITE_ values are public. | 2.1, 6.1 | 2, 6 |
+
+### `client/public/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `_headers` | Security headers for the live site, including the Content-Security-Policy. | 6.1 | 6 |
+| `_redirects` | Cloudflare Pages rule that sends every address to index.html. | 6.1 | 6 |
+
+### `client/src/api/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `analytics.js` | Analytics and focus-session requests. | 4.2, 4.5 | 4 |
+| `auth.js` | register, login, me, updateProfile, changePassword, logout. | 2.4 | 2 |
+| `categories.js` | Category requests. | 2.6 | 2 |
+| `client.js` | The one axios instance: baseURL, 70 s timeout, adds the token, handles 401. Later: "Waking the server" /health check (Part 8.6). | 2.3, 6.5 | 2, 6 |
+| `routines.js` | Routine requests. | 3.4 | 3 |
+| `schedules.js` | Schedule requests. | 3.3 | 3 |
+| `tasks.js` | Task requests. | 2.8 | 2 |
+| `wallet.js` | Expense, budget and summary requests. | 5.3 | 5 |
+
+### `client/src/context/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `AuthContext.jsx` | user, loading, login, register, logout, updateProfile. Checks the token with /auth/me on start. | 2.4 | 2 |
+| `FocusContext.jsx` | Mounts useFocusEngine once, above the routes. | 4.1 | 4 |
+| `NotificationContext.jsx` | Mounts useNotificationEngine once, above the routes. | 4.7 | 4 |
+| `RoutineContext.jsx` | Routine templates and daily instances. | 3.4, 3.5 | 3 |
+| `ScheduleContext.jsx` | Cache of slots by date: scheduleByDate['2026-10-26']. | 3.3 | 3 |
+| `ScheduleEditorContext.jsx` | openEditor(date) from any page. | 3.3 | 3 |
+| `TaskContext.jsx` | The task list and the functions that change it. | 2.8 | 2 |
+| `ThemeContext.jsx` | Light and dark theme: sets data-theme on <html> and remembers the choice. | 2.2 | 2 |
+| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen. | 2.9 | 2 |
+| `WalletContext.jsx` | One month of expenses, budgets and the summary. | 5.3 | 5 |
+
+### `client/src/hooks/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
+| `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
+| `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. | 3.7 | 3 |
+
+### `client/src/pages/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `Analytics.jsx` | Summary numbers, trend line, time-management charts. | 4.5 | 4 |
+| `Dashboard.jsx` | Clock, calendar, selected-day preview, upcoming tasks. | 3.8 | 3 |
+| `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
+| `Login.jsx` | Login form. | 2.4 | 2 |
+| `Register.jsx` | Register form. | 2.4 | 2 |
+| `Routines.jsx` | List and edit routine templates. | 3.4 | 3 |
+| `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
+| `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
+| `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.3 | 3, 4, 5 |
+| `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
+| `Week.jsx` | This week: totals, daily strip, one row per day. | 3.8 | 3 |
+
+### `client/src/components/common/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `AppShell.jsx` | Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu. | 2.5, 3.3, 4.7 | 2, 3, 4 |
+| `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
+| `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
+| `Input.jsx` | A labelled input that uses only theme variables. | 2.2 | 2 |
+| `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
+| `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
+| `Spinner.jsx` | Loading indicator shown by ProtectedRoute while /auth/me runs. Uses only theme variables. | 2.5 | 2 |
+
+### `client/src/components/tasks/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `TaskCard.jsx` | One task or slot card with its buttons. | 2.8, 3.7 | 2, 3 |
+
+### `client/src/components/schedule/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `ScheduleEditor.jsx` | Edit a day's slots. Checks overlap in the browser for a fast message. | 3.3 | 3 |
+
+### `client/src/components/focus/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `FocusPanel.jsx` | Timer controls: duration, start, pause, resume, finish. | 4.1 | 4 |
+
+### `client/src/components/wallet/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `SpendingCalendar.jsx` | Month grid with each day's spend. Clicking a day filters the page. | 5.4 | 5 |
+
+### `client/src/utils/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. | 3.1 | 3 |
+| `dayItems.js` | normalizeDayItem, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
+| `money.js` | parseMoney and formatMoney with whole-number cents. | 5.1 | 5 |
+| `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
+| `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
+
+### `client/src/styles/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `base.css` | Page-wide rules that use the tokens. | 2.2 | 2 |
+| `tokens.css` | Colour, spacing and font variables, with a [data-theme=dark] set. | 2.2 | 2 |
+
+## 4. Files to fill, week by week
+
+A file can appear in more than one week when a later step adds to it.
+
+### Week 1 — Server and accounts
+
+**Server**
+
+- `server/.env.example`
+- `server/src/app.js`
+- `server/src/server.js`
+- `server/src/config/db.js`
+- `server/src/config/env.js`
+- `server/src/controllers/authController.js`
+- `server/src/middleware/auth.js`
+- `server/src/middleware/errorHandler.js`
+- `server/src/middleware/rateLimit.js`
+- `server/src/middleware/validate.js`
+- `server/src/models/User.js`
+- `server/src/routes/authRoutes.js`
+- `server/src/utils/AppError.js`
+
+**Project**
+
+- `.gitignore`
+
+**Created this week**
+
+- `server/package.json, server/package-lock.json` — npm init and npm install
+- `server/node_modules/` — npm install
+- `server/.env` — You copy .env.example
+
+### Week 2 — React app, tasks and categories
+
+**Server**
+
+- `server/src/controllers/categoryController.js`
+- `server/src/controllers/taskController.js`
+- `server/src/models/Category.js`
+- `server/src/models/Task.js`
+- `server/src/routes/categoryRoutes.js`
+- `server/src/routes/taskRoutes.js`
+
+**Client**
+
+- `client/.env.example`
+- `client/src/api/auth.js`
+- `client/src/api/categories.js`
+- `client/src/api/client.js`
+- `client/src/api/tasks.js`
+- `client/src/context/AuthContext.jsx`
+- `client/src/context/TaskContext.jsx`
+- `client/src/context/ThemeContext.jsx`
+- `client/src/context/ToastContext.jsx`
+- `client/src/pages/Login.jsx`
+- `client/src/pages/Register.jsx`
+- `client/src/pages/Tasks.jsx`
+- `client/src/styles/base.css`
+- `client/src/styles/tokens.css`
+- `client/src/components/common/AppShell.jsx`
+- `client/src/components/common/Button.jsx`
+- `client/src/components/common/ConfirmDialog.jsx`
+- `client/src/components/common/Input.jsx`
+- `client/src/components/common/ProtectedRoute.jsx`
+- `client/src/components/common/Spinner.jsx`
+- `client/src/components/tasks/TaskCard.jsx`
+
+**Created this week**
+
+- `client/package.json, index.html, vite.config.js, eslint.config.js` — Vite
+- `client/src/main.jsx, App.jsx, App.css, index.css, assets/` — Vite
+- `client/.env` — You copy .env.example
+- `client/dist/` — npm run build
+
+### Week 3 — Schedule, routines and day views
+
+**Server**
+
+- `server/src/controllers/routineController.js`
+- `server/src/controllers/scheduleController.js`
+- `server/src/models/RoutineInstance.js`
+- `server/src/models/RoutineTemplate.js`
+- `server/src/models/ScheduleTask.js`
+- `server/src/routes/routineRoutes.js`
+- `server/src/routes/scheduleRoutes.js`
+- `server/src/services/routineService.js`
+- `server/src/services/scheduleService.js`
+- `server/src/utils/dates.js`
+- `server/src/utils/status.js`
+- `server/src/utils/time.js`
+
+**Client**
+
+- `client/src/api/routines.js`
+- `client/src/api/schedules.js`
+- `client/src/context/RoutineContext.jsx`
+- `client/src/context/ScheduleContext.jsx`
+- `client/src/context/ScheduleEditorContext.jsx`
+- `client/src/hooks/useTodayItems.js`
+- `client/src/pages/Dashboard.jsx`
+- `client/src/pages/Routines.jsx`
+- `client/src/pages/Today.jsx`
+- `client/src/pages/Week.jsx`
+- `client/src/utils/dates.js`
+- `client/src/utils/dayItems.js`
+- `client/src/components/common/AppShell.jsx`
+- `client/src/components/schedule/ScheduleEditor.jsx`
+- `client/src/components/tasks/TaskCard.jsx`
+
+### Week 4 — Focus, analytics and reminders
+
+**Server**
+
+- `server/src/controllers/analyticsController.js`
+- `server/src/controllers/authController.js`
+- `server/src/models/FocusSession.js`
+- `server/src/models/User.js`
+- `server/src/routes/analyticsRoutes.js`
+- `server/src/routes/authRoutes.js`
+- `server/src/services/statsService.js`
+
+**Client**
+
+- `client/src/api/analytics.js`
+- `client/src/context/FocusContext.jsx`
+- `client/src/context/NotificationContext.jsx`
+- `client/src/hooks/useFocusEngine.js`
+- `client/src/hooks/useNotificationEngine.js`
+- `client/src/pages/Analytics.jsx`
+- `client/src/pages/FocusMetrics.jsx`
+- `client/src/pages/Settings.jsx`
+- `client/src/pages/Today.jsx`
+- `client/src/utils/notificationRules.js`
+- `client/src/utils/storage.js`
+- `client/src/components/common/AppShell.jsx`
+- `client/src/components/common/NotificationBell.jsx`
+- `client/src/components/focus/FocusPanel.jsx`
+
+**Created this week**
+
+- `client/src/utils/notificationRules.test.js` — You
+
+### Week 5 — Wallet, settings, security and tests
+
+**Server**
+
+- `server/tests/README.md`
+- `server/src/controllers/authController.js`
+- `server/src/controllers/categoryController.js`
+- `server/src/controllers/walletController.js`
+- `server/src/models/Budget.js`
+- `server/src/models/Expense.js`
+- `server/src/models/User.js`
+- `server/src/routes/authRoutes.js`
+- `server/src/routes/walletRoutes.js`
+- `server/src/services/walletService.js`
+
+**Client**
+
+- `client/src/api/wallet.js`
+- `client/src/context/WalletContext.jsx`
+- `client/src/pages/Settings.jsx`
+- `client/src/pages/Today.jsx`
+- `client/src/pages/Wallet.jsx`
+- `client/src/utils/money.js`
+- `client/src/components/wallet/SpendingCalendar.jsx`
+
+**Created this week**
+
+- `client/src/utils/money.test.js` — You
+- `server/tests/auth.test.js, ownership.test.js, schedule.test.js` — You
+
+### Week 6 — Live for free
+
+**Server**
+
+- `server/.env.example`
+- `server/src/server.js`
+- `server/src/middleware/errorHandler.js`
+
+**Client**
+
+- `client/.env.example`
+- `client/src/api/client.js`
+- `client/public/_headers`
+- `client/public/_redirects`
+
+**Project**
+
+- `README.md`
+- `.github/workflows/README.md`
+
+**Created this week**
+
+- `.github/workflows/ci.yml` — You
+- `backup-YYYY-MM-DD/` — mongodump
+
+## 5. Files that do not exist yet
+
+These are made by a tool or by you during the build. Do not create them early.
+
+| File | Made by | Step | What it is |
+|---|---|---|---|
+| `server/package.json, server/package-lock.json` | npm init and npm install | 1.1 | Lists the server packages and scripts |
+| `server/node_modules/` | npm install | 1.1 | Installed packages. Never committed |
+| `server/.env` | You copy .env.example | 1.1 | Real local settings. Never committed |
+| `client/package.json, index.html, vite.config.js, eslint.config.js` | Vite | 2.1 | Client packages, the HTML page and the build settings |
+| `client/src/main.jsx, App.jsx, App.css, index.css, assets/` | Vite | 2.1 | Start of the React app. You replace App.jsx with your routes in Step 2.5 |
+| `client/.env` | You copy .env.example | 2.1 | Real local settings. Never committed |
+| `client/dist/` | npm run build | 2.1 | The built website. Never committed |
+| `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
+| `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
+| `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests |
+| `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
+| `backup-YYYY-MM-DD/` | mongodump | 6.7 | Database backup. Keep it out of Git and off public sites |
+
+## 6. Naming rules
+
+| Kind of file | Rule | Example |
+|---|---|---|
+| Mongoose model | One per collection, singular, capital first letter | `models/Task.js` |
+| Controller | Feature name + `Controller` | `controllers/taskController.js` |
+| Route file | Feature name + `Routes` | `routes/taskRoutes.js` |
+| Service | Feature name + `Service` | `services/scheduleService.js` |
+| React component or page | Capital first letter, `.jsx` | `pages/Today.jsx`, `components/tasks/TaskCard.jsx` |
+| Context | Name + `Context`, `.jsx` | `context/AuthContext.jsx` |
+| Hook | Starts with `use` | `hooks/useTodayItems.js` |
+| Test | Same name as the file it tests + `.test.js` | `utils/money.test.js` |
+| Secrets | Only in `.env`, which Git ignores | `server/.env` |
+
+**Keep the starter comment** at the top of each file. It tells future-you which step built the file.

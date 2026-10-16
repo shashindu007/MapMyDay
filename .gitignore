@@ -1,0 +1,23 @@
+# MapMyDay · .gitignore
+# Keeps node_modules, .env, dist and backups out of Git.
+# Step 1.1 · Week 1 · docs/FILE-STRUCTURE.md
+
+# installed packages (npm install recreates them)
+node_modules/
+
+# real settings and secrets (only .env.example is committed)
+.env
+
+# build output (npm run build recreates it)
+dist/
+
+# database backups made with mongodump (they hold every user's data)
+backup-*/
+
+# test coverage reports
+coverage/
+
+# logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
