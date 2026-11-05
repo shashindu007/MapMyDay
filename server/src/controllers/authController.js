@@ -23,32 +23,18 @@ const signToken = (user) =>
 const sendAuth = (res, status, user) =>
   res.status(status).json({ success: true, data: { user, token: signToken(user) } });
 
-// Plain strings only: an object like { "$gt": "" } would become a database query.
-// Step 1.9 replaces this with express-validator rules.
-const readCredentials = (body = {}) => {
-  const { email, password } = body;
-  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
-    throw new AppError(400, 'Email and password are required');
-  }
-  return { email: email.trim().toLowerCase(), password };
-};
-
+// The rules in authRoutes.js have already checked and cleaned req.body (strings, trimmed, lowercase email).
 const register = async (req, res) => {
-  const { email, password } = readCredentials(req.body);
-  // bcrypt only reads the first 72 bytes, so a longer password would be cut without telling anyone.
-  if (password.length < 8 || Buffer.byteLength(password) > 72) {
-    throw new AppError(400, 'Password must be 8 to 72 characters');
-  }
+  const { name, email, password, timezone } = req.body;
   if (await User.exists({ email })) throw new AppError(400, 'Email is already registered');
 
-  const { name, timezone } = req.body;
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const user = await User.create({ email, passwordHash, name, timezone });
   sendAuth(res, 201, user);
 };
 
 const login = async (req, res) => {
-  const { email, password } = readCredentials(req.body);
+  const { email, password } = req.body;
   const user = await User.findOne({ email }).select('+passwordHash');
   const ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
   if (!user || !ok) throw new AppError(401, LOGIN_FAILED);
