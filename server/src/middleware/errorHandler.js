@@ -17,8 +17,8 @@ const toClientError = (err) => {
   }
   if (err.name === 'CastError') return new AppError(400, `Invalid ${err.path}`);
   if (err.name === 'ValidationError') {
-    const messages = Object.values(err.errors).map((e) => e.message);
-    return new AppError(400, messages.join(', '));
+    const errors = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+    return new AppError(400, errors.map((e) => e.message).join(', '), errors);
   }
   if (err.type === 'entity.parse.failed') return new AppError(400, 'Invalid JSON');
   return err;
@@ -35,6 +35,7 @@ const errorHandler = (err, req, res, next) => {
   res.status(status).json({
     success: false,
     message: status === 500 ? 'Server error' : error.message,
+    ...(status !== 500 && error.errors && { errors: error.errors }),
   });
 };
 
