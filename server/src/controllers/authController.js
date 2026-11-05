@@ -44,4 +44,21 @@ const login = async (req, res) => {
 // requireAuth has already checked the token and loaded the user.
 const me = (req, res) => res.json({ success: true, data: { user: req.user } });
 
-module.exports = { register, login, me };
+// Allow-list: only these can change here. tokenVersion, passwordHash or anything else in the body is ignored.
+const PROFILE_FIELDS = ['name', 'email', 'timezone', 'bio', 'phone', 'location'];
+
+const updateProfile = async (req, res) => {
+  const body = req.body ?? {};
+  const updates = Object.fromEntries(PROFILE_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]]));
+  if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
+
+  if (updates.email && updates.email !== req.user.email && (await User.exists({ email: updates.email }))) {
+    throw new AppError(400, 'Email is already registered');
+  }
+
+  // runValidators: the schema rules (lengths, real timezone) also apply to updates, not only to create().
+  const user = await User.findByIdAndUpdate(req.user.id, { $set: updates }, { returnDocument: 'after', runValidators: true });
+  res.json({ success: true, data: { user } });
+};
+
+module.exports = { register, login, me, updateProfile };
