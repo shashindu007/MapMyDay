@@ -55,4 +55,7 @@ const login = async (req, res) => {
   sendAuth(res, 200, user);
 };
 
-module.exports = { register, login };
+// requireAuth has already checked the token and loaded the user.
+const me = (req, res) => res.json({ success: true, data: { user: req.user } });
+
+module.exports = { register, login, me };
