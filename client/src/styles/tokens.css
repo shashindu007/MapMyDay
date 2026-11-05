@@ -1,3 +1,68 @@
 /* MapMyDay · client/src/styles/tokens.css */
 /* Colour, spacing and font variables, with a [data-theme=dark] set. */
 /* Step 2.2 · Week 2 · docs/FILE-STRUCTURE.md */
+
+:root {
+  /* Tells the browser to draw scrollbars and form controls in light colours. */
+  color-scheme: light;
+
+  /* Colours */
+  --bg: #ffffff;
+  --surface: #f9fafb;        /* cards and panels, a little apart from the page */
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #e5e7eb;         /* lines between things */
+  --border-strong: #6b7280;  /* input edges: must stand out at least 3:1 */
+  --primary: #2563eb;        /* darker than #3b82f6 so white text on it is readable */
+  --primary-hover: #1d4ed8;
+  --on-primary: #ffffff;     /* text on a primary button */
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --on-danger: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --focus: #2563eb;          /* keyboard focus outline */
+
+  /* Spacing, in 4 px steps */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Font */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --line-height: 1.5;
+
+  /* Shapes */
+  --radius: 0.5rem;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* Dark mode only changes the values. Every rule that uses var(--bg) and friends follows. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border: #334155;
+  --border-strong: #64748b;
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --on-primary: #0f172a;     /* light blue needs dark text */
+  --danger: #f87171;
+  --danger-hover: #fca5a5;
+  --on-danger: #0f172a;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --focus: #93c5fd;
+
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
