@@ -27,6 +27,10 @@ const userSchema = new mongoose.Schema(
     },
     // Add 1 to cancel every token issued before.
     tokenVersion: { type: Number, default: 0 },
+    // Optional profile text. An empty string clears a field.
+    bio: { type: String, trim: true, maxlength: 500, default: '' },
+    phone: { type: String, trim: true, maxlength: 30, default: '' },
+    location: { type: String, trim: true, maxlength: 100, default: '' },
   },
   {
     timestamps: true,
