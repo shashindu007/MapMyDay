@@ -4,7 +4,7 @@
 
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, me, updateProfile } = require('../controllers/authController');
+const { register, login, me, updateProfile, changePassword } = require('../controllers/authController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
@@ -37,14 +37,21 @@ const textRule = (name, label, max) =>
     .trim()
     .isLength({ max }).withMessage(`${label} must be at most ${max} characters`);
 
+// bcrypt only reads the first 72 bytes, so a longer password would be cut without telling anyone.
+const newPasswordRule = (name) =>
+  body(name)
+    .isString().withMessage('Password is required').bail()
+    .isLength({ min: 8 }).withMessage('Password must be 8 to 72 characters')
+    .custom((value) => Buffer.byteLength(value) <= 72).withMessage('Password must be 8 to 72 characters');
+
+// For a password we only compare with bcrypt, so no length rule: just "a non-empty string".
+const passwordGivenRule = (name, message) =>
+  body(name).isString().withMessage(message).bail().notEmpty().withMessage(message);
+
 const registerRules = [
   nameRule(),
   emailRule(),
-  // bcrypt only reads the first 72 bytes, so a longer password would be cut without telling anyone.
-  body('password')
-    .isString().withMessage('Password is required').bail()
-    .isLength({ min: 8 }).withMessage('Password must be 8 to 72 characters')
-    .custom((value) => Buffer.byteLength(value) <= 72).withMessage('Password must be 8 to 72 characters'),
+  newPasswordRule('password'),
   timezoneRule(),
   validate,
 ];
@@ -61,11 +68,11 @@ const profileRules = [
   validate,
 ];
 
-const loginRules = [
-  emailRule(),
-  body('password')
-    .isString().withMessage('Password is required').bail()
-    .notEmpty().withMessage('Password is required'),
+const loginRules = [emailRule(), passwordGivenRule('password', 'Password is required'), validate];
+
+const changePasswordRules = [
+  passwordGivenRule('currentPassword', 'Current password is required'),
+  newPasswordRule('newPassword'),
   validate,
 ];
 
@@ -76,5 +83,7 @@ router.post('/register', registerLimiter, registerRules, register);
 router.post('/login', loginLimiter, loginRules, login);
 router.get('/me', requireAuth, me);
 router.put('/update-profile', requireAuth, profileRules, updateProfile);
+// Same failed-password limiter as login, so a stolen token cannot be used to guess the current password.
+router.put('/change-password', loginLimiter, requireAuth, changePasswordRules, changePassword);
 
 module.exports = router;

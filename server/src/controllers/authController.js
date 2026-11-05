@@ -61,4 +61,26 @@ const updateProfile = async (req, res) => {
   res.json({ success: true, data: { user } });
 };
 
-module.exports = { register, login, me, updateProfile };
+const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const { passwordHash } = await User.findById(req.user.id).select('+passwordHash');
+
+  // 400, not 401: the website treats every 401 as "logged out", and a typo should not log anyone out.
+  if (!(await bcrypt.compare(currentPassword, passwordHash))) {
+    throw new AppError(400, 'Current password is wrong', [{ field: 'currentPassword', message: 'Current password is wrong' }]);
+  }
+  if (newPassword === currentPassword) {
+    throw new AppError(400, 'New password must be different', [{ field: 'newPassword', message: 'New password must be different' }]);
+  }
+
+  // One atomic update: the new hash, and tokenVersion + 1 so every old token stops working.
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { $set: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS) }, $inc: { tokenVersion: 1 } },
+    { returnDocument: 'after' },
+  );
+  // A new token with the new tokenVersion, so this device stays logged in.
+  sendAuth(res, 200, user);
+};
+
+module.exports = { register, login, me, updateProfile, changePassword };
