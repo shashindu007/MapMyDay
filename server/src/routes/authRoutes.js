@@ -4,7 +4,7 @@
 
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, me, updateProfile, changePassword } = require('../controllers/authController');
+const { register, login, me, updateProfile, changePassword, logout } = require('../controllers/authController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
@@ -85,5 +85,6 @@ router.get('/me', requireAuth, me);
 router.put('/update-profile', requireAuth, profileRules, updateProfile);
 // Same failed-password limiter as login, so a stolen token cannot be used to guess the current password.
 router.put('/change-password', loginLimiter, requireAuth, changePasswordRules, changePassword);
+router.post('/logout', requireAuth, logout);
 
 module.exports = router;

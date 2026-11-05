@@ -83,4 +83,10 @@ const changePassword = async (req, res) => {
   sendAuth(res, 200, user);
 };
 
-module.exports = { register, login, me, updateProfile, changePassword };
+// A JWT cannot be deleted, so logout raises tokenVersion: this token, and the user's tokens on other devices, stop working.
+const logout = async (req, res) => {
+  await User.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
+  res.json({ success: true, message: 'Logged out' });
+};
+
+module.exports = { register, login, me, updateProfile, changePassword, logout };
