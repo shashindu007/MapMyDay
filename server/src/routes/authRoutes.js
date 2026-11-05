@@ -7,6 +7,7 @@ const { body } = require('express-validator');
 const { register, login, me } = require('../controllers/authController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
+const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
 
 // isString() first: an object like { "$gt": "" } must never reach a database query.
 // Only trim and lowercase: normalizeEmail() would also drop dots from Gmail addresses.
@@ -43,8 +44,9 @@ const loginRules = [
 
 const router = express.Router();
 
-router.post('/register', registerRules, register);
-router.post('/login', loginRules, login);
+// Limiter first, so bad requests count too. Then the rules, then the controller.
+router.post('/register', registerLimiter, registerRules, register);
+router.post('/login', loginLimiter, loginRules, login);
 router.get('/me', requireAuth, me);
 
 module.exports = router;
