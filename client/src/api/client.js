@@ -21,7 +21,7 @@ export class ApiError extends Error {
 }
 
 // localStorage can throw (blocked storage, some private windows), so every use is wrapped.
-const readToken = () => {
+export const readToken = () => {
   try {
     return localStorage.getItem(TOKEN_KEY);
   } catch {
