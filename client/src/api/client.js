@@ -18,6 +18,11 @@ export class ApiError extends Error {
     this.status = status; // 0 means the server never answered
     this.errors = errors; // [{ field, message }] from the server's validate step
   }
+
+  // The same list as { email: 'Enter a valid email' }, so a form can show each message under its input.
+  get fields() {
+    return Object.fromEntries((this.errors || []).map((e) => [e.field, e.message]));
+  }
 }
 
 // localStorage can throw (blocked storage, some private windows), so every use is wrapped.
