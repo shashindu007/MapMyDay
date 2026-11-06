@@ -44,4 +44,49 @@ const login = async (req, res) => {
 // requireAuth has already checked the token and loaded the user.
 const me = (req, res) => res.json({ success: true, data: { user: req.user } });
 
-module.exports = { register, login, me };
+// Allow-list: only these can change here. tokenVersion, passwordHash or anything else in the body is ignored.
+const PROFILE_FIELDS = ['name', 'email', 'timezone', 'bio', 'phone', 'location'];
+
+const updateProfile = async (req, res) => {
+  const body = req.body ?? {};
+  const updates = Object.fromEntries(PROFILE_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]]));
+  if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
+
+  if (updates.email && updates.email !== req.user.email && (await User.exists({ email: updates.email }))) {
+    throw new AppError(400, 'Email is already registered');
+  }
+
+  // runValidators: the schema rules (lengths, real timezone) also apply to updates, not only to create().
+  const user = await User.findByIdAndUpdate(req.user.id, { $set: updates }, { returnDocument: 'after', runValidators: true });
+  res.json({ success: true, data: { user } });
+};
+
+const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const { passwordHash } = await User.findById(req.user.id).select('+passwordHash');
+
+  // 400, not 401: the website treats every 401 as "logged out", and a typo should not log anyone out.
+  if (!(await bcrypt.compare(currentPassword, passwordHash))) {
+    throw new AppError(400, 'Current password is wrong', [{ field: 'currentPassword', message: 'Current password is wrong' }]);
+  }
+  if (newPassword === currentPassword) {
+    throw new AppError(400, 'New password must be different', [{ field: 'newPassword', message: 'New password must be different' }]);
+  }
+
+  // One atomic update: the new hash, and tokenVersion + 1 so every old token stops working.
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { $set: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS) }, $inc: { tokenVersion: 1 } },
+    { returnDocument: 'after' },
+  );
+  // A new token with the new tokenVersion, so this device stays logged in.
+  sendAuth(res, 200, user);
+};
+
+// A JWT cannot be deleted, so logout raises tokenVersion: this token, and the user's tokens on other devices, stop working.
+const logout = async (req, res) => {
+  await User.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
+  res.json({ success: true, message: 'Logged out' });
+};
+
+module.exports = { register, login, me, updateProfile, changePassword, logout };
