@@ -25,7 +25,7 @@ const markDoneBlock = (task, timeZone) => {
 
 // onMarkDone(task) and onDelete(task) come from the page, which talks to the TaskContext.
 export default function TaskCard({ task, timeZone, onMarkDone, onDelete }) {
-  // While a request is running both buttons are off, so a double click cannot send it twice.
+  // While the Mark done request is running both buttons are off, so a double click cannot send it twice.
   const [busy, setBusy] = useState(false);
 
   const run = async (action) => {
@@ -59,7 +59,9 @@ export default function TaskCard({ task, timeZone, onMarkDone, onDelete }) {
             Mark done
           </Button>
         )}
-        <Button variant="danger" disabled={busy} onClick={() => run(onDelete)}>
+        {/* Not through run(): Delete only opens the confirm dialog. The button must stay enabled,
+            because the dialog gives the focus back to it when the user cancels. */}
+        <Button variant="danger" disabled={busy} onClick={() => onDelete(task)}>
           Delete
         </Button>
         {/* A disabled button gives no reason by itself, so the reason is written next to it. */}

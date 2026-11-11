@@ -170,23 +170,6 @@
   background: var(--surface);
 }
 
-.notice {
-  margin: var(--space-4) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-left-width: 4px;
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.notice-success {
-  border-color: var(--success);
-}
-
-.notice-error {
-  border-color: var(--danger);
-}
-
 .badge {
   padding: 0 var(--space-2);
   border: 1px solid var(--border-strong);
