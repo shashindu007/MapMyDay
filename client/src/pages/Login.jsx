@@ -28,8 +28,8 @@ export default function Login() {
     setFieldErrors({});
     try {
       await login(form.email, form.password);
-      // Go back to the page the user wanted before being sent here, or to the start page.
-      navigate(location.state?.from?.pathname || '/', { replace: true });
+      // Go back to the page the user wanted before being sent here, or to the dashboard.
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
       setFieldErrors(err.fields || {});
