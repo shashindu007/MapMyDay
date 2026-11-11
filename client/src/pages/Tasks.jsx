@@ -2,12 +2,342 @@
 // Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast).
 // Steps 2.8, 2.9 · Week 2 · docs/FILE-STRUCTURE.md
 
-// An empty page for now, so the route and the link in the top bar work. Step 2.8 builds it.
+import { useEffect, useId, useMemo, useState } from 'react';
+import { listCategories } from '../api/categories';
+import { TASK_PRIORITIES, TASK_STATUSES } from '../api/tasks';
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import Spinner from '../components/common/Spinner';
+import TaskCard from '../components/tasks/TaskCard';
+import { useAuth } from '../context/AuthContext';
+import { useTasks } from '../context/TaskContext';
+import { addDays, dayLabel, formatDay, todayIn } from '../utils/dates';
+
+const LOG_DAYS = 7; // today and the 6 days before it
+
+// A labelled <select> that looks like Input. options: [[value, text], ...]
+function SelectField({ label, options, ...props }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
+      <select id={id} className="field-input" {...props}>
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+// The form to add a task. onCreated(task) tells the page, so it can show a message.
+function NewTaskForm({ today, onCreated }) {
+  const { createTask } = useTasks();
+  const descriptionId = useId();
+  const categoryListId = useId();
+
+  const emptyForm = { title: '', description: '', category: '', priority: 'medium', scheduled_date: today, scheduled_time: '' };
+  const [form, setForm] = useState(emptyForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [categories, setCategories] = useState([]);
+
+  // The user's task categories, offered as suggestions. The form still works if this fails.
+  useEffect(() => {
+    let active = true;
+    listCategories('task')
+      .then((data) => {
+        if (active) setCategories(data.categories);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    setFieldErrors({});
+    try {
+      // An empty time box means "no time", which the server stores as null.
+      const task = await createTask({ ...form, scheduled_time: form.scheduled_time || null });
+      setForm({ ...emptyForm, scheduled_date: form.scheduled_date }); // keep the day, for adding several
+      onCreated(task);
+    } catch (err) {
+      setError(err.message);
+      setFieldErrors(err.fields || {});
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form className="card task-form" onSubmit={handleSubmit}>
+      <h2>New task</h2>
+      <div className="task-form-grid">
+        <Input
+          className="task-form-wide"
+          label="Title"
+          name="title"
+          required
+          maxLength={255}
+          value={form.title}
+          onChange={update}
+          error={fieldErrors.title}
+        />
+        <div className="field task-form-wide">
+          <label htmlFor={descriptionId} className="field-label">
+            Description (optional)
+          </label>
+          <textarea
+            id={descriptionId}
+            className="field-input"
+            name="description"
+            rows={2}
+            maxLength={2000}
+            value={form.description}
+            onChange={update}
+          />
+          {fieldErrors.description && <p className="field-error">{fieldErrors.description}</p>}
+        </div>
+        {/* list + <datalist>: a text box that also offers the saved categories. Any other name can be typed. */}
+        <Input
+          label="Category (optional)"
+          name="category"
+          maxLength={100}
+          list={categoryListId}
+          value={form.category}
+          onChange={update}
+          error={fieldErrors.category}
+        />
+        <datalist id={categoryListId}>
+          {categories.map((c) => (
+            <option key={c.id} value={c.name} />
+          ))}
+        </datalist>
+        <SelectField
+          label="Priority"
+          name="priority"
+          value={form.priority}
+          onChange={update}
+          options={Object.entries(TASK_PRIORITIES)}
+        />
+        <Input
+          label="Day"
+          name="scheduled_date"
+          type="date"
+          required
+          value={form.scheduled_date}
+          onChange={update}
+          error={fieldErrors.scheduled_date}
+        />
+        <Input
+          label="Time (optional)"
+          name="scheduled_time"
+          type="time"
+          value={form.scheduled_time}
+          onChange={update}
+          error={fieldErrors.scheduled_time}
+        />
+      </div>
+
+      <div className="task-form-foot">
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Adding…' : 'Add task'}
+        </Button>
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
+
 export default function Tasks() {
+  const { user } = useAuth();
+  const { tasks, loading, error, fetchTasks, updateTaskStatus, deleteTask } = useTasks();
+
+  // The log is today and the 6 days before it, counted in the user's own timezone.
+  const today = todayIn(user.timezone);
+  const firstDay = addDays(today, -(LOG_DAYS - 1));
+
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [day, setDay] = useState('all');
+  const [formOpen, setFormOpen] = useState(false);
+  const [notice, setNotice] = useState(null); // { tone: 'success' | 'error', text }
+
+  // Load when the page opens. today and firstDay are text, so this runs again only when the day changes.
+  useEffect(() => {
+    fetchTasks({ date_from: firstDay, date_to: today });
+  }, [fetchTasks, firstDay, today]);
+
+  // Everything below is CALCULATED from tasks and the filters. None of it is stored in state,
+  // so the count, the groups and the cards can never disagree.
+
+  const dayOptions = useMemo(() => {
+    const days = Array.from({ length: LOG_DAYS }, (_, i) => addDays(today, -i));
+    return [['all', 'All 7 days'], ...days.map((d) => [d, `${dayLabel(d, today)} (${formatDay(d)})`])];
+  }, [today]);
+
+  const visibleTasks = useMemo(() => {
+    const words = search.trim().toLowerCase();
+    return tasks.filter((task) => {
+      // A task added for a later day is in the list too, but it is not part of the 7-day log yet.
+      if (!task.scheduled_date || task.scheduled_date < firstDay || task.scheduled_date > today) return false;
+      if (status !== 'all' && task.status !== status) return false;
+      if (day !== 'all' && task.scheduled_date !== day) return false;
+      if (words && !`${task.title} ${task.description}`.toLowerCase().includes(words)) return false;
+      return true;
+    });
+  }, [tasks, search, status, day, firstDay, today]);
+
+  // [{ day, tasks }], newest day first. Inside a day: tasks with a time in time order, then the rest.
+  const groups = useMemo(() => {
+    const byDay = new Map();
+    for (const task of visibleTasks) {
+      if (!byDay.has(task.scheduled_date)) byDay.set(task.scheduled_date, []);
+      byDay.get(task.scheduled_date).push(task);
+    }
+    const timeKey = (task) => task.scheduled_time || '99:99'; // no time sorts last
+    return [...byDay.keys()]
+      .sort()
+      .reverse()
+      .map((d) => ({ day: d, tasks: byDay.get(d).sort((a, b) => timeKey(a).localeCompare(timeKey(b))) }));
+  }, [visibleTasks]);
+
+  const count = visibleTasks.length;
+  const filtersOn = search.trim() !== '' || status !== 'all' || day !== 'all';
+
+  const handleCreated = (task) => {
+    const inLog = task.scheduled_date >= firstDay && task.scheduled_date <= today;
+    const text = inLog
+      ? `Task added: ${task.title}`
+      : `Task saved for ${formatDay(task.scheduled_date)}. This page shows the last ${LOG_DAYS} days, so it is not in the list below.`;
+    setNotice({ tone: 'success', text });
+  };
+
+  const handleMarkDone = async (task) => {
+    try {
+      await updateTaskStatus(task.id, 'completed');
+      setNotice({ tone: 'success', text: `Marked done: ${task.title}` });
+    } catch (err) {
+      setNotice({ tone: 'error', text: err.message });
+    }
+  };
+
+  const handleDelete = async (task) => {
+    try {
+      await deleteTask(task.id);
+      setNotice({ tone: 'success', text: 'Task deleted' });
+    } catch (err) {
+      setNotice({ tone: 'error', text: err.message });
+    }
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setStatus('all');
+    setDay('all');
+  };
+
+  // What to show under the filters: one of loading, error, empty, or the groups.
+  let list;
+  if (loading && tasks.length === 0) {
+    list = <Spinner label="Loading your tasks…" />;
+  } else if (error) {
+    list = (
+      <div className="card tasks-empty">
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+        <Button variant="secondary" onClick={() => fetchTasks({ date_from: firstDay, date_to: today })}>
+          Try again
+        </Button>
+      </div>
+    );
+  } else if (count === 0) {
+    list = (
+      <div className="card tasks-empty">
+        <p>{filtersOn ? 'No task matches your search and filters.' : `No tasks in the last ${LOG_DAYS} days. Use "New task" to add one.`}</p>
+        {filtersOn && (
+          <Button variant="secondary" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+    );
+  } else {
+    list = groups.map((group) => (
+      <section key={group.day} className="task-group">
+        <h2 className="task-group-title">
+          {dayLabel(group.day, today)} <span className="task-group-date">{formatDay(group.day)}</span>
+        </h2>
+        <ul className="task-list">
+          {group.tasks.map((task) => (
+            <TaskCard key={task.id} task={task} timeZone={user.timezone} onMarkDone={handleMarkDone} onDelete={handleDelete} />
+          ))}
+        </ul>
+      </section>
+    ));
+  }
+
   return (
     <section className="page">
-      <h1>Tasks</h1>
-      <p className="page-note">This page is built in Step 2.8.</p>
+      <div className="page-head">
+        <div>
+          <h1>Tasks</h1>
+          <p className="page-note">A log of your last {LOG_DAYS} days.</p>
+        </div>
+        {/* aria-expanded tells a screen reader whether the form is open. */}
+        <Button aria-expanded={formOpen} onClick={() => setFormOpen(!formOpen)}>
+          {formOpen ? 'Close form' : 'New task'}
+        </Button>
+      </div>
+
+      {/* The form only exists while it is open. It stays open after an add, for adding several. */}
+      {formOpen && <NewTaskForm today={today} onCreated={handleCreated} />}
+
+      {/* role="status": a screen reader reads the message when it appears. Step 2.9 turns this into a toast. */}
+      {notice && (
+        <p className={`notice notice-${notice.tone}`} role="status">
+          {notice.text}
+        </p>
+      )}
+
+      <div className="card filters">
+        <Input
+          label="Search"
+          type="search"
+          placeholder="Title or description"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <SelectField
+          label="Status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          options={[['all', 'All statuses'], ...Object.entries(TASK_STATUSES)]}
+        />
+        <SelectField label="Day" value={day} onChange={(e) => setDay(e.target.value)} options={dayOptions} />
+      </div>
+
+      <p className="tasks-count" aria-live="polite">
+        {count} {count === 1 ? 'task' : 'tasks'}
+      </p>
+
+      {list}
     </section>
   );
 }
