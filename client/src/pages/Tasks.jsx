@@ -2,15 +2,17 @@
 // Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast).
 // Steps 2.8, 2.9 · Week 2 · docs/FILE-STRUCTURE.md
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { listCategories } from '../api/categories';
 import { TASK_PRIORITIES, TASK_STATUSES } from '../api/tasks';
 import Button from '../components/common/Button';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import Input from '../components/common/Input';
 import Spinner from '../components/common/Spinner';
 import TaskCard from '../components/tasks/TaskCard';
 import { useAuth } from '../context/AuthContext';
 import { useTasks } from '../context/TaskContext';
+import { useToast } from '../context/ToastContext';
 import { addDays, dayLabel, formatDay, todayIn } from '../utils/dates';
 
 const LOG_DAYS = 7; // today and the 6 days before it
@@ -167,6 +169,7 @@ function NewTaskForm({ today, onCreated }) {
 export default function Tasks() {
   const { user } = useAuth();
   const { tasks, loading, error, fetchTasks, updateTaskStatus, deleteTask } = useTasks();
+  const { pushToast } = useToast();
 
   // The log is today and the 6 days before it, counted in the user's own timezone.
   const today = todayIn(user.timezone);
@@ -176,7 +179,21 @@ export default function Tasks() {
   const [status, setStatus] = useState('all');
   const [day, setDay] = useState('all');
   const [formOpen, setFormOpen] = useState(false);
-  const [notice, setNotice] = useState(null); // { tone: 'success' | 'error', text }
+  const [taskToDelete, setTaskToDelete] = useState(null); // the task the confirm dialog is asking about
+  const [deleting, setDeleting] = useState(false);
+  const countRef = useRef(null);
+  const focusCountNext = useRef(false);
+
+  // After a delete, the button that opened the dialog is gone with its card. Put the focus on the count,
+  // so a keyboard user stays in the list and does not start again from the top of the page.
+  // This must wait until the dialog has closed: an open modal dialog does not let the focus leave it.
+  // An effect in a child (ConfirmDialog closing) runs before this effect in its parent.
+  useEffect(() => {
+    if (!taskToDelete && focusCountNext.current) {
+      focusCountNext.current = false;
+      countRef.current?.focus();
+    }
+  }, [taskToDelete]);
 
   // Load when the page opens. today and firstDay are text, so this runs again only when the day changes.
   useEffect(() => {
@@ -224,25 +241,34 @@ export default function Tasks() {
     const inLog = task.scheduled_date >= firstDay && task.scheduled_date <= today;
     const text = inLog
       ? `Task added: ${task.title}`
-      : `Task saved for ${formatDay(task.scheduled_date)}. This page shows the last ${LOG_DAYS} days, so it is not in the list below.`;
-    setNotice({ tone: 'success', text });
+      : `Task saved for ${formatDay(task.scheduled_date)}. This page shows the last ${LOG_DAYS} days, so it is not in the list.`;
+    pushToast(text, 'success');
   };
 
   const handleMarkDone = async (task) => {
     try {
       await updateTaskStatus(task.id, 'completed');
-      setNotice({ tone: 'success', text: `Marked done: ${task.title}` });
+      pushToast(`Marked done: ${task.title}`, 'success');
     } catch (err) {
-      setNotice({ tone: 'error', text: err.message });
+      pushToast(err.message, 'error');
     }
   };
 
-  const handleDelete = async (task) => {
+  // Delete has two steps. Step 1: the card's Delete button only remembers the task, which opens the dialog.
+  const askDelete = (task) => setTaskToDelete(task);
+
+  // Step 2: the user pressed Delete inside the dialog.
+  const confirmDelete = async () => {
+    setDeleting(true);
     try {
-      await deleteTask(task.id);
-      setNotice({ tone: 'success', text: 'Task deleted' });
+      await deleteTask(taskToDelete.id);
+      pushToast('Task deleted', 'success');
+      focusCountNext.current = true; // see the effect above
     } catch (err) {
-      setNotice({ tone: 'error', text: err.message });
+      pushToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
+      setTaskToDelete(null); // closes the dialog
     }
   };
 
@@ -286,7 +312,7 @@ export default function Tasks() {
         </h2>
         <ul className="task-list">
           {group.tasks.map((task) => (
-            <TaskCard key={task.id} task={task} timeZone={user.timezone} onMarkDone={handleMarkDone} onDelete={handleDelete} />
+            <TaskCard key={task.id} task={task} timeZone={user.timezone} onMarkDone={handleMarkDone} onDelete={askDelete} />
           ))}
         </ul>
       </section>
@@ -309,13 +335,6 @@ export default function Tasks() {
       {/* The form only exists while it is open. It stays open after an add, for adding several. */}
       {formOpen && <NewTaskForm today={today} onCreated={handleCreated} />}
 
-      {/* role="status": a screen reader reads the message when it appears. Step 2.9 turns this into a toast. */}
-      {notice && (
-        <p className={`notice notice-${notice.tone}`} role="status">
-          {notice.text}
-        </p>
-      )}
-
       <div className="card filters">
         <Input
           label="Search"
@@ -333,11 +352,23 @@ export default function Tasks() {
         <SelectField label="Day" value={day} onChange={(e) => setDay(e.target.value)} options={dayOptions} />
       </div>
 
-      <p className="tasks-count" aria-live="polite">
+      {/* tabIndex -1: code can put the focus here (after a delete), but Tab does not stop on it. */}
+      <p className="tasks-count" aria-live="polite" tabIndex={-1} ref={countRef}>
         {count} {count === 1 ? 'task' : 'tasks'}
       </p>
 
       {list}
+
+      <ConfirmDialog
+        open={Boolean(taskToDelete)}
+        title="Delete this task?"
+        message={taskToDelete ? `"${taskToDelete.title}" will be removed. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        busyLabel="Deleting…"
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setTaskToDelete(null)}
+      />
     </section>
   );
 }
