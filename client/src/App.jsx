@@ -3,6 +3,7 @@ import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
+import { TaskProvider } from './context/TaskContext';
 import Analytics from './pages/Analytics';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
@@ -34,7 +35,8 @@ function App() {
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
 
       {/* A route with no path is a layout: it guards and frames every page inside it. */}
-      <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+      {/* TaskProvider is inside the guard: it only exists while someone is logged in, so a log out empties it. */}
+      <Route element={<ProtectedRoute><TaskProvider><AppShell /></TaskProvider></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/today" element={<Today />} />
         <Route path="/week" element={<Week />} />
