@@ -11,6 +11,7 @@ const { apiLimiter } = require('./middleware/rateLimit');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
+const taskRoutes = require('./routes/taskRoutes');
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use('/api', apiLimiter);
 app.get('/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // 3. Errors: always last.
 app.use(notFound);
