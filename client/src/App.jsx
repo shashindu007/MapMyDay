@@ -1,54 +1,52 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import Button from './components/common/Button';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import AppShell from './components/common/AppShell';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
-import { useTheme } from './context/ThemeContext';
+import Analytics from './pages/Analytics';
+import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Routines from './pages/Routines';
+import Settings from './pages/Settings';
+import Tasks from './pages/Tasks';
+import Today from './pages/Today';
+import Wallet from './pages/Wallet';
+import Week from './pages/Week';
 import './App.css';
 
-// A temporary start page that proves login works. Step 2.5 replaces it with the app shell and the real pages.
-function Home() {
-  const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+// The opposite of ProtectedRoute: Login and Register are only for someone who is not logged in.
+function PublicOnly({ children }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <Spinner label="Checking your session…" />;
+  if (!user) return children;
 
-  return (
-    <main className="preview">
-      <h1>Hello, {user.name}</h1>
-      <p className="preview-note">
-        You are logged in as {user.email} · timezone {user.timezone}
-      </p>
-      <div className="preview-row">
-        <Button variant="secondary" onClick={toggleTheme}>
-          Switch to {theme === 'dark' ? 'light' : 'dark'} mode
-        </Button>
-        <Button variant="danger" onClick={logout}>
-          Log out
-        </Button>
-      </div>
-    </main>
-  );
+  // This runs the moment login succeeds, so it must also go back to the page the user first asked for.
+  // ProtectedRoute saved that page in state.from.
+  return <Navigate to={location.state?.from?.pathname || '/dashboard'} replace />;
 }
 
 function App() {
-  const { user, loading } = useAuth();
-
-  // Wait for /auth/me. Without this, a logged-in user would see the login page flash after a refresh.
-  if (loading) {
-    return (
-      <p className="app-loading" role="status">
-        Checking your session…
-      </p>
-    );
-  }
-
-  // A logged-in user has no reason to see Login or Register; a logged-out user cannot see Home.
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-      <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
-      {/* Step 2.5 moves this check into ProtectedRoute and adds the real pages. */}
-      <Route path="/" element={user ? <Home /> : <Navigate to="/login" replace />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+      <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+
+      {/* A route with no path is a layout: it guards and frames every page inside it. */}
+      <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/today" element={<Today />} />
+        <Route path="/week" element={<Week />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/routines" element={<Routines />} />
+        <Route path="/wallet" element={<Wallet />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+
+      {/* Any other address, "/" too. Logged out, ProtectedRoute then sends it on to /login. */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
