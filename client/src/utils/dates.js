@@ -56,6 +56,14 @@ export const dayLabel = (day, today) => {
   return diff > 0 ? `${diff} days ago` : `In ${-diff} days`;
 };
 
+// The first and last day of a month. monthRange('2028-02') -> { start: '2028-02-01', end: '2028-02-29' }.
+export const monthRange = (month) => {
+  const [year, m] = month.split('-').map(Number);
+  // "Day 0 of the next month" is JavaScript for "the last day of this month". Leap years included.
+  const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return { start: `${month}-01`, end: `${month}-${String(lastDay).padStart(2, '0')}` };
+};
+
 // 'Wednesday, 11 November', in the language of the browser.
 export const formatDay = (day) =>
   new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
