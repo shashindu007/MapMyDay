@@ -11,7 +11,11 @@ const {
   updateTemplate,
   activateTemplate,
   deleteTemplate,
+  getDaily,
+  updateInstanceItem,
+  completeInstanceItem,
 } = require('../controllers/routineController');
+const { ITEM_STATUSES } = require('../models/RoutineInstance');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { RECURRENCE_TYPES, HEX_COLOR } = require('../models/RoutineTemplate');
@@ -78,7 +82,33 @@ router.use(requireAuth);
 router.get('/', query('active_only').optional().isIn(['true', 'false']).withMessage('active_only must be true or false'), validate, listTemplates);
 router.post('/', templateRules(false), createTemplate);
 
-// Step 3.5 adds here, BEFORE '/:id': GET /daily/:date and the PATCH routes for instance items.
+// The fixed paths come before '/:id'. Otherwise Express would read "daily" as an id.
+router.get(
+  '/daily/:date',
+  param('date').custom(isRealDate).withMessage('Date must be a real day like 2026-11-13'),
+  validate,
+  getDaily,
+);
+
+const itemIdRule = () => param('itemId').isString().bail().isLength({ min: 1, max: 100 }).withMessage('Invalid item id');
+
+router.patch(
+  '/instances/:id/items/:itemId/complete',
+  idRule(),
+  itemIdRule(),
+  body('status').isString().bail().isIn(ITEM_STATUSES).withMessage(`Status must be one of: ${ITEM_STATUSES.join(', ')}`),
+  validate,
+  completeInstanceItem,
+);
+router.patch(
+  '/instances/:id/items/:itemId',
+  idRule(),
+  itemIdRule(),
+  textRule('title', 'Title', 255).isLength({ min: 1 }).withMessage('Title cannot be empty'),
+  textRule('notes', 'Notes', 500),
+  validate,
+  updateInstanceItem,
+);
 
 router.get('/:id', idRule(), validate, getTemplate);
 router.put('/:id', idRule(), templateRules(true), updateTemplate);
