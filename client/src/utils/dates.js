@@ -56,6 +56,13 @@ export const dayLabel = (day, today) => {
   return diff > 0 ? `${diff} days ago` : `In ${-diff} days`;
 };
 
+// The week that holds this day, Sunday to Saturday: { start, end }.
+export const weekRange = (day) => {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay(); // 0 is Sunday
+  const start = addDays(day, -weekday);
+  return { start, end: addDays(start, 6) };
+};
+
 // The first and last day of a month. monthRange('2028-02') -> { start: '2028-02-01', end: '2028-02-29' }.
 export const monthRange = (month) => {
   const [year, m] = month.split('-').map(Number);
