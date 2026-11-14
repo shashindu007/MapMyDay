@@ -33,4 +33,16 @@ const weekRange = (date) => {
   return { start, end: addDays(start, 6) };
 };
 
-module.exports = { userToday, isRealDate, addDays, weekRange };
+// The first and last day of a month. monthRange('2028-02') -> { start: '2028-02-01', end: '2028-02-29' }.
+const monthRange = (month) => {
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    throw new Error(`monthRange needs 'YYYY-MM', got: ${month}`);
+  }
+  const [year, m] = month.split('-').map(Number);
+  // "Day 0 of the NEXT month" is how JavaScript says "the last day of this month".
+  // Date.UTC handles leap years for us: February 2028 ends on 29.
+  const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return { start: `${month}-01`, end: `${month}-${String(lastDay).padStart(2, '0')}` };
+};
+
+module.exports = { userToday, isRealDate, addDays, weekRange, monthRange };
