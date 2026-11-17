@@ -71,9 +71,13 @@
   display: none;
 }
 
+/* The main action sits at the right edge, pushing itself and the user menu over. */
+.shell-new {
+  margin-left: auto;
+}
+
 .shell-user {
   position: relative;
-  margin-left: auto;
 }
 
 .shell-user-button {

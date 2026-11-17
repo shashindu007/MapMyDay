@@ -5,7 +5,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useScheduleEditor } from '../../context/ScheduleEditorContext';
 import { useTheme } from '../../context/ThemeContext';
+import { todayIn } from '../../utils/dates';
+import ScheduleEditor from '../schedule/ScheduleEditor';
+import Button from './Button';
 
 const LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -42,6 +46,7 @@ const greetingFor = (hour) => {
 export default function AppShell() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { openEditor } = useScheduleEditor();
   const [navOpen, setNavOpen] = useState(false); // the links, on a small screen
   const [userOpen, setUserOpen] = useState(false); // the menu under the user's name
   const userMenuRef = useRef(null);
@@ -94,6 +99,11 @@ export default function AppShell() {
             ))}
           </nav>
 
+          {/* The guide's check for Step 3.3: this button opens the schedule editor from EVERY page. */}
+          <Button className="shell-new" onClick={() => openEditor(todayIn(user.timezone))}>
+            New task
+          </Button>
+
           <div className="shell-user" ref={userMenuRef}>
             <button
               type="button"
@@ -133,6 +143,9 @@ export default function AppShell() {
       <main className="shell-main">
         <Outlet />
       </main>
+
+      {/* The one schedule editor. It stays closed until some page calls openEditor(date). */}
+      <ScheduleEditor />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
+import { ScheduleProvider } from './context/ScheduleContext';
+import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
 import { TaskProvider } from './context/TaskContext';
 import Analytics from './pages/Analytics';
 import Dashboard from './pages/Dashboard';
@@ -35,8 +37,20 @@ function App() {
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
 
       {/* A route with no path is a layout: it guards and frames every page inside it. */}
-      {/* TaskProvider is inside the guard: it only exists while someone is logged in, so a log out empties it. */}
-      <Route element={<ProtectedRoute><TaskProvider><AppShell /></TaskProvider></ProtectedRoute>}>
+      {/* The providers are inside the guard: they only exist while someone is logged in, so a log out empties them. */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <TaskProvider>
+              <ScheduleProvider>
+                <ScheduleEditorProvider>
+                  <AppShell />
+                </ScheduleEditorProvider>
+              </ScheduleProvider>
+            </TaskProvider>
+          </ProtectedRoute>
+        }
+      >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/today" element={<Today />} />
         <Route path="/week" element={<Week />} />
