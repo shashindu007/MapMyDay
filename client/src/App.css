@@ -342,6 +342,174 @@ textarea.field-input {
   font-size: var(--font-size-sm);
 }
 
+/* ---------- Dashboard (pages/Dashboard.jsx) ---------- */
+
+.dash-clock {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* the digits keep their width, so the clock does not wobble */
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.dash-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.dash-cal-month {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.dash-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dash-cal-weekday {
+  padding: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.dash-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 2.75rem;
+  padding: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dash-cal-day:hover {
+  background: var(--border);
+}
+
+.dash-cal-day.outside {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.dash-cal-day.today {
+  border-color: var(--primary);
+}
+
+.dash-cal-day.selected {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.dash-cal-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.dash-cal-day.selected .dash-cal-dot {
+  background: var(--on-primary);
+}
+
+.dash-preview {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dash-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.dash-upcoming-title {
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 56rem) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Week page (pages/Week.jsx) ---------- */
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.week-cell {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.week-cell.today {
+  border-color: var(--primary);
+}
+
+.week-cell-name {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.week-cell-count {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* One line per item: time, title, status. */
+.week-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.week-row.planned {
+  opacity: 0.7;
+}
+
+@media (max-width: 36rem) {
+  .week-strip {
+    gap: 2px;
+  }
+
+  .week-cell {
+    padding: var(--space-1);
+  }
+}
+
 /* ---------- Today page (pages/Today.jsx) ---------- */
 
 .today-summary {

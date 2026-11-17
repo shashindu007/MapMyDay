@@ -27,6 +27,9 @@ export const TASK_PRIORITIES = {
 // -> { tasks, page, pages, total }. The server sends at most 100 tasks per page.
 export const listTasks = (filters) => api.get('/tasks', { params: filters }).then((body) => body.data);
 
+// The next 7 days, without finished or cancelled tasks, soonest first. -> { tasks, ... }
+export const upcomingTasks = () => api.get('/tasks/upcoming').then((body) => body.data);
+
 // -> { task }
 export const createTask = (fields) => api.post('/tasks', fields).then((body) => body.data);
 
