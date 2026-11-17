@@ -14,6 +14,7 @@ const categoryRoutes = require('./routes/categoryRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const routineRoutes = require('./routes/routineRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/routines', routineRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // 3. Errors: always last.
 app.use(notFound);
