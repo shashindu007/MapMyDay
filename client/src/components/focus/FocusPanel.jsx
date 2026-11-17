@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/focus/FocusPanel.jsx
-// Timer controls: duration, start, pause, resume, finish.
-// Step 4.1 · Week 4 · docs/FILE-STRUCTURE.md
+// Timer controls: duration, start, pause, resume, finish. Shows if a finished session is saved.
+// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useState } from 'react';
 import { listCategories } from '../../api/categories';
@@ -14,7 +14,7 @@ const DEFAULT_MINUTES = 25;
 
 // The form shown when no timer is running. currentSlot: the schedule slot happening right now
 // (or null). With one, the user can focus on it ("bound"); otherwise the work is free ("ad-hoc").
-function FocusSetup({ currentSlot, nowMinutes, today, onStart }) {
+function FocusSetup({ currentSlot, nowMinutes, onStart }) {
   const categoryListId = useId();
   // Focus on the slot for the time it has left, so the timer does not run past the slot's end.
   const minutesLeftInSlot = currentSlot ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, currentSlot.endMinutes - nowMinutes)) : null;
@@ -61,7 +61,6 @@ function FocusSetup({ currentSlot, nowMinutes, today, onStart }) {
       category: category || (bound ? currentSlot.category : ''),
       goal,
       minutes: whole,
-      date: today,
     });
   };
 
@@ -159,9 +158,39 @@ function FocusSetup({ currentSlot, nowMinutes, today, onStart }) {
   );
 }
 
+// Step 4.2: one line under a finished session that says where it is.
+function SaveLine({ saveStatus, mode, onRetry }) {
+  const { state, message } = saveStatus;
+  if (state === 'short') return <p className="page-note">Shorter than a minute, so it was not saved.</p>;
+  if (state === 'waiting') return <p className="page-note">Saving…</p>;
+  if (state === 'rejected') {
+    return (
+      <p className="form-error" role="alert">
+        Not saved: {message}
+      </p>
+    );
+  }
+  if (state === 'offline') {
+    return (
+      <div className="focus-save-line">
+        <p className="page-note">Not saved yet: the server cannot be reached. It is kept on this device and sent by itself when you are back online.</p>
+        <Button variant="secondary" onClick={onRetry}>
+          Try now
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <p className="focus-saved">
+      <span className="badge badge-completed">Saved</span>{' '}
+      {mode === 'bound' ? 'The slot is marked as done.' : 'Added to today as a done task.'}
+    </p>
+  );
+}
+
 // The whole panel on the Today page. What it shows depends only on the timer's status.
-export default function FocusPanel({ currentSlot = null, nowMinutes, today }) {
-  const { timer, status, elapsedMs, remainingMs, start, pause, resume, finish, reset } = useFocus();
+export default function FocusPanel({ currentSlot = null, nowMinutes }) {
+  const { timer, status, elapsedMs, remainingMs, start, pause, resume, finish, reset, saveStatus, retrySave } = useFocus();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const headingId = useId();
 
@@ -173,7 +202,7 @@ export default function FocusPanel({ currentSlot = null, nowMinutes, today }) {
         Focus
       </h2>
 
-      {status === 'idle' && <FocusSetup currentSlot={currentSlot} nowMinutes={nowMinutes} today={today} onStart={start} />}
+      {status === 'idle' && <FocusSetup currentSlot={currentSlot} nowMinutes={nowMinutes} onStart={start} />}
 
       {(status === 'running' || status === 'paused') && (
         <>
@@ -216,6 +245,7 @@ export default function FocusPanel({ currentSlot = null, nowMinutes, today }) {
           <p>
             You focused {toMinutes(elapsedMs)} of {toMinutes(timer.durationMs)} minutes on <strong>{timer.title}</strong>.
           </p>
+          <SaveLine saveStatus={saveStatus} mode={timer.mode} onRetry={retrySave} />
           <div className="task-form-foot">
             <Button onClick={reset}>Start another</Button>
           </div>

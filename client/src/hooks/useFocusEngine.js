@@ -18,6 +18,11 @@ import { readJson, removeKey, userKey, writeJson } from '../utils/storage';
 
 const TICK_MS = 1000;
 
+// A random id for each session, so the server can spot the same session sent twice (Step 4.2).
+// randomUUID only exists on https and localhost; the fallback is still unique enough for one user.
+const newSessionId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `s${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+
 const loadTimer = (key) => {
   const saved = readJson(key);
   return isValidTimer(saved) ? saved : IDLE;
@@ -30,8 +35,9 @@ const loadTimer = (key) => {
 //   4. follows changes made in another tab of the same browser.
 // Mount it ONCE (FocusProvider does that), or two copies would fight over the same timer.
 //
-// onTimeUp(timer) is called once when the time runs out in this tab.
-export default function useFocusEngine(userId, { onTimeUp } = {}) {
+// onFinished(timer) is called ONCE per session, in the tab where it finished: when the time ran
+// out, or when the user pressed "Finish now". Other tabs only hear about it (storage event).
+export default function useFocusEngine(userId, { onFinished } = {}) {
   const key = userKey(userId, 'focus');
   const [timer, setTimer] = useState(() => loadTimer(key));
   const [now, setNow] = useState(() => Date.now());
@@ -39,19 +45,22 @@ export default function useFocusEngine(userId, { onTimeUp } = {}) {
   // A ref always holds the latest timer, so the actions below never read an old copy
   // from an earlier render, and they can stay the same functions between renders.
   const timerRef = useRef(timer);
-  const onTimeUpRef = useRef(onTimeUp);
+  const onFinishedRef = useRef(onFinished);
   useEffect(() => {
-    onTimeUpRef.current = onTimeUp;
-  }, [onTimeUp]);
+    onFinishedRef.current = onFinished;
+  }, [onFinished]);
 
   // The one way to change the timer: memory, screen and localStorage all at once.
   // An idle timer is removed instead of saved: nothing to remember.
   const commit = useCallback(
     (next) => {
+      const before = timerRef.current;
       timerRef.current = next;
       setTimer(next);
       if (next.status === 'idle') removeKey(key);
       else writeJson(key, next);
+      // Running or paused -> done: the session just ended here. Tell the provider, once.
+      if (next.status === 'done' && before.status !== 'done') onFinishedRef.current?.(next);
     },
     [key],
   );
@@ -62,10 +71,7 @@ export default function useFocusEngine(userId, { onTimeUp } = {}) {
     setNow(at);
     const current = timerRef.current;
     const settled = settleTimer(current, at);
-    if (settled !== current) {
-      commit(settled);
-      onTimeUpRef.current?.(settled);
-    }
+    if (settled !== current) commit(settled);
   }, [commit]);
 
   // Every button goes through here: settle first (so "Pause" on a timer that already ran out
@@ -120,7 +126,8 @@ export default function useFocusEngine(userId, { onTimeUp } = {}) {
 
   // The actions. Each one is a pure rule from utils/focusTimer.js, run through act().
   const start = useCallback(
-    (settings) => act((current, at) => (current.status === 'idle' ? startTimer(settings, at) : current)),
+    (settings) =>
+      act((current, at) => (current.status === 'idle' ? startTimer({ ...settings, id: newSessionId() }, at) : current)),
     [act],
   );
   const pause = useCallback(() => act(pauseTimer), [act]);

@@ -151,7 +151,7 @@ export default function Today() {
       )}
 
       {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
-      <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} today={today} />
+      <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} />
 
       {!empty && (
         <>

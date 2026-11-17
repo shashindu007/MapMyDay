@@ -380,16 +380,17 @@ Unique index: `{ user, template, date }` — one copy per routine per day.
 | Field | Type | Notes |
 |---|---|---|
 | user | ObjectId | owner |
+| client_id | String | made by the browser; the same session sent twice is saved once |
 | date | String | `YYYY-MM-DD` |
 | start_time, end_time | String | `HH:MM` |
-| duration_minutes | Number | 1–1440 |
-| target_minutes, actual_minutes | Number | |
-| status | String | `completed` or `partial` |
-| schedule_task, task | ObjectId | what the session was for |
-| category | String | |
-| tags | [String] | |
+| duration_minutes | Number | 1–1440, on the clock from start to end (pauses included) |
+| target_minutes, actual_minutes | Number | what the timer was set to; really focused (pauses not included) |
+| status | String | `completed` or `partial` (set by the server: actual ≥ target) |
+| schedule_task, task | ObjectId | what the session was for: the slot (bound) or the task it created (ad-hoc) |
+| title, category, goal | String | |
+| tags | [String] | at most 10 |
 
-Index: `{ user: 1, date: 1 }`.
+Indexes: `{ user: 1, date: 1 }` and unique `{ user: 1, client_id: 1 }`.
 
 ### expenses
 
