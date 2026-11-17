@@ -1,6 +1,8 @@
 // MapMyDay · client/src/utils/focusTimer.js
 // The focus timer's rules: start, pause, resume, finish, and the time left. Pure functions.
-// Step 4.1 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
+
+import { wallTime } from './dates';
 
 // THE BIG IDEA: we never count seconds. A counter that adds 1 every second is wrong after a
 // refresh (it starts again at 0), in a background tab (browsers slow timers down there), and
@@ -42,16 +44,17 @@ export const isValidTimer = (timer) => {
 
 const clampMinutes = (minutes) => Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(Number(minutes) || MIN_MINUTES)));
 
-// settings: { mode: 'bound' | 'adhoc', title, minutes, category, goal, slotId, date }
+// settings: { id, mode: 'bound' | 'adhoc', title, minutes, category, goal, slotId }
+// id: a new random id per session (the caller makes it, so this function stays pure).
 // 'bound' is a session for one schedule slot (slotId). 'adhoc' is free work with its own title.
 export const startTimer = (settings, now) => ({
   status: 'running',
+  id: settings.id ?? `s${now}`,
   mode: settings.mode === 'bound' && settings.slotId ? 'bound' : 'adhoc',
   title: String(settings.title ?? '').trim(),
   category: String(settings.category ?? '').trim(),
   goal: String(settings.goal ?? '').trim(),
   slotId: settings.mode === 'bound' ? (settings.slotId ?? null) : null,
-  date: settings.date ?? null, // the user's 'YYYY-MM-DD' when it started; Step 4.2 saves it
   durationMs: clampMinutes(settings.minutes) * MINUTE_MS,
   startedAt: now,
   pausedAt: null, // set while paused
@@ -95,8 +98,33 @@ export const finishTimer = (timer, now) => {
 export const settleTimer = (timer, now) =>
   timer.status === 'running' && remainingMs(timer, now) <= 0 ? finishTimer(timer, now) : timer;
 
-// Whole minutes, for "You focused 23 of 25 minutes". toMinutes(elapsedMs(timer, now)).
-export const toMinutes = (ms) => Math.round(ms / MINUTE_MS);
+// Whole minutes, for "You focused 23 of 25 minutes". Rounded DOWN: 59 seconds is not a minute.
+export const toMinutes = (ms) => Math.floor(ms / MINUTE_MS);
+
+// Step 4.2: a finished timer as the body for POST /api/analytics/focus-session.
+// The day and times are the user's own (their timezone), like everything the server stores.
+// null when it is not finished, or shorter than a minute: that is not worth a record.
+export const sessionFromTimer = (timer, timeZone) => {
+  if (timer.status !== 'done') return null;
+  const actual = toMinutes(elapsedMs(timer, timer.endedAt));
+  if (actual < 1) return null;
+  const start = wallTime(timeZone, new Date(timer.startedAt)); // 'YYYY-MM-DDTHH:MM'
+  const end = wallTime(timeZone, new Date(timer.endedAt));
+  return {
+    client_id: timer.id ?? `s${timer.startedAt}`, // a timer saved before ids existed
+    date: start.slice(0, 10),
+    start_time: start.slice(11),
+    end_time: end.slice(11),
+    target_minutes: toMinutes(timer.durationMs),
+    actual_minutes: actual,
+    // On the clock, pauses included. Never more than a day, never less than the focused time.
+    duration_minutes: Math.min(24 * 60, Math.max(actual, toMinutes(timer.endedAt - timer.startedAt))),
+    title: timer.title,
+    category: timer.category,
+    goal: timer.goal,
+    schedule_task: timer.mode === 'bound' ? timer.slotId : null,
+  };
+};
 
 // 1500000 -> '25:00', 3723000 -> '1:02:03'. Seconds round UP, so a fresh 25-minute timer
 // shows 25:00 (not 24:59) and 0:00 appears only when the time is really over.

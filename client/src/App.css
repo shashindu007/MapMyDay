@@ -632,6 +632,18 @@ button.day-pick.on {
   font-variant-numeric: tabular-nums;
 }
 
+/* Step 4.2: under a finished session. */
+.focus-saved {
+  margin: 0;
+}
+
+.focus-save-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .shell-focus + .shell-new {
   margin-left: 0;
 }

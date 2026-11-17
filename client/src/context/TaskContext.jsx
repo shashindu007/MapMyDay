@@ -49,6 +49,12 @@ export function TaskProvider({ children }) {
     return task;
   }, []);
 
+  // A task the server made by itself (Step 4.2: a finished ad-hoc focus session). Put it in the
+  // list, or replace it if it is already there (the same answer can arrive twice).
+  const applyTask = useCallback((task) => {
+    setTasks((current) => [task, ...current.filter((t) => t.id !== task.id)]);
+  }, []);
+
   const updateTaskStatus = useCallback(async (id, status) => {
     const { task } = await tasksApi.updateTaskStatus(id, status);
     setTasks((current) => current.map((t) => (t.id === id ? task : t)));
@@ -62,8 +68,8 @@ export function TaskProvider({ children }) {
 
   // useMemo: a new value object only when something in it changed, so pages do not re-render for nothing.
   const value = useMemo(
-    () => ({ tasks, loading, error, fetchTasks, createTask, updateTaskStatus, deleteTask }),
-    [tasks, loading, error, fetchTasks, createTask, updateTaskStatus, deleteTask],
+    () => ({ tasks, loading, error, fetchTasks, createTask, applyTask, updateTaskStatus, deleteTask }),
+    [tasks, loading, error, fetchTasks, createTask, applyTask, updateTaskStatus, deleteTask],
   );
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;
 }

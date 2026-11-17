@@ -37,3 +37,29 @@ export const removeKey = (key) => {
     // Nothing to do: if we cannot remove it, we could not have read it either.
   }
 };
+
+// ---------- Step 4.2: the queue of focus sessions waiting to be sent ----------
+// A finished session goes in here FIRST, and leaves only when the server has it. So a lost
+// connection, a closed tab or a crash can never lose it: the next try finds it still here.
+
+const MAX_QUEUE = 50; // a month offline is not normal use; this only stops it growing forever
+
+const asList = (value) => (Array.isArray(value) ? value : []);
+
+export const readQueue = (key) => asList(readJson(key, []));
+
+// Adds one session, unless one with the same client_id is already waiting (two tabs, or a repeat).
+export const enqueue = (key, session) => {
+  const queue = readQueue(key);
+  if (queue.some((s) => s.client_id === session.client_id)) return queue;
+  const next = [...queue, session].slice(-MAX_QUEUE);
+  writeJson(key, next);
+  return next;
+};
+
+export const dropFromQueue = (key, clientId) => {
+  const next = readQueue(key).filter((s) => s.client_id !== clientId);
+  if (next.length === 0) removeKey(key);
+  else writeJson(key, next);
+  return next;
+};

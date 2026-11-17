@@ -48,23 +48,33 @@ export function ScheduleProvider({ children }) {
   }, []);
 
   // One changed slot: copy the server's answer over the old one in its day.
-  const applySlot = (slot) =>
-    setScheduleByDate((cache) => ({
-      ...cache,
-      [slot.scheduled_date]: (cache[slot.scheduled_date] ?? []).map((s) => (s.id === slot.id ? slot : s)),
-    }));
+  // Also used from outside (Step 4.2): a finished focus session sends back the slot it completed.
+  const applySlot = useCallback(
+    (slot) =>
+      setScheduleByDate((cache) => ({
+        ...cache,
+        [slot.scheduled_date]: (cache[slot.scheduled_date] ?? []).map((s) => (s.id === slot.id ? slot : s)),
+      })),
+    [],
+  );
 
-  const updateSlot = useCallback(async (id, fields) => {
-    const { slot } = await schedulesApi.updateSlot(id, fields);
-    applySlot(slot);
-    return slot;
-  }, []);
+  const updateSlot = useCallback(
+    async (id, fields) => {
+      const { slot } = await schedulesApi.updateSlot(id, fields);
+      applySlot(slot);
+      return slot;
+    },
+    [applySlot],
+  );
 
-  const updateSlotStatus = useCallback(async (id, status) => {
-    const { slot } = await schedulesApi.updateSlotStatus(id, status);
-    applySlot(slot);
-    return slot;
-  }, []);
+  const updateSlotStatus = useCallback(
+    async (id, status) => {
+      const { slot } = await schedulesApi.updateSlotStatus(id, status);
+      applySlot(slot);
+      return slot;
+    },
+    [applySlot],
+  );
 
   const deleteSlot = useCallback(async (id, date) => {
     await schedulesApi.deleteSlot(id);
@@ -72,8 +82,8 @@ export function ScheduleProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ scheduleByDate, fetchDay, fetchRange, saveDay, updateSlot, updateSlotStatus, deleteSlot }),
-    [scheduleByDate, fetchDay, fetchRange, saveDay, updateSlot, updateSlotStatus, deleteSlot],
+    () => ({ scheduleByDate, fetchDay, fetchRange, saveDay, applySlot, updateSlot, updateSlotStatus, deleteSlot }),
+    [scheduleByDate, fetchDay, fetchRange, saveDay, applySlot, updateSlot, updateSlotStatus, deleteSlot],
   );
   return <ScheduleContext.Provider value={value}>{children}</ScheduleContext.Provider>;
 }
