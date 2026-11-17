@@ -1,13 +1,15 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
 // Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu.
-// Steps 2.5, 3.3, 4.7 · Weeks 2, 3, 4 · docs/FILE-STRUCTURE.md
+// Steps 2.5, 3.3, 4.1, 4.7 · Weeks 2, 3, 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useFocus } from '../../context/FocusContext';
 import { useScheduleEditor } from '../../context/ScheduleEditorContext';
 import { useTheme } from '../../context/ThemeContext';
 import { todayIn } from '../../utils/dates';
+import { formatClock } from '../../utils/focusTimer';
 import ScheduleEditor from '../schedule/ScheduleEditor';
 import Button from './Button';
 
@@ -41,6 +43,22 @@ const greetingFor = (hour) => {
   if (hour < 18) return 'Good afternoon';
   return 'Good evening';
 };
+
+// A small link in the top bar while a focus timer runs, so it is never forgotten on another page.
+// Its own component on purpose: it reads the timer, which changes every second, so only this
+// little link draws again each second, not the whole top bar.
+function FocusBadge() {
+  const { status, remainingMs } = useFocus();
+  if (status === 'idle') return null;
+  const words = { running: 'Focus', paused: 'Paused', done: 'Focus done' }[status];
+  const label = status === 'done' ? 'Focus session finished. Open Today' : `${words}, ${formatClock(remainingMs)} left. Open Today`;
+  return (
+    <Link to="/today" className={`shell-focus ${status}`} aria-label={label}>
+      {words}
+      {status !== 'done' && <span className="shell-focus-time">{formatClock(remainingMs)}</span>}
+    </Link>
+  );
+}
 
 // The frame around every private page: the top bar, then the page itself where <Outlet /> is.
 export default function AppShell() {
@@ -98,6 +116,8 @@ export default function AppShell() {
               </NavLink>
             ))}
           </nav>
+
+          <FocusBadge />
 
           {/* The guide's check for Step 3.3: this button opens the schedule editor from EVERY page. */}
           <Button className="shell-new" onClick={() => openEditor(todayIn(user.timezone))}>
