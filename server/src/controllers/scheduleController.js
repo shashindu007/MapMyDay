@@ -4,7 +4,7 @@
 
 const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');
-const { replaceDay, overlaps } = require('../services/scheduleService');
+const { replaceDay, overlaps, applyStatus } = require('../services/scheduleService');
 const { syncItemFromSlot } = require('../services/routineService');
 const { userToday, addDays } = require('../utils/dates');
 const { toMinutes, padTime } = require('../utils/time');
@@ -49,15 +49,6 @@ const findOwnSlot = async (req) => {
   const slot = await ScheduleTask.findOne({ _id: req.params.id, user: req.user.id });
   if (!slot) throw new AppError(404, NOT_FOUND);
   return slot;
-};
-
-// One place for every status change, so completed_at can never disagree with the status.
-// Returns true when the status really changed, so the caller knows to tell the routine item.
-const applyStatus = (slot, status) => {
-  if (slot.status === status) return false;
-  slot.status = status;
-  slot.completed_at = status === 'completed' ? new Date() : null;
-  return true;
 };
 
 // Only these fields can change on PATCH /tasks/:id. No scheduled_date: a slot stays on its day.
@@ -128,5 +119,4 @@ module.exports = {
   updateSlotStatus,
   deleteSlot,
   clearDay,
-  applyStatus,
 };

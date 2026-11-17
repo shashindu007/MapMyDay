@@ -1,6 +1,6 @@
 // MapMyDay · server/src/services/scheduleService.js
-// normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything first, then write.
-// Step 3.2 · Week 3 · docs/FILE-STRUCTURE.md
+// normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything first, then write. applyStatus.
+// Steps 3.2, 4.2 · Weeks 3, 4 · docs/FILE-STRUCTURE.md
 
 const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');
@@ -86,4 +86,14 @@ const replaceDay = async (userId, date, slots) => {
   );
 };
 
-module.exports = { normalizeSlots, replaceDay, overlaps, SLOT_FIELDS };
+// One place for every slot status change, so completed_at can never disagree with the status.
+// Returns true when the status really changed, so the caller knows to tell the routine item.
+// Used by the schedule routes and by a finished focus session (Step 4.2).
+const applyStatus = (slot, status) => {
+  if (slot.status === status) return false;
+  slot.status = status;
+  slot.completed_at = status === 'completed' ? new Date() : null;
+  return true;
+};
+
+module.exports = { normalizeSlots, replaceDay, overlaps, applyStatus, SLOT_FIELDS };
