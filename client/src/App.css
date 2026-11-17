@@ -548,6 +548,94 @@ textarea.field-input {
   margin-top: var(--space-2);
 }
 
+/* ---------- Focus timer (components/focus/FocusPanel.jsx, the badge in AppShell.jsx) ---------- */
+
+.focus-panel {
+  margin-top: var(--space-4);
+}
+
+.focus-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.focus-modes legend {
+  margin-bottom: var(--space-2);
+}
+
+.focus-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* The presets are real buttons, so they need the button look taken away. */
+button.day-pick {
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+button.day-pick.on {
+  color: var(--primary);
+}
+
+.focus-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+}
+
+/* Big, and every digit the same width, so the numbers do not jump as they change. */
+.focus-clock {
+  margin: var(--space-3) 0 0;
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* The badge in the top bar takes the free space, so it sits next to "New task". */
+.shell-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  margin-left: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shell-focus.paused {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.shell-focus.done {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.shell-focus-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-focus + .shell-new {
+  margin-left: 0;
+}
+
 /* ---------- Routines page (pages/Routines.jsx) ---------- */
 
 .routine-list {

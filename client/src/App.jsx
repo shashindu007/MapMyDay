@@ -3,6 +3,7 @@ import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
+import { FocusProvider } from './context/FocusContext';
 import { RoutineProvider } from './context/RoutineContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
@@ -46,7 +47,10 @@ function App() {
               <RoutineProvider>
               <ScheduleProvider>
                 <ScheduleEditorProvider>
-                  <AppShell />
+                  {/* Above every page, so the focus timer keeps running when the page changes. */}
+                  <FocusProvider>
+                    <AppShell />
+                  </FocusProvider>
                 </ScheduleEditorProvider>
               </ScheduleProvider>
               </RoutineProvider>

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import Button from '../components/common/Button';
 import Spinner from '../components/common/Spinner';
+import FocusPanel from '../components/focus/FocusPanel';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import { useToast } from '../context/ToastContext';
 import useTodayItems from '../hooks/useTodayItems';
@@ -117,6 +118,8 @@ export default function Today() {
 
   const doneItems = [...buckets.completed, ...buckets.incomplete];
   const empty = summary.total === 0;
+  // The focus timer can be tied to a schedule slot that is happening right now (not a free task).
+  const currentSlot = buckets.current.find((item) => item.kind === 'slot') ?? null;
 
   return (
     <section className="page">
@@ -133,20 +136,25 @@ export default function Today() {
           <p>Nothing planned today. Press "Plan today" to lay out your day in time slots.</p>
         </div>
       ) : (
-        <>
-          {/* aria-live: a screen reader hears "4 of 8 done" change without hunting for it. */}
-          <div className="card today-summary" aria-live="polite">
-            <p className="today-summary-line">
-              <strong>
-                {summary.done} of {summary.total} done
-              </strong>
-              {summary.nextAt && <span className="task-group-date"> · Next at {summary.nextAt}</span>}
-            </p>
-            <div className="progress" role="progressbar" aria-valuenow={summary.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Day progress">
-              <div className="progress-fill" style={{ width: `${summary.percent}%` }} />
-            </div>
+        // aria-live: a screen reader hears "4 of 8 done" change without hunting for it.
+        <div className="card today-summary" aria-live="polite">
+          <p className="today-summary-line">
+            <strong>
+              {summary.done} of {summary.total} done
+            </strong>
+            {summary.nextAt && <span className="task-group-date"> · Next at {summary.nextAt}</span>}
+          </p>
+          <div className="progress" role="progressbar" aria-valuenow={summary.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Day progress">
+            <div className="progress-fill" style={{ width: `${summary.percent}%` }} />
           </div>
+        </div>
+      )}
 
+      {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
+      <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} today={today} />
+
+      {!empty && (
+        <>
           <Section title="Happening Now" note="the clock is inside this slot" items={buckets.current} nowMinutes={nowMinutes} actions={[complete, didntDoIt]} />
           <Section title="Needs Review" note="the time passed and you did not answer" items={buckets.needsReview} nowMinutes={nowMinutes} actions={[complete, didntDoIt]} />
           <Section title="Up next" note="later today" items={buckets.upcoming} nowMinutes={nowMinutes} actions={[complete]} />
