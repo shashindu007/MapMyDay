@@ -81,6 +81,7 @@ MapMyDay/
 |   |   `-- utils/
 |   |       |-- dates.js
 |   |       |-- dayItems.js
+|   |       |-- focusTimer.js
 |   |       |-- money.js
 |   |       |-- notificationRules.js
 |   |       `-- storage.js
@@ -409,6 +410,7 @@ MapMyDay/
 |---|---|---|---|
 | `dates.js` | toYmd(date) in local time, and other date helpers for the browser. | 3.1 | 3 |
 | `dayItems.js` | normalizeDayItem, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
+| `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
 | `money.js` | parseMoney and formatMoney with whole-number cents. | 5.1 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
@@ -552,6 +554,7 @@ A file can appear in more than one week when a later step adds to it.
 - `client/src/pages/FocusMetrics.jsx`
 - `client/src/pages/Settings.jsx`
 - `client/src/pages/Today.jsx`
+- `client/src/utils/focusTimer.js`
 - `client/src/utils/notificationRules.js`
 - `client/src/utils/storage.js`
 - `client/src/components/common/AppShell.jsx`
