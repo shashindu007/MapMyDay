@@ -3,6 +3,7 @@ import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
+import { RoutineProvider } from './context/RoutineContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
 import { TaskProvider } from './context/TaskContext';
@@ -42,11 +43,13 @@ function App() {
         element={
           <ProtectedRoute>
             <TaskProvider>
+              <RoutineProvider>
               <ScheduleProvider>
                 <ScheduleEditorProvider>
                   <AppShell />
                 </ScheduleEditorProvider>
               </ScheduleProvider>
+              </RoutineProvider>
             </TaskProvider>
           </ProtectedRoute>
         }
