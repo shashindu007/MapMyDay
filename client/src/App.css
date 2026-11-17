@@ -342,6 +342,44 @@ textarea.field-input {
   font-size: var(--font-size-sm);
 }
 
+/* ---------- Today page (pages/Today.jsx) ---------- */
+
+.today-summary {
+  margin-top: var(--space-4);
+}
+
+.today-summary-line {
+  margin: 0 0 var(--space-2);
+}
+
+/* A thin bar that fills from the left. Used for the day and for the running slot. */
+.progress {
+  height: 0.5rem;
+  margin-top: var(--space-2);
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.6s ease;
+}
+
+.today-done {
+  margin-top: var(--space-5);
+}
+
+.today-done summary {
+  cursor: pointer;
+}
+
+.today-done .task-list {
+  margin-top: var(--space-2);
+}
+
 /* ---------- Routines page (pages/Routines.jsx) ---------- */
 
 .routine-list {
