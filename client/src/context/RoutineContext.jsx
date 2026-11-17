@@ -56,9 +56,43 @@ export function RoutineProvider({ children }) {
     setRoutines((current) => current.filter((r) => r.id !== id));
   }, []);
 
+  // ---------- Daily instances (Step 3.5) ----------
+
+  // { '2026-11-13': [instance, instance] }. Like the schedule cache: pages read, a fetch fills.
+  const [instancesByDate, setInstancesByDate] = useState({});
+
+  const fetchDaily = useCallback(async (date) => {
+    const data = await routinesApi.getDailyRoutines(date);
+    setInstancesByDate((cache) => ({ ...cache, [date]: data.instances }));
+    return data.instances;
+  }, []);
+
+  // Complete, skip or reopen one item. The server also updates the item's slot,
+  // so the page should refresh the schedule for that day afterwards.
+  const setItemStatus = useCallback(async (instanceId, itemId, status, date) => {
+    const { instance } = await routinesApi.setItemStatus(instanceId, itemId, status);
+    setInstancesByDate((cache) => ({
+      ...cache,
+      [date]: (cache[date] ?? []).map((x) => (x.id === instance.id ? instance : x)),
+    }));
+    return instance;
+  }, []);
+
   const value = useMemo(
-    () => ({ routines, loading, error, fetchRoutines, createRoutine, updateRoutine, toggleRoutine, deleteRoutine }),
-    [routines, loading, error, fetchRoutines, createRoutine, updateRoutine, toggleRoutine, deleteRoutine],
+    () => ({
+      routines,
+      loading,
+      error,
+      fetchRoutines,
+      createRoutine,
+      updateRoutine,
+      toggleRoutine,
+      deleteRoutine,
+      instancesByDate,
+      fetchDaily,
+      setItemStatus,
+    }),
+    [routines, loading, error, fetchRoutines, createRoutine, updateRoutine, toggleRoutine, deleteRoutine, instancesByDate, fetchDaily, setItemStatus],
   );
   return <RoutineContext.Provider value={value}>{children}</RoutineContext.Provider>;
 }

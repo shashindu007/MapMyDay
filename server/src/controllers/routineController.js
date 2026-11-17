@@ -2,9 +2,12 @@
 // Routine templates, daily instances, item complete and skip.
 // Steps 3.4, 3.5, 3.6 · Week 3 · docs/FILE-STRUCTURE.md
 
-const crypto = require('crypto');
+const crypto = require('node:crypto');
+const RoutineInstance = require('../models/RoutineInstance');
 const RoutineTemplate = require('../models/RoutineTemplate');
+const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');
+const { ensureDailyInstances, syncSlotFromItem } = require('../services/routineService');
 const { toMinutes, minutesToTime, padTime } = require('../utils/time');
 
 const NOT_FOUND = 'Routine not found';
@@ -100,8 +103,64 @@ const activateTemplate = async (req, res) => {
 const deleteTemplate = async (req, res) => {
   const routine = await RoutineTemplate.findOneAndDelete({ _id: req.params.id, user: req.user.id });
   if (!routine) throw new AppError(404, NOT_FOUND);
-  // Step 3.5 adds: also delete this routine's daily copies and their slots.
+  // The routine's daily copies and the slots built from them go with it.
+  await Promise.all([
+    RoutineInstance.deleteMany({ user: req.user.id, template: routine._id }),
+    ScheduleTask.deleteMany({ user: req.user.id, routine_template: routine._id }),
+  ]);
   res.json({ success: true, message: 'Routine deleted' });
 };
 
-module.exports = { listTemplates, getTemplate, createTemplate, updateTemplate, activateTemplate, deleteTemplate };
+// ---------- Daily instances (Steps 3.5 and 3.6) ----------
+
+// Opening a date creates that day's copy of each active routine that runs on that weekday,
+// and puts their timed items into the day's schedule. Safe to call any number of times.
+const getDaily = async (req, res) => {
+  const instances = await ensureDailyInstances(req.user.id, req.params.date);
+  res.json({ success: true, data: { date: req.params.date, instances } });
+};
+
+// The instance id AND the owner go in one query; then the item by its own id.
+const findOwnInstanceItem = async (req) => {
+  const instance = await RoutineInstance.findOne({ _id: req.params.id, user: req.user.id });
+  if (!instance) throw new AppError(404, 'Routine day not found');
+  const item = instance.items.find((it) => it.id === req.params.itemId);
+  if (!item) throw new AppError(404, 'Item not found');
+  return { instance, item };
+};
+
+// Edit one item of one day (its notes or title). The template is not touched.
+const ITEM_EDIT_FIELDS = ['title', 'notes'];
+
+const updateInstanceItem = async (req, res) => {
+  const body = req.body ?? {};
+  const { instance, item } = await findOwnInstanceItem(req);
+  const updates = Object.fromEntries(ITEM_EDIT_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]]));
+  if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
+  item.set(updates);
+  await instance.save();
+  res.json({ success: true, data: { instance } });
+};
+
+// Set an item 'completed' or 'skipped' (or back to 'pending' to reopen it),
+// then tell its slot in the schedule, so the two always agree.
+const completeInstanceItem = async (req, res) => {
+  const { instance, item } = await findOwnInstanceItem(req);
+  item.status = req.body.status;
+  item.completed_at = item.status === 'completed' ? new Date() : null;
+  await instance.save();
+  await syncSlotFromItem(req.user.id, item);
+  res.json({ success: true, data: { instance } });
+};
+
+module.exports = {
+  listTemplates,
+  getTemplate,
+  createTemplate,
+  updateTemplate,
+  activateTemplate,
+  deleteTemplate,
+  getDaily,
+  updateInstanceItem,
+  completeInstanceItem,
+};

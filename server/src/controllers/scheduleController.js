@@ -5,6 +5,7 @@
 const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');
 const { replaceDay, overlaps } = require('../services/scheduleService');
+const { syncItemFromSlot } = require('../services/routineService');
 const { userToday, addDays } = require('../utils/dates');
 const { toMinutes, padTime } = require('../utils/time');
 
@@ -51,11 +52,12 @@ const findOwnSlot = async (req) => {
 };
 
 // One place for every status change, so completed_at can never disagree with the status.
-// Step 3.6 adds one more line here: tell the routine item on the other side.
+// Returns true when the status really changed, so the caller knows to tell the routine item.
 const applyStatus = (slot, status) => {
-  if (slot.status === status) return;
+  if (slot.status === status) return false;
   slot.status = status;
   slot.completed_at = status === 'completed' ? new Date() : null;
+  return true;
 };
 
 // Only these fields can change on PATCH /tasks/:id. No scheduled_date: a slot stays on its day.
@@ -91,15 +93,17 @@ const updateSlot = async (req, res) => {
     if (hit) throw new AppError(400, `This would overlap "${hit.title}"`);
   }
 
-  if (body.status !== undefined) applyStatus(slot, body.status);
+  const statusChanged = body.status !== undefined && applyStatus(slot, body.status);
   await slot.save(); // save() runs all the schema rules
+  if (statusChanged) await syncItemFromSlot(slot); // Step 3.6: tell the routine item, if there is one
   res.json({ success: true, data: { slot } });
 };
 
 const updateSlotStatus = async (req, res) => {
   const slot = await findOwnSlot(req);
-  applyStatus(slot, req.body.status);
+  const statusChanged = applyStatus(slot, req.body.status);
   await slot.save();
+  if (statusChanged) await syncItemFromSlot(slot); // Step 3.6: tell the routine item, if there is one
   res.json({ success: true, data: { slot } });
 };
 
