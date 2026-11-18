@@ -56,6 +56,28 @@ const registerRules = [
   validate,
 ];
 
+// Notification settings: every part optional, every part checked. strict: only true or false,
+// not 'yes' or 1. Unknown keys are not an error; the controller copies only the known ones.
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const NP = 'notification_preferences';
+const flag = (name) => body(`${NP}.${name}`).optional().isBoolean({ strict: true }).withMessage('Must be on or off (true or false)');
+const timeAt = (name) =>
+  body(`${NP}.${name}`).optional().isString().withMessage('Time must look like 09:30').bail().matches(TIME).withMessage('Time must look like 09:30');
+const notificationRules = [
+  body(NP).optional().isObject().withMessage('Notification settings must be an object'),
+  flag('enabled'),
+  body(`${NP}.lead_minutes`).optional().isInt({ min: 0, max: 120 }).withMessage('Minutes before must be a whole number from 0 to 120').toInt(),
+  flag('notify_on_start'),
+  flag('notify_on_end'),
+  flag('daily_digest'),
+  timeAt('digest_time'),
+  body(`${NP}.quiet_hours`).optional().isObject().withMessage('Quiet hours must be an object'),
+  flag('quiet_hours.enabled'),
+  timeAt('quiet_hours.start'),
+  timeAt('quiet_hours.end'),
+  flag('browser_push'),
+];
+
 // Every field is optional: send only what changes. An empty string clears bio, phone or location.
 const profileRules = [
   nameRule(true),
@@ -65,6 +87,7 @@ const profileRules = [
   textRule('phone', 'Phone', 30)
     .matches(/^[0-9+\-() ]*$/).withMessage('Phone can only have digits, spaces and + - ( )'),
   textRule('location', 'Location', 100),
+  ...notificationRules,
   validate,
 ];
 
