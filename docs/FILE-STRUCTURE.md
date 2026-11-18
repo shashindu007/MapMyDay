@@ -35,6 +35,7 @@ MapMyDay/
 |   |   |   |-- common/
 |   |   |   |   |-- AppShell.jsx
 |   |   |   |   |-- Button.jsx
+|   |   |   |   |-- ChartCard.jsx
 |   |   |   |   |-- ConfirmDialog.jsx
 |   |   |   |   |-- Input.jsx
 |   |   |   |   |-- NotificationBell.jsx
@@ -60,6 +61,7 @@ MapMyDay/
 |   |   |   |-- ToastContext.jsx
 |   |   |   `-- WalletContext.jsx
 |   |   |-- hooks/
+|   |   |   |-- useChartColors.js
 |   |   |   |-- useFocusEngine.js
 |   |   |   |-- useNotificationEngine.js
 |   |   |   `-- useTodayItems.js
@@ -348,6 +350,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
+| `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes. | 4.5 | 4 |
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
 | `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. | 3.7 | 3 |
@@ -366,7 +369,7 @@ MapMyDay/
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.3 | 3, 4, 5 |
 | `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
-| `Week.jsx` | This week: totals, daily strip, one row per day. | 3.8 | 3 |
+| `Week.jsx` | This week: totals, focus totals, daily strip, one row per day. | 3.8, 4.5 | 3, 4 |
 
 ### `client/src/components/common/`
 
@@ -374,6 +377,7 @@ MapMyDay/
 |---|---|---|---|
 | `AppShell.jsx` | Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu. | 2.5, 3.3, 4.7 | 2, 3, 4 |
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
+| `ChartCard.jsx` | One chart in a card: title, empty state, the chart, and the numbers as a table. Also StatTile. | 4.5 | 4 |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `Input.jsx` | A labelled input that uses only theme variables. | 2.2 | 2 |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |

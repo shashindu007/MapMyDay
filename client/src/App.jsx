@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -8,7 +9,6 @@ import { RoutineProvider } from './context/RoutineContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
 import { TaskProvider } from './context/TaskContext';
-import Analytics from './pages/Analytics';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -19,6 +19,12 @@ import Today from './pages/Today';
 import Wallet from './pages/Wallet';
 import Week from './pages/Week';
 import './App.css';
+
+// The two chart pages carry Chart.js (about 200 kB). lazy() loads them only when someone opens
+// them, so every other page stays small and fast to open.
+const Analytics = lazy(() => import('./pages/Analytics'));
+const FocusMetrics = lazy(() => import('./pages/FocusMetrics'));
+const chartPage = (page) => <Suspense fallback={<Spinner label="Loading the charts…" />}>{page}</Suspense>;
 
 // The opposite of ProtectedRoute: Login and Register are only for someone who is not logged in.
 function PublicOnly({ children }) {
@@ -64,7 +70,8 @@ function App() {
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/routines" element={<Routines />} />
         <Route path="/wallet" element={<Wallet />} />
-        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/analytics" element={chartPage(<Analytics />)} />
+        <Route path="/focus-metrics" element={chartPage(<FocusMetrics />)} />
         <Route path="/settings" element={<Settings />} />
       </Route>
 

@@ -3,13 +3,14 @@
 // Step 3.8 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useState } from 'react';
+import { getWeekly } from '../api/analytics';
 import { listTasks } from '../api/tasks';
 import Button from '../components/common/Button';
 import Spinner from '../components/common/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
-import { addDays, dayLabel, formatDay, todayIn, weekRange } from '../utils/dates';
+import { addDays, dayLabel, formatDay, formatMinutes, todayIn, weekRange } from '../utils/dates';
 
 const DONE = 'completed';
 const GONE = ['missed', 'cancelled', 'skipped'];
@@ -35,6 +36,7 @@ export default function Week() {
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
   const [weekTasks, setWeekTasks] = useState([]);
+  const [focus, setFocus] = useState(null); // this week's focus totals (Step 4.5)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -46,6 +48,8 @@ export default function Week() {
       const [, taskData] = await Promise.all([fetchRange(start, end), listTasks({ date_from: start, date_to: end })]);
       setWeekTasks(taskData.tasks);
       fetchRoutines();
+      // The focus numbers are extra: if they fail, the week itself still shows.
+      getWeekly(start).then((report) => setFocus(report.totals), () => setFocus(null));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -115,6 +119,11 @@ export default function Week() {
               <strong>{done} completed</strong>
               <span className="task-group-date"> · {remaining} remaining · {percent}% of the week</span>
             </p>
+            {focus && (
+              <p className="page-note">
+                Focus: {formatMinutes(focus.focus_minutes)} in {focus.focus_sessions} sessions · {focus.focus_success_rate}% run to the end
+              </p>
+            )}
             <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Week progress">
               <div className="progress-fill" style={{ width: `${percent}%` }} />
             </div>
