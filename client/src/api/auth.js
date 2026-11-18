@@ -17,7 +17,8 @@ export const login = ({ email, password }) => api.post('/auth/login', { email, p
 // -> { user }
 export const me = () => api.get('/auth/me').then((body) => body.data);
 
-// fields: any of name, email, timezone, bio, phone, location. -> { user }
+// fields: any of name, email, timezone, bio, phone, location, notification_preferences (only the
+// settings that change). -> { user }
 export const updateProfile = (fields) => api.put('/auth/update-profile', fields).then((body) => body.data);
 
 // -> { user, token }. The old token stops working, so the new one must be saved.

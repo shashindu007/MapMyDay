@@ -47,9 +47,37 @@ const me = (req, res) => res.json({ success: true, data: { user: req.user } });
 // Allow-list: only these can change here. tokenVersion, passwordHash or anything else in the body is ignored.
 const PROFILE_FIELDS = ['name', 'email', 'timezone', 'bio', 'phone', 'location'];
 
+// The notification settings that may change, as paths inside the user document.
+const NOTIFICATION_FIELDS = [
+  'enabled',
+  'lead_minutes',
+  'notify_on_start',
+  'notify_on_end',
+  'daily_digest',
+  'digest_time',
+  'quiet_hours.enabled',
+  'quiet_hours.start',
+  'quiet_hours.end',
+  'browser_push',
+];
+
+// { lead_minutes: 15 } -> { 'notification_preferences.lead_minutes': 15 }.
+// One dot path per sent field, so $set changes ONLY what was sent. Setting the whole object
+// would quietly reset every setting the page did not send back to its default.
+const notificationUpdates = (prefs) => {
+  if (!prefs) return {};
+  const pick = (path) => path.split('.').reduce((obj, key) => obj?.[key], prefs);
+  return Object.fromEntries(
+    NOTIFICATION_FIELDS.filter((path) => pick(path) !== undefined).map((path) => [`notification_preferences.${path}`, pick(path)]),
+  );
+};
+
 const updateProfile = async (req, res) => {
   const body = req.body ?? {};
-  const updates = Object.fromEntries(PROFILE_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]]));
+  const updates = {
+    ...Object.fromEntries(PROFILE_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]])),
+    ...notificationUpdates(body.notification_preferences),
+  };
   if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
 
   if (updates.email && updates.email !== req.user.email && (await User.exists({ email: updates.email }))) {

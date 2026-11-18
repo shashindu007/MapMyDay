@@ -5,6 +5,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
 import { FocusProvider } from './context/FocusContext';
+import { NotificationProvider } from './context/NotificationContext';
 import { RoutineProvider } from './context/RoutineContext';
 import { ScheduleProvider } from './context/ScheduleContext';
 import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
@@ -55,7 +56,10 @@ function App() {
                 <ScheduleEditorProvider>
                   {/* Above every page, so the focus timer keeps running when the page changes. */}
                   <FocusProvider>
-                    <AppShell />
+                    {/* Also above every page: reminders arrive on whatever page is open. */}
+                    <NotificationProvider>
+                      <AppShell />
+                    </NotificationProvider>
                   </FocusProvider>
                 </ScheduleEditorProvider>
               </ScheduleProvider>

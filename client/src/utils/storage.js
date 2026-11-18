@@ -63,3 +63,41 @@ export const dropFromQueue = (key, clientId) => {
   else writeJson(key, next);
   return next;
 };
+
+// ---------------------------------------------------------------------------------------------
+// Step 4.7: the list of reminders sent today, and which tab sends them.
+// ---------------------------------------------------------------------------------------------
+
+// The reminders already sent, for ONE day: { date, sent: [{ key, type, title, message, at }] }.
+// It stops repeats (a key in the list is never sent again) and it feeds the bell.
+// Saved with the date, so a new day starts with an empty list by itself.
+export const readSentLog = (key, date) => {
+  const log = readJson(key);
+  return log && log.date === date && Array.isArray(log.sent) ? log : { date, sent: [] };
+};
+
+export const addToSentLog = (key, date, entries) => {
+  const log = readSentLog(key, date);
+  const next = { date, sent: [...log.sent, ...entries] };
+  writeJson(key, next);
+  return next;
+};
+
+// Two open tabs must not both send the same reminder. So one tab is the "leader": it writes
+// { tabId, until } and renews it every few seconds. Another tab only takes over when `until`
+// has passed (the leader was closed or its computer slept).
+// Returns true when this tab leads now.
+export const tryLead = (key, tabId, now, ttlMs) => {
+  const current = readJson(key);
+  if (current && current.tabId !== tabId && current.until > now) return false;
+  writeJson(key, { tabId, until: now + ttlMs });
+  // Read it back: if two tabs wrote at the same moment, only the last one written leads.
+  // null means storage does not work at all; then this tab cannot know about others, so it leads.
+  const written = readJson(key);
+  return written === null || written.tabId === tabId;
+};
+
+// A closing leader steps down at once, so another tab does not wait for `until`.
+export const releaseLead = (key, tabId) => {
+  if (readJson(key)?.tabId === tabId) removeKey(key);
+};

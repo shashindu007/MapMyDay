@@ -14,6 +14,31 @@ const isRealTimezone = (timeZone) => {
   }
 };
 
+// 'HH:MM', two digits. The same rule as in Task.js (not imported, so a model never needs another model).
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const time = (fallback) => ({ type: String, default: fallback, match: [TIME, 'Time must look like 09:30'] });
+
+// Reminder settings (Step 4.7). The browser reads them and decides what to show; the server only
+// keeps them, so they follow the user to every device. The same defaults as DEFAULT_PREFS in
+// client/src/utils/notificationRules.js. _id: false: a settings object needs no id of its own.
+const notificationSchema = new mongoose.Schema(
+  {
+    enabled: { type: Boolean, default: true },
+    lead_minutes: { type: Number, default: 10, min: 0, max: 120 }, // "remind me N minutes before"; 0 = no early reminder
+    notify_on_start: { type: Boolean, default: true },
+    notify_on_end: { type: Boolean, default: true }, // the "Did you finish?" reminder
+    daily_digest: { type: Boolean, default: false }, // the morning summary
+    digest_time: time('08:00'),
+    quiet_hours: {
+      enabled: { type: Boolean, default: false },
+      start: time('22:00'),
+      end: time('07:00'),
+    },
+    browser_push: { type: Boolean, default: false }, // also show a system notification (needs the browser's permission)
+  },
+  { _id: false },
+);
+
 const userSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
@@ -31,6 +56,8 @@ const userSchema = new mongoose.Schema(
     bio: { type: String, trim: true, maxlength: 500, default: '' },
     phone: { type: String, trim: true, maxlength: 30, default: '' },
     location: { type: String, trim: true, maxlength: 100, default: '' },
+    // default: () => ({}) so every user has the whole settings object, filled with the defaults.
+    notification_preferences: { type: notificationSchema, default: () => ({}) },
   },
   {
     timestamps: true,

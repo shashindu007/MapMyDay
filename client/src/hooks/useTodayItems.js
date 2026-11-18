@@ -12,7 +12,7 @@ import { bucketDayItems, normalizeDayItem, summarizeDay } from '../utils/dayItem
 
 const TICK_MS = 30 * 1000;
 
-const readNowMinutes = (timeZone) => {
+export const readNowMinutes = (timeZone) => {
   const time = wallTime(timeZone).slice(11); // 'HH:MM'
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 };
@@ -82,5 +82,5 @@ export default function useTodayItems() {
     [updateSlotStatus, updateTaskStatus, setItemStatus, today],
   );
 
-  return { today, nowMinutes, loading, error, refresh, buckets, summary, setStatus };
+  return { today, nowMinutes, loading, error, refresh, items, buckets, summary, setStatus };
 }

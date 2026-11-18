@@ -12,6 +12,7 @@ import { todayIn } from '../../utils/dates';
 import { formatClock } from '../../utils/focusTimer';
 import ScheduleEditor from '../schedule/ScheduleEditor';
 import Button from './Button';
+import NotificationBell from './NotificationBell';
 
 const LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -123,6 +124,8 @@ export default function AppShell() {
           <Button className="shell-new" onClick={() => openEditor(todayIn(user.timezone))}>
             New task
           </Button>
+
+          <NotificationBell />
 
           <div className="shell-user" ref={userMenuRef}>
             <button
