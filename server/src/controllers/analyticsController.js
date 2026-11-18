@@ -2,10 +2,13 @@
 // Summary, daily, weekly, monthly, trends, time management, focus sessions.
 // Steps 4.2, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
 
+const { matchedData } = require('express-validator');
 const FocusSession = require('../models/FocusSession');
 const ScheduleTask = require('../models/ScheduleTask');
 const Task = require('../models/Task');
 const { applyStatus } = require('../services/scheduleService');
+const stats = require('../services/statsService');
+const { userToday, weekRange, monthRange } = require('../utils/dates');
 const { syncItemFromSlot } = require('../services/routineService');
 
 const DUPLICATE_KEY = 11000; // MongoDB's error code when a unique index refuses a second copy
@@ -107,4 +110,71 @@ const saveFocusSession = async (req, res) => {
   }
 };
 
-module.exports = { saveFocusSession };
+// ---------------------------------------------------------------------------------------------
+// Step 4.4: the read routes. The rules in analyticsRoutes.js have checked days, dates and month.
+// The work is in statsService; these only pick the days and send the answer.
+// ---------------------------------------------------------------------------------------------
+
+const today = (req) => userToday(req.user.timezone);
+// The CLEANED ?days (a number, with the default filled in). In Express 5 req.query cannot be
+// changed, so express-validator keeps the cleaned values for us; matchedData() reads them.
+const daysOf = (req) => matchedData(req, { locations: ['query'] }).days;
+const send = (res, data) => res.json({ success: true, data });
+
+// GET /api/analytics/summary  -> all-time totals
+const getSummary = async (req, res) => send(res, await stats.summary(req.user.id));
+
+// GET /api/analytics/daily/:date  -> one day: { date, total, completed, completion_rate, ... }
+const getDaily = async (req, res) => {
+  const { date } = req.params;
+  const report = await stats.rangeReport(req.user.id, date, date);
+  send(res, { ...report.days[0], focus_success_rate: report.totals.focus_success_rate });
+};
+
+// GET /api/analytics/weekly?date=2026-11-18  -> the Sunday-to-Saturday week holding that day (default: today)
+const getWeekly = async (req, res) => {
+  const { start, end } = weekRange(req.query.date ?? today(req));
+  send(res, await stats.rangeReport(req.user.id, start, end));
+};
+
+// GET /api/analytics/monthly?month=2026-11  -> every day of that month (default: this month)
+const getMonthly = async (req, res) => {
+  const { start, end } = monthRange(req.query.month ?? today(req).slice(0, 7));
+  send(res, await stats.rangeReport(req.user.id, start, end));
+};
+
+// GET /api/analytics/trends?days=30  -> exactly `days` rows, ending today, with completion_rate
+const getTrends = async (req, res) => {
+  const { from, to } = stats.lastDays(today(req), daysOf(req));
+  send(res, await stats.rangeReport(req.user.id, from, to));
+};
+
+// GET /api/analytics/time-management?days=30  -> by_hour (24 rows) and by_category
+const getTimeManagement = async (req, res) => {
+  const { from, to } = stats.lastDays(today(req), daysOf(req));
+  send(res, { from, to, ...(await stats.timeManagement(req.user.id, from, to, req.user.timezone)) });
+};
+
+// GET /api/analytics/focus-insights?days=14
+const getFocusInsights = async (req, res) =>
+  send(res, await stats.focusInsights(req.user.id, today(req), daysOf(req)));
+
+// GET /api/analytics/focus-sessions?start_date=...&end_date=...  -> the raw sessions, oldest first
+const getFocusSessions = async (req, res) => {
+  const { start_date: from, end_date: to } = req.query;
+  const sessions = await FocusSession.find({ user: req.user.id, date: { $gte: from, $lte: to } })
+    .sort({ date: 1, start_time: 1 });
+  send(res, { from, to, sessions });
+};
+
+module.exports = {
+  saveFocusSession,
+  getSummary,
+  getDaily,
+  getWeekly,
+  getMonthly,
+  getTrends,
+  getTimeManagement,
+  getFocusInsights,
+  getFocusSessions,
+};
