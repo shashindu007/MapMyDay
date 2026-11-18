@@ -3,8 +3,18 @@
 // Steps 4.2, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
-const { body } = require('express-validator');
-const { saveFocusSession } = require('../controllers/analyticsController');
+const { body, param, query } = require('express-validator');
+const {
+  saveFocusSession,
+  getSummary,
+  getDaily,
+  getWeekly,
+  getMonthly,
+  getTrends,
+  getTimeManagement,
+  getFocusInsights,
+  getFocusSessions,
+} = require('../controllers/analyticsController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { MAX_TAGS } = require('../models/FocusSession');
@@ -51,11 +61,62 @@ const focusSessionRules = [
   validate,
 ];
 
+// ---------------------------------------------------------------------------------------------
+// Step 4.4: the read routes.
+// ---------------------------------------------------------------------------------------------
+
+// A year is the most any chart shows. More would be heavy for the free database.
+const MAX_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// ?days=N, a whole number from 1 to 365. Missing -> the page's usual number.
+// .default() runs first, so the controller always gets a number.
+const daysRule = (usual) => [
+  once(query('days').default(usual), 'days')
+    .isInt({ min: 1, max: MAX_DAYS }).withMessage(`days must be a whole number from 1 to ${MAX_DAYS}`)
+    .toInt(),
+  validate,
+];
+
+// ?days=7&days=8 or ?days[]=7 turns the value into a LIST, and express-validator then checks each
+// item of the list, so ['7'] would pass. One value only, before any other rule.
+function once(chain, name) {
+  return chain.not().isArray().withMessage(`${name} must be given once`).bail();
+}
+
+const realDate = (chain, name) => once(chain, name).custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-18`);
+
+const monthRule = [
+  once(query('month').optional(), 'month')
+    .isString().withMessage('month must look like 2026-11').bail()
+    .matches(/^\d{4}-(0[1-9]|1[0-2])$/).withMessage('month must look like 2026-11'),
+  validate,
+];
+
+const rangeRules = [
+  realDate(query('start_date'), 'start_date'),
+  realDate(query('end_date'), 'end_date'),
+  query('end_date').custom((end, { req }) => {
+    const days = (new Date(`${end}T00:00:00Z`) - new Date(`${req.query.start_date}T00:00:00Z`)) / DAY_MS + 1;
+    return days >= 1 && days <= MAX_DAYS;
+  }).withMessage(`The range must be 1 to ${MAX_DAYS} days, start before end`),
+  validate,
+];
+
 const router = express.Router();
 
 // Every analytics route needs a logged-in user. It also gives the rules above req.user.timezone.
 router.use(requireAuth);
 
 router.post('/focus-session', focusSessionRules, saveFocusSession);
+
+router.get('/summary', getSummary);
+router.get('/daily/:date', realDate(param('date'), 'Date'), validate, getDaily);
+router.get('/weekly', realDate(query('date').optional(), 'date'), validate, getWeekly);
+router.get('/monthly', monthRule, getMonthly);
+router.get('/trends', daysRule(30), getTrends);
+router.get('/time-management', daysRule(30), getTimeManagement);
+router.get('/focus-insights', daysRule(14), getFocusInsights);
+router.get('/focus-sessions', rangeRules, getFocusSessions);
 
 module.exports = router;
