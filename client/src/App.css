@@ -743,3 +743,107 @@ button.day-pick.on {
     display: flex;
   }
 }
+
+/* Step 4.5: analytics and focus metrics */
+.chart-range {
+  min-width: 10rem;
+}
+
+.chart-section {
+  font-size: var(--font-size-lg);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stat-tile {
+  padding: var(--space-3) var(--space-4);
+}
+
+.stat-tile p {
+  margin: 0;
+}
+
+.stat-value {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.stat-label {
+  color: var(--text-muted);
+}
+
+.stat-note {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-4);
+}
+
+.chart-card {
+  min-width: 0; /* lets the canvas shrink inside the grid */
+}
+
+.chart-title {
+  font-size: var(--font-size-md);
+  margin: 0 0 var(--space-3);
+}
+
+/* Chart.js fills its parent: the parent needs a height. */
+.chart-box {
+  position: relative;
+  height: 16rem;
+}
+
+.chart-empty {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.chart-table {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.chart-table summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-2);
+}
+
+.chart-table th,
+.chart-table td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.focus-insights {
+  margin-bottom: var(--space-4);
+}
+
+.focus-insights ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}

@@ -23,6 +23,14 @@
   --warning: #b45309;
   --focus: #2563eb;          /* keyboard focus outline */
 
+  /* Chart series (Step 4.5). Six colours that stay apart from each other, darker in light mode. */
+  --chart-1: #2563eb;
+  --chart-2: #d97706;
+  --chart-3: #059669;
+  --chart-4: #db2777;
+  --chart-5: #7c3aed;
+  --chart-6: #0891b2;
+
   /* Spacing, in 4 px steps */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -63,6 +71,13 @@
   --success: #4ade80;
   --warning: #fbbf24;
   --focus: #93c5fd;
+
+  --chart-1: #60a5fa;
+  --chart-2: #fbbf24;
+  --chart-3: #34d399;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
+  --chart-6: #22d3ee;
 
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 }
