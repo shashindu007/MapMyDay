@@ -1,0 +1,192 @@
+# How to run MapMyDay on localhost
+
+MapMyDay has **two programs** that run at the same time, and both need **MongoDB** (the database):
+
+| Program | Folder | Address |
+|---|---|---|
+| **Server** (API) | `server/` | http://localhost:3010 |
+| **Client** (website) | `client/` | http://localhost:5173 |
+
+Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
+
+> **What works today (end of Week 4):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Analytics and Focus Metrics. Today has the focus timer. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Settings has the notification settings only.
+> **Not built yet:** the Wallet page (Steps 5.1–5.4), profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
+
+---
+
+## Run it (every time)
+
+### Step 1. Check that MongoDB is running
+```
+netstat -ano | findstr 27017
+```
+- A line with `LISTENING` means MongoDB is running.
+- Nothing printed means it is stopped. Press `Win + R`, type `services.msc`, find **MongoDB Server**, right-click it and choose **Start**.
+
+### Step 2. (Optional) Get the latest code
+```
+cd C:\Users\shashindu\Shashindu_projects\MapMyDay
+git checkout main
+git pull
+```
+If the output says `package.json` changed, run `npm install` inside `server` and inside `client`.
+
+### Step 3. Start the server (Terminal 1)
+```
+cd C:\Users\shashindu\Shashindu_projects\MapMyDay\server
+npm run dev
+```
+Wait until you see:
+```
+Connected to MongoDB
+API on port 3010 (development)
+```
+Leave this terminal open. The server restarts by itself when you save a file.
+
+### Step 4. Start the website (Terminal 2)
+```
+cd C:\Users\shashindu\Shashindu_projects\MapMyDay\client
+npm run dev
+```
+Wait until you see:
+```
+➜  Local:   http://localhost:5173/
+```
+Leave this terminal open too. The website updates by itself when you save a file.
+
+### Step 5. Open it in the browser
+- **Website:** http://localhost:5173. You see the **Login** page. The first time, click **Create one** (under the form). Registering logs you in and opens the **Dashboard**.
+- **Server check:** http://localhost:3010/health. You see `{"ok":true}`. A line like `GET /health 200 4ms` also appears in Terminal 1.
+
+### Step 6. Stop everything
+Click each terminal and press **Ctrl + C**.
+
+---
+
+## A quick tour (to check that everything works)
+
+| Page | Try this |
+|---|---|
+| **Tasks** | Add a task for today. Mark it done. Delete one (it asks first). |
+| **New task** (top bar button) | Plan a time slot for today, for example 14:00–15:00. Try an overlapping slot: it is refused. |
+| **Routines** | Make a routine with two items and switch it on. It appears on Today. |
+| **Today** | Slots move from **Up next** to **Happening Now** to **Needs Review** by themselves. Start a **focus** session in the focus panel; the timer badge shows in the top bar. |
+| **Dashboard** / **Week** | The live clock, the month calendar, and one row per day of this week. |
+| **Analytics** / **Focus Metrics** | Charts and tables. A new account shows empty states until you finish some tasks and focus sessions. |
+| **Settings** | Notification settings: how early to remind you, quiet hours, the morning summary, browser notifications. |
+| **Bell** (top bar) | Reminders sent today, and the ones coming up. |
+
+Tip: a reminder comes 10 minutes before a slot starts (you can change this), when it starts, and when it ends. Open two tabs: the reminder still arrives only once.
+
+---
+
+## Try the server on its own (optional)
+
+You can call the API without the website, with **Thunder Client** (a VS Code extension) or Postman. Terminal 1 must be running.
+
+**Register**
+- `POST http://localhost:3010/api/auth/register`
+- Body (JSON): `{ "name": "Shashindu", "email": "me@test.com", "password": "my-password-1" }`
+- Expected: status **201**, with `user` and `token`.
+
+**Log in**
+- `POST http://localhost:3010/api/auth/login`
+- Body (JSON): `{ "email": "me@test.com", "password": "my-password-1" }`
+- Expected: status **200**, with a `token`. Copy it.
+
+**Any other route**
+- Add the header `Authorization: Bearer <paste your token here>`.
+
+Tip: paste a token into https://jwt.io to read what is inside it.
+
+### All routes that work today
+Every route except `/health`, register and login **needs login** (the `Authorization` header). Each user only ever sees their own data.
+
+| Area | Routes |
+|---|---|
+| Health | `GET /health` |
+| Account `/api/auth` | `POST /register`, `POST /login`, `GET /me`, `PUT /update-profile` (also notification settings), `PUT /change-password`, `POST /logout` |
+| Categories `/api/categories` | `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` |
+| Tasks `/api/tasks` | `GET /` (filters, pages of 100), `GET /today`, `GET /week`, `GET /upcoming`, `POST /`, `POST /bulk-delete`, `GET /:id`, `PUT /:id`, `DELETE /:id`, `PATCH /:id/status`, `PATCH /:id/complete` |
+| Schedule `/api/schedules` | `GET /today`, `GET /tomorrow`, `GET /range`, `GET /:date`, `PUT /:date` (replace a whole day), `DELETE /:date`, `POST /`, `PATCH /tasks/:id`, `PATCH /tasks/:id/status`, `DELETE /tasks/:id` |
+| Routines `/api/routines` | `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `PATCH /:id/activate`, `DELETE /:id`, `GET /daily/:date` (makes the day's copies), `PATCH /instances/:id/items/:itemId`, `PATCH /instances/:id/items/:itemId/complete` |
+| Analytics `/api/analytics` | `POST /focus-session`, `GET /focus-sessions`, `GET /summary`, `GET /daily/:date`, `GET /weekly`, `GET /monthly`, `GET /trends`, `GET /time-management`, `GET /focus-insights` |
+
+Dates look like `2026-11-25` and times like `09:30`, always in **your** timezone (set when you register).
+
+---
+
+## If something goes wrong
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `Could not connect to MongoDB` | MongoDB is not running | Do Step 1 again |
+| `Missing required setting(s) in server/.env` | A line is missing in `.env` | Compare `server/.env` with `server/.env.example` |
+| `EADDRINUSE: address already in use :::3010` (or `5173`) | An old server is still running | Find it with `netstat -ano \| findstr 3010`, then stop it with `taskkill /F /PID <the last number>`. `taskkill /F /IM node.exe` also works, but stops **every** Node program on your PC |
+| `Cannot find module ...` | Packages are not installed | Run `npm install` in that folder |
+| `'npm' is not recognized` | Node.js is not installed | Install Node.js, then reopen the terminal |
+| The website is blank | A JavaScript error | Press `F12` in the browser, open **Console**, and read the red text |
+| `Too many requests` (429) | The rate limit blocked you | The API allows 300 requests per 15 minutes; register allows 10 per hour; login allows 10 failed tries per 15 minutes. Wait, or restart the server to reset the counts |
+| You are sent back to the Login page | The token is old, changed or cancelled (401) | Log in again |
+| A browser error mentioning **CORS** | The website address is not allowed | Open the site at `http://localhost:5173`, and check `CORS_ORIGIN` in `server/.env` |
+| No reminders arrive | Notifications are off, it is quiet time, or the reminder is more than 5 minutes late | Check **Settings → Notifications**. A reminder that was due while the laptop was closed for longer than 5 minutes is skipped on purpose |
+| No browser notification, only toasts | Normal while the tab is on screen | Browser notifications only show when the tab is hidden, and only if you allowed them in Settings |
+| `npm test` fails with `reading config` | You ran it from **Git Bash** | Run it from **PowerShell** or the normal VS Code terminal |
+
+After you change `server/.env`, stop the server (`Ctrl + C`) and start it again. It reads the file only when it starts.
+
+---
+
+## First-time setup (only on a new PC)
+
+Skip this on your own PC: it is already set up.
+
+1. Install **Node.js 24**, **Git** and **MongoDB Community Server**.
+2. Get the code:
+   ```
+   git clone https://github.com/shashindu007/MapMyDay.git
+   cd MapMyDay
+   ```
+3. Install the server packages and create its settings file:
+   ```
+   cd server
+   npm install
+   copy .env.example .env
+   ```
+4. Open `server/.env` and set `JWT_SECRET` to a long random text. Make one with:
+   ```
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
+   The file should look like this:
+   ```
+   PORT=3010
+   NODE_ENV=development
+   MONGODB_URI=mongodb://127.0.0.1:27017/mapmyday
+   JWT_SECRET=<your long random text>
+   CORS_ORIGIN=http://localhost:5173
+   ```
+5. Install the client packages and create its settings file:
+   ```
+   cd ..\client
+   npm install
+   copy .env.example .env
+   ```
+   `client/.env` should contain `VITE_API_URL=http://localhost:3010/api`.
+
+Then follow **Run it** above.
+
+## Other useful commands
+| Where | Command | What it does |
+|---|---|---|
+| `server/` | `npm start` | Runs the server without auto-restart |
+| `client/` | `npm test` | Runs the Vitest tests (timer and reminder rules). Use PowerShell, not Git Bash |
+| `client/` | `npm run lint` | Checks the client code for mistakes (oxlint) |
+| `client/` | `npm run build` | Builds the website for hosting into `client/dist` |
+| `client/` | `npm run preview` | Shows the built website on your PC |
+
+The server has no tests yet: they come in Step 5.7.
+
+## Safety rules
+- **Never upload `.env` files.** `.gitignore` already keeps them out of Git. Only `.env.example` (fake values) is uploaded.
+- **Never share your `JWT_SECRET`.** Anyone who has it can make fake login tokens.
+- Test accounts stay in your local database. That is normal.
