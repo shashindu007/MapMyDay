@@ -943,3 +943,125 @@ button.day-pick.on {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* ---------- Wallet page (pages/Wallet.jsx, components/wallet/) ---------- */
+
+.wallet-month {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wallet-month-name {
+  min-width: 9rem;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.expense-form {
+  margin-bottom: var(--space-4);
+}
+
+/* Editing in place, inside a row of the list: no second card around it. */
+.expense-form.editing {
+  flex: 1;
+  margin: 0;
+}
+
+.expense-amount {
+  font-variant-numeric: tabular-nums; /* digits of the same width, so amounts line up */
+}
+
+.wallet-grid {
+  align-items: start;
+}
+
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.budget-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.budget-dot {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.budget-name {
+  overflow-wrap: anywhere;
+}
+
+.budget-line {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar's colour says the state; the badge says it in words too. */
+.budget-fill-under {
+  background: var(--success);
+}
+
+.budget-fill-near {
+  background: var(--warning);
+}
+
+.budget-fill-over {
+  background: var(--danger);
+}
+
+.budget-badge-under {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.budget-badge-near {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.budget-badge-over {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.budget-actions,
+.budget-edit {
+  margin-top: var(--space-2);
+}
+
+.budget-edit .task-actions {
+  margin-top: var(--space-2);
+}
+
+.budget-new {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.budget-new .field {
+  flex: 1 1 12rem;
+}
+
+.expense-section {
+  margin-top: var(--space-5);
+}

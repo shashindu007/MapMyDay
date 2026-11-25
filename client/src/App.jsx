@@ -17,14 +17,14 @@ import Routines from './pages/Routines';
 import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
 import Today from './pages/Today';
-import Wallet from './pages/Wallet';
 import Week from './pages/Week';
 import './App.css';
 
-// The two chart pages carry Chart.js (about 200 kB). lazy() loads them only when someone opens
+// The three chart pages carry Chart.js (about 200 kB). lazy() loads them only when someone opens
 // them, so every other page stays small and fast to open.
 const Analytics = lazy(() => import('./pages/Analytics'));
 const FocusMetrics = lazy(() => import('./pages/FocusMetrics'));
+const Wallet = lazy(() => import('./pages/Wallet'));
 const chartPage = (page) => <Suspense fallback={<Spinner label="Loading the charts…" />}>{page}</Suspense>;
 
 // The opposite of ProtectedRoute: Login and Register are only for someone who is not logged in.
@@ -73,7 +73,7 @@ function App() {
         <Route path="/week" element={<Week />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/routines" element={<Routines />} />
-        <Route path="/wallet" element={<Wallet />} />
+        <Route path="/wallet" element={chartPage(<Wallet />)} />
         <Route path="/analytics" element={chartPage(<Analytics />)} />
         <Route path="/focus-metrics" element={chartPage(<FocusMetrics />)} />
         <Route path="/settings" element={<Settings />} />
