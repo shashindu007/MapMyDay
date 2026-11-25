@@ -3,7 +3,7 @@
 // Step 5.1 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CURRENCY, centsToText, currencyDecimals, formatMoney, isCurrency, parseMoney } from './money';
+import { DEFAULT_CURRENCY, amountExample, centsToText, currencyDecimals, formatMoney, isCurrency, parseMoney, readAmount } from './money';
 
 // Intl puts a no-break space (U+00A0) between 'LKR' and the number. Make it a normal space,
 // so the expected text in each test is easy to type and read.
@@ -163,5 +163,21 @@ describe('formatMoney', () => {
 
   it('throws for a number that is not whole cents', () => {
     expect(() => formatMoney(19.99)).toThrow(TypeError);
+  });
+});
+
+describe('readAmount and amountExample (the forms)', () => {
+  it('gives whole cents, or a message to show', () => {
+    expect(readAmount('1,250.50', 'LKR')).toEqual({ cents: 125050 });
+    expect(readAmount('abc', 'LKR')).toEqual({ error: 'Enter an amount like 1,250.50' });
+    expect(readAmount('0', 'LKR')).toEqual({ error: 'The amount must be more than 0' });
+    expect(readAmount('', 'LKR').error).toBeDefined();
+  });
+
+  it('the example follows the currency', () => {
+    expect(amountExample('LKR')).toBe('1,250.50');
+    expect(amountExample('JPY')).toBe('1,250');
+    expect(amountExample('KWD')).toBe('1,250.500');
+    expect(readAmount('5.5', 'JPY')).toEqual({ error: 'Enter an amount like 1,250' });
   });
 });

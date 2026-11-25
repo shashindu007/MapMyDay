@@ -8,6 +8,8 @@
 // then only "use fewer expenses", not a new request.
 // The rules are the same as server/src/services/walletService.js. Amounts are whole cents, so every sum is exact.
 
+import { monthRange } from './dates';
+
 export const NO_CATEGORY = 'none'; // the key of the "Uncategorised" row
 
 // 'near' starts at 90%. spent * 10 >= budget * 9 means "spent >= 90% of budget" without dividing,
@@ -93,4 +95,10 @@ export const shiftMonth = (month, by) => {
   const [year, m] = month.split('-').map(Number);
   const d = new Date(Date.UTC(year, m - 1 + by, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+
+// Is this day inside this month? inMonth('2026-11', '2026-11-30') -> true.
+export const inMonth = (month, date) => {
+  const { start, end } = monthRange(month);
+  return date >= start && date <= end;
 };

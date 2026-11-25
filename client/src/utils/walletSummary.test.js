@@ -3,7 +3,7 @@
 // Step 5.3 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, expect, it } from 'vitest';
-import { budgetState, groupByDay, percentOf, shiftMonth, summarizeMonth } from './walletSummary';
+import { budgetState, groupByDay, inMonth, percentOf, shiftMonth, summarizeMonth } from './walletSummary';
 
 const categories = [
   { id: 'food', name: 'Food' },
@@ -113,5 +113,15 @@ describe('shiftMonth', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01');
     expect(shiftMonth('2026-01', -1)).toBe('2025-12');
     expect(shiftMonth('2026-11', 0)).toBe('2026-11');
+  });
+});
+
+describe('inMonth', () => {
+  it('is true only inside the month, first and last day included', () => {
+    expect(inMonth('2026-11', '2026-11-01')).toBe(true);
+    expect(inMonth('2026-11', '2026-11-30')).toBe(true);
+    expect(inMonth('2026-11', '2026-12-01')).toBe(false);
+    expect(inMonth('2026-11', '2026-10-31')).toBe(false);
+    expect(inMonth('2028-02', '2028-02-29')).toBe(true);
   });
 });

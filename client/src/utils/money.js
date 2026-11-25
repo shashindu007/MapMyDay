@@ -76,3 +76,20 @@ export const formatMoney = (cents, currency = DEFAULT_CURRENCY, locale = undefin
   const code = isCurrency(currency) ? currency : DEFAULT_CURRENCY;
   return new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(centsToText(cents, code));
 };
+
+// ---------- For forms (Step 5.3) ----------
+
+// An example amount in the user's currency, for the hint and the error: '1,250.50', or '1,250' for yen.
+export const amountExample = (currency) => {
+  const decimals = currencyDecimals(currency) ?? 2;
+  return decimals === 0 ? '1,250' : `1,250.${'5'.padEnd(decimals, '0')}`;
+};
+
+// Reads what the user typed as whole cents. { cents } or { error }.
+// parseMoney never multiplies by 100, and gives null (not 0) for anything that is not money.
+export const readAmount = (text, currency) => {
+  const cents = parseMoney(text, currency);
+  if (cents === null) return { error: `Enter an amount like ${amountExample(currency)}` };
+  if (cents < 1) return { error: 'The amount must be more than 0' };
+  return { cents };
+};
