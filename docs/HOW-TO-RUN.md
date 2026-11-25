@@ -9,9 +9,8 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (end of Week 4):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Analytics and Focus Metrics. Today has the focus timer. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Settings has the notification settings only.
-> **Wallet:** the server part works (Step 5.2): try it in Thunder Client, see below.
-> **Not built yet:** the Wallet page (Steps 5.3–5.4), profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
+> **What works today (Step 5.3):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics and Focus Metrics. Today has the focus timer. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Settings has the notification settings only.
+> **Not built yet:** the spending calendar on the Wallet page (Step 5.4), profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
 
 ---
 
@@ -74,6 +73,7 @@ Click each terminal and press **Ctrl + C**.
 | **Today** | Slots move from **Up next** to **Happening Now** to **Needs Review** by themselves. Start a **focus** session in the focus panel; the timer badge shows in the top bar. |
 | **Dashboard** / **Week** | The live clock, the month calendar, and one row per day of this week. |
 | **Analytics** / **Focus Metrics** | Charts and tables. A new account shows empty states until you finish some tasks and focus sessions. |
+| **Wallet** | Add a spending category (under Budgets), then an expense such as `1,250.50`. The totals, the budget bar and the chart change at once. Set a budget with "Set budget"; the bar turns orange at 90% and red when over. Use ‹ and › to change the month. |
 | **Settings** | Notification settings: how early to remind you, quiet hours, the morning summary, browser notifications. |
 | **Bell** (top bar) | Reminders sent today, and the ones coming up. |
 
