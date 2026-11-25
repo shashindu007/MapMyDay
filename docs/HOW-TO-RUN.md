@@ -10,7 +10,8 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
 > **What works today (end of Week 4):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Analytics and Focus Metrics. Today has the focus timer. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Settings has the notification settings only.
-> **Not built yet:** the Wallet page (Steps 5.1–5.4), profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
+> **Wallet:** the server part works (Step 5.2): try it in Thunder Client, see below.
+> **Not built yet:** the Wallet page (Steps 5.3–5.4), profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
 
 ---
 
@@ -105,14 +106,19 @@ Every route except `/health`, register and login **needs login** (the `Authoriza
 | Area | Routes |
 |---|---|
 | Health | `GET /health` |
-| Account `/api/auth` | `POST /register`, `POST /login`, `GET /me`, `PUT /update-profile` (also notification settings), `PUT /change-password`, `POST /logout` |
-| Categories `/api/categories` | `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` |
+| Account `/api/auth` | `POST /register`, `POST /login`, `GET /me`, `PUT /update-profile` (also notification settings and currency), `PUT /change-password`, `POST /logout` |
+| Categories `/api/categories` | `GET /` (`?kind=task` or `?kind=spend`), `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` (refused with 409 while a spend category has expenses) |
 | Tasks `/api/tasks` | `GET /` (filters, pages of 100), `GET /today`, `GET /week`, `GET /upcoming`, `POST /`, `POST /bulk-delete`, `GET /:id`, `PUT /:id`, `DELETE /:id`, `PATCH /:id/status`, `PATCH /:id/complete` |
 | Schedule `/api/schedules` | `GET /today`, `GET /tomorrow`, `GET /range`, `GET /:date`, `PUT /:date` (replace a whole day), `DELETE /:date`, `POST /`, `PATCH /tasks/:id`, `PATCH /tasks/:id/status`, `DELETE /tasks/:id` |
 | Routines `/api/routines` | `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `PATCH /:id/activate`, `DELETE /:id`, `GET /daily/:date` (makes the day's copies), `PATCH /instances/:id/items/:itemId`, `PATCH /instances/:id/items/:itemId/complete` |
 | Analytics `/api/analytics` | `POST /focus-session`, `GET /focus-sessions`, `GET /summary`, `GET /daily/:date`, `GET /weekly`, `GET /monthly`, `GET /trends`, `GET /time-management`, `GET /focus-insights` |
+| Wallet `/api/wallet` | `GET /summary`, `GET /today`, `GET /expenses`, `POST /expenses`, `PUT /expenses/:id`, `DELETE /expenses/:id`, `GET /budgets`, `POST /budgets`, `PUT /budgets/:id`, `DELETE /budgets/:id`. The lists and the summary take `?period=2026-11` (no period means this month) |
 
 Dates look like `2026-11-25` and times like `09:30`, always in **your** timezone (set when you register).
+
+Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `1999`. `19.99` and the text `"1999"` are refused. Your currency is one of LKR, USD, EUR, GBP, INR, JPY, AUD, CAD, SGD, AED (LKR if you choose none), and it cannot change once you have expenses or budgets.
+
+**Try the wallet** (with your token): create a spend category with `POST /api/categories` and `{ "name": "Food", "kind": "spend" }`. Add an expense with `POST /api/wallet/expenses` and `{ "amount_cents": 1999, "category": "<the category id>" }`. Then open `GET /api/wallet/summary`.
 
 ---
 
