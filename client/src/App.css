@@ -772,6 +772,7 @@ button.day-pick.on {
 .stat-value {
   font-size: var(--font-size-xl);
   font-weight: 700;
+  overflow-wrap: anywhere; /* a very long number wraps instead of being cut off */
 }
 
 .stat-label {
@@ -1064,4 +1065,10 @@ button.day-pick.on {
 
 .expense-section {
   margin-top: var(--space-5);
+}
+
+/* Money is longer than a percent: each tile needs more room. On a phone that is one tile per row. */
+.wallet-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin-top: var(--space-4);
 }

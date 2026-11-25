@@ -114,7 +114,7 @@ function WalletView({ today, currency }) {
     <section className="page">
       {head}
 
-      <div className="stat-grid">
+      <div className="stat-grid wallet-stats">
         <StatTile label="Spent" value={money(totals.spent_cents)} note={`${totals.expense_count} ${totals.expense_count === 1 ? 'expense' : 'expenses'}`} />
         <StatTile label="Budget" value={money(totals.budget_cents)} note={totals.budget_cents === 0 ? 'No budgets set' : null} />
         <StatTile label={left < 0 ? 'Over in total' : 'Left'} value={money(Math.abs(left))} note="Of the categories with a budget" />
