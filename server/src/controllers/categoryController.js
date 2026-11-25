@@ -3,6 +3,8 @@
 // Steps 2.6, 5.2 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 const Category = require('../models/Category');
+const Expense = require('../models/Expense');
+const Budget = require('../models/Budget');
 const AppError = require('../utils/AppError');
 
 const NOT_FOUND = 'Category not found';
@@ -72,9 +74,23 @@ const updateCategory = async (req, res) => {
   }
 };
 
+const IN_USE = 'This category still has expenses. Move or delete them first.';
+
 const deleteCategory = async (req, res) => {
-  const category = await Category.findOneAndDelete({ _id: req.params.id, user: req.user.id });
+  const owned = { _id: req.params.id, user: req.user.id };
+  const category = await Category.findOne(owned);
   if (!category) throw new AppError(404, NOT_FOUND);
+
+  if (category.kind === 'spend') {
+    // Expenses point at their category by id. Deleting it would leave money with no category,
+    // so the delete is refused. 409 Conflict: the request is fine, but the data is in the way.
+    if (await Expense.exists({ user: req.user.id, category: category._id })) throw new AppError(409, IN_USE);
+    // A budget without expenses means nothing without its category: it goes too.
+    await Budget.deleteMany({ user: req.user.id, category: category._id });
+  }
+
+  // A task category is only a name copied into each task (Task.category), so deleting it changes no task.
+  await Category.deleteOne(owned);
   res.json({ success: true, message: 'Category deleted' });
 };
 

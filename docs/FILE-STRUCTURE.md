@@ -261,7 +261,7 @@ MapMyDay/
 | `RoutineTemplate.js` | Routine with recurrence and embedded items. | 3.4 | 3 |
 | `ScheduleTask.js` | One time slot on one day. Unique index { user, scheduled_date, slot_start_time }. | 3.2 | 3 |
 | `Task.js` | Task schema: title, status, priority, scheduled_date, scheduled_time, durations, completed_at. | 2.7 | 2 |
-| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo. | 1.6, 1.10, 4.7, 5.5 | 1, 4, 5 |
+| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo. | 1.6, 1.10, 4.7, 5.2, 5.5 | 1, 4, 5 |
 
 ### `server/src/controllers/`
 

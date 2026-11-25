@@ -1,6 +1,6 @@
 // MapMyDay · server/src/models/User.js
 // User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo.
-// Steps 1.6, 1.10, 4.7, 5.5 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
+// Steps 1.6, 1.10, 4.7, 5.2, 5.5 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 
@@ -13,6 +13,11 @@ const isRealTimezone = (timeZone) => {
     return false;
   }
 };
+
+// The currencies a user can choose (Step 5.2). Every amount the user saves is a whole number of
+// THIS currency's smallest unit, so the currency says how to read those numbers: 1999 is LKR 19.99, but ¥1,999.
+const CURRENCIES = ['LKR', 'USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD', 'SGD', 'AED'];
+const DEFAULT_CURRENCY = 'LKR'; // the same as DEFAULT_CURRENCY in client/src/utils/money.js
 
 // 'HH:MM', two digits. The same rule as in Task.js (not imported, so a model never needs another model).
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -50,6 +55,8 @@ const userSchema = new mongoose.Schema(
       default: 'UTC',
       validate: { validator: isRealTimezone, message: 'Unknown timezone: {VALUE}' },
     },
+    // Changing it is refused while the user has expenses or budgets (authController.updateProfile).
+    currency: { type: String, enum: CURRENCIES, default: DEFAULT_CURRENCY },
     // Add 1 to cancel every token issued before.
     tokenVersion: { type: Number, default: 0 },
     // Optional profile text. An empty string clears a field.
@@ -75,3 +82,5 @@ const userSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('User', userSchema);
+module.exports.CURRENCIES = CURRENCIES;
+module.exports.DEFAULT_CURRENCY = DEFAULT_CURRENCY;
