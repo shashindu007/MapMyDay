@@ -6,6 +6,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
+const Expense = require('../models/Expense');
+const Budget = require('../models/Budget');
 const AppError = require('../utils/AppError');
 
 const BCRYPT_ROUNDS = 12;
@@ -25,11 +27,11 @@ const sendAuth = (res, status, user) =>
 
 // The rules in authRoutes.js have already checked and cleaned req.body (strings, trimmed, lowercase email).
 const register = async (req, res) => {
-  const { name, email, password, timezone } = req.body;
+  const { name, email, password, timezone, currency } = req.body;
   if (await User.exists({ email })) throw new AppError(400, 'Email is already registered');
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-  const user = await User.create({ email, passwordHash, name, timezone });
+  const user = await User.create({ email, passwordHash, name, timezone, currency });
   sendAuth(res, 201, user);
 };
 
@@ -45,7 +47,14 @@ const login = async (req, res) => {
 const me = (req, res) => res.json({ success: true, data: { user: req.user } });
 
 // Allow-list: only these can change here. tokenVersion, passwordHash or anything else in the body is ignored.
-const PROFILE_FIELDS = ['name', 'email', 'timezone', 'bio', 'phone', 'location'];
+const PROFILE_FIELDS = ['name', 'email', 'timezone', 'currency', 'bio', 'phone', 'location'];
+
+// Amounts are stored as plain whole numbers, with no currency of their own. If the currency could
+// change, LKR 19.99 (stored as 1999) would suddenly read as ¥1,999 or $19.99. So the currency may
+// change only while the wallet is empty.
+const CURRENCY_LOCKED = 'Currency cannot change while you have expenses or budgets';
+const walletHasData = async (userId) =>
+  Boolean((await Expense.exists({ user: userId })) || (await Budget.exists({ user: userId })));
 
 // The notification settings that may change, as paths inside the user document.
 const NOTIFICATION_FIELDS = [
@@ -79,6 +88,10 @@ const updateProfile = async (req, res) => {
     ...notificationUpdates(body.notification_preferences),
   };
   if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
+
+  if (updates.currency && updates.currency !== req.user.currency && (await walletHasData(req.user.id))) {
+    throw new AppError(400, CURRENCY_LOCKED, [{ field: 'currency', message: CURRENCY_LOCKED }]);
+  }
 
   if (updates.email && updates.email !== req.user.email && (await User.exists({ email: updates.email }))) {
     throw new AppError(400, 'Email is already registered');

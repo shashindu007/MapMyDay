@@ -8,6 +8,7 @@ const { register, login, me, updateProfile, changePassword, logout } = require('
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
+const { CURRENCIES } = require('../models/User');
 
 // optional: the field may be left out, as in update-profile. If it is sent, it is still checked.
 const field = (name, optional) => (optional ? body(name).optional() : body(name));
@@ -29,6 +30,11 @@ const nameRule = (optional = false) =>
 
 // Optional. The User model checks that it is a real timezone.
 const timezoneRule = () => body('timezone').optional().isString().withMessage('Timezone must be text').trim();
+
+// Optional. One of the 10 codes, in capitals, like 'LKR'.
+const currencyMessage = `Currency must be one of: ${CURRENCIES.join(', ')}`;
+const currencyRule = () =>
+  body('currency').optional().isString().withMessage(currencyMessage).bail().isIn(CURRENCIES).withMessage(currencyMessage);
 
 const textRule = (name, label, max) =>
   body(name)
@@ -53,6 +59,7 @@ const registerRules = [
   emailRule(),
   newPasswordRule('password'),
   timezoneRule(),
+  currencyRule(),
   validate,
 ];
 
@@ -83,6 +90,7 @@ const profileRules = [
   nameRule(true),
   emailRule(true),
   timezoneRule(),
+  currencyRule(),
   textRule('bio', 'Bio', 500),
   textRule('phone', 'Phone', 30)
     .matches(/^[0-9+\-() ]*$/).withMessage('Phone can only have digits, spaces and + - ( )'),
