@@ -93,3 +93,11 @@ export const readAmount = (text, currency) => {
   if (cents < 1) return { error: 'The amount must be more than 0' };
   return { cents };
 };
+
+// ---------- For small spaces (Step 5.4) ----------
+
+// 123450 (LKR) -> '1.23K', 50000 -> '500', 1999 -> '20'. No currency, three digits at most:
+// for a calendar cell, where 'LKR 1,234.50' does not fit. Always show the full amount nearby
+// (a label or a title), because this one is rounded. Display only: never read it back.
+export const formatMoneyShort = (cents, currency = DEFAULT_CURRENCY, locale = undefined) =>
+  new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(centsToText(cents, isCurrency(currency) ? currency : DEFAULT_CURRENCY));
