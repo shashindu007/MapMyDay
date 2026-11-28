@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as authApi from '../api/auth';
 import { TOKEN_KEY, USER_KEY, clearSession, readToken } from '../api/client';
+import { deviceTimezone } from '../utils/dates';
 
 const AuthContext = createContext(null);
 
@@ -33,14 +34,9 @@ const readSavedUser = () => {
   }
 };
 
-// The browser knows the user's timezone, so a new account starts with the right one.
-const browserTimezone = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    return undefined; // the server then uses UTC
-  }
-};
+// The browser knows the user's timezone, so a new account starts with the right one
+// (deviceTimezone in utils/dates.js; undefined means the server uses UTC).
+const browserTimezone = deviceTimezone;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -87,12 +83,19 @@ export function AuthProvider({ children }) {
   const register = ({ name, email, password }) =>
     authApi.register({ name, email, password, timezone: browserTimezone() }).then(startSession);
 
-  const updateProfile = (fields) =>
-    authApi.updateProfile(fields).then(({ user: updated }) => {
-      saveUser(updated);
-      setUser(updated);
-      return updated;
-    });
+  // Every answer that sends back the user ends here, so the page, the top bar and the saved copy agree.
+  const keepUser = ({ user: updated }) => {
+    saveUser(updated);
+    setUser(updated);
+    return updated;
+  };
+
+  const updateProfile = (fields) => authApi.updateProfile(fields).then(keepUser);
+
+  // Step 5.5: the photo itself is never in `user` (it is too big to carry everywhere). user.photo_updated_at
+  // says whether there is one; the Settings page asks for the picture with authApi.getPhoto().
+  const savePhoto = (dataUrl) => authApi.savePhoto(dataUrl).then(keepUser);
+  const removePhoto = () => authApi.deletePhoto().then(keepUser);
 
   const changePassword = (currentPassword, newPassword) =>
     authApi.changePassword({ currentPassword, newPassword }).then(startSession);
@@ -108,7 +111,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const value = { user, loading, login, register, logout, updateProfile, changePassword };
+  const value = { user, loading, login, register, logout, updateProfile, savePhoto, removePhoto, changePassword };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -2,17 +2,59 @@
 // Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending.
 // Steps 3.7, 4.1, 5.3 · Weeks 3, 4, 5 · docs/FILE-STRUCTURE.md
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getTodaySpend } from '../api/wallet';
 import Button from '../components/common/Button';
 import Spinner from '../components/common/Spinner';
 import FocusPanel from '../components/focus/FocusPanel';
+import { useAuth } from '../context/AuthContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import { useToast } from '../context/ToastContext';
 import useTodayItems from '../hooks/useTodayItems';
 import { formatDay } from '../utils/dates';
 import { minutesToTime } from '../utils/dayItems';
+import { DEFAULT_CURRENCY, formatMoney } from '../utils/money';
 
 // 'HH:MM' in minutes, back as '09:30'; null means "no time".
+// "Spent today: LKR 650.00 in 2 expenses" (feature 2.5: "a short summary of the day and today's
+// spending"). The server adds it up for the user's own today (GET /api/wallet/today), so this page
+// does not have to load the whole month. Asked again when the tab comes back, like the day itself.
+function TodaySpend() {
+  const { user } = useAuth();
+  const [spend, setSpend] = useState(null); // null until the first answer; it stays hidden if that fails
+
+  useEffect(() => {
+    let active = true;
+    const load = () =>
+      getTodaySpend()
+        .then((data) => active && setSpend(data))
+        .catch(() => {}); // only a summary line: no error message for it
+    load();
+    const onVisible = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
+  if (!spend) return null;
+  return (
+    <p className="card today-spend">
+      {spend.count === 0 ? (
+        'Nothing spent today.'
+      ) : (
+        <>
+          Spent today: <strong>{formatMoney(spend.spent_cents, user.currency ?? DEFAULT_CURRENCY)}</strong> in {spend.count}{' '}
+          {spend.count === 1 ? 'expense' : 'expenses'}.
+        </>
+      )}{' '}
+      <Link to="/wallet">Open the Wallet</Link>
+    </p>
+  );
+}
+
 const timeWords = (item) => {
   if (item.startMinutes === null) return 'Any time';
   if (item.endMinutes === null) return minutesToTime(item.startMinutes);
@@ -149,6 +191,8 @@ export default function Today() {
           </div>
         </div>
       )}
+
+      <TodaySpend />
 
       {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
       <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} />

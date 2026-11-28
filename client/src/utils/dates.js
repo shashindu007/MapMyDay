@@ -102,3 +102,27 @@ export const monthGrid = (month) => {
   }
   return days;
 };
+
+// ---------- Timezones (Step 5.5) ----------
+
+// The timezone this device is set to, such as 'Asia/Colombo'. undefined if the browser cannot say.
+// (Moved here from AuthContext.jsx: register and the Settings page both use it.)
+export const deviceTimezone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+};
+
+// Every timezone the browser knows ('Africa/Abidjan' ... 'Pacific/Wallis'), plus UTC, A to Z.
+// The server checks a timezone the same way (with Intl), so any name in this list is accepted.
+export const timezoneList = () => {
+  let zones = [];
+  try {
+    zones = Intl.supportedValuesOf('timeZone');
+  } catch {
+    // An older browser: the list then holds only the device's zone and UTC.
+  }
+  return [...new Set([...zones, 'UTC', deviceTimezone()].filter(Boolean))].sort();
+};
