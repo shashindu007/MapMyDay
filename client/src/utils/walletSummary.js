@@ -1,0 +1,104 @@
+// MapMyDay · client/src/utils/walletSummary.js
+// The Wallet page's numbers, calculated from the month's expenses, budgets and categories. Pure functions.
+// Steps 5.3, 5.4 · Week 5 · docs/FILE-STRUCTURE.md
+
+// WHY IN THE BROWSER: the server has GET /api/wallet/summary, but the page already holds the whole
+// month's expenses (it lists them). Adding them up here means an added expense changes the totals,
+// the bars and the chart in the same moment, with no second request. And Step 5.4's day filter is
+// then only "use fewer expenses", not a new request.
+// The rules are the same as server/src/services/walletService.js. Amounts are whole cents, so every sum is exact.
+
+import { monthRange } from './dates';
+
+export const NO_CATEGORY = 'none'; // the key of the "Uncategorised" row
+
+// 'near' starts at 90%. spent * 10 >= budget * 9 means "spent >= 90% of budget" without dividing,
+// because a division could give 0.8999999 instead of 0.9.
+export const budgetState = (spent, budget) => {
+  if (budget === null) return 'none';
+  if (spent > budget) return 'over';
+  if (spent * 10 >= budget * 9) return 'near';
+  return 'under';
+};
+
+// A whole percent of a total, for the bars and the chart. 0 when there is no total.
+export const percentOf = (part, whole) => (whole > 0 ? Math.round((part * 100) / whole) : 0);
+
+// expenses:   [{ amount_cents, category }]  (category: an id, or null)
+// budgets:    [{ id, category, amount_cents }]  (this month's)
+// categories: [{ id, name }]  (the user's spend categories)
+//
+// rows: one per spend category, even with nothing spent (so a budget can be set on it), plus
+// "Uncategorised" and "Deleted category" only when they have spending. Biggest spending first, then by name.
+//   { key, category, name, spent_cents, count, budget_id, budget_cents, remaining_cents, percent, state }
+// totals: { spent_cents, budget_cents, remaining_cents, over_count, expense_count }
+//   remaining_cents = all budgets minus what was spent IN categories that have a budget (spending with
+//   no budget cannot use up a budget). Negative means over in total.
+export const summarizeMonth = ({ expenses, budgets, categories }) => {
+  const rows = new Map();
+  const blank = (key, category, name) => ({ key, category, name, spent_cents: 0, count: 0, budget_id: null, budget_cents: null });
+
+  for (const c of categories) rows.set(c.id, blank(c.id, c.id, c.name));
+  for (const e of expenses) {
+    const key = e.category ?? NO_CATEGORY;
+    // A category that is not in the list: deleted in another tab, very unlikely (the server refuses
+    // to delete a category with expenses). Its money still counts.
+    if (!rows.has(key)) rows.set(key, blank(key, e.category ?? null, e.category ? 'Deleted category' : 'Uncategorised'));
+    const row = rows.get(key);
+    row.spent_cents += e.amount_cents;
+    row.count += 1;
+  }
+  for (const b of budgets) {
+    const row = rows.get(b.category);
+    if (row) Object.assign(row, { budget_id: b.id, budget_cents: b.amount_cents });
+  }
+
+  const list = [...rows.values()]
+    .map((row) => ({
+      ...row,
+      remaining_cents: row.budget_cents === null ? null : row.budget_cents - row.spent_cents,
+      percent: row.budget_cents === null ? null : percentOf(row.spent_cents, row.budget_cents),
+      state: budgetState(row.spent_cents, row.budget_cents),
+    }))
+    .sort((a, b) => b.spent_cents - a.spent_cents || a.name.localeCompare(b.name));
+
+  const budgeted = list.filter((row) => row.budget_cents !== null);
+  const sum = (items, field) => items.reduce((total, row) => total + row[field], 0);
+  const budgetTotal = sum(budgeted, 'budget_cents');
+
+  return {
+    rows: list,
+    totals: {
+      spent_cents: sum(list, 'spent_cents'),
+      budget_cents: budgetTotal,
+      remaining_cents: budgetTotal - sum(budgeted, 'spent_cents'),
+      over_count: list.filter((row) => row.state === 'over').length,
+      expense_count: expenses.length,
+    },
+  };
+};
+
+// The month's expenses as [{ date, expenses }], newest day first, newest added first inside a day.
+// The server already sends them in that order; sorting again keeps an added or edited one in place.
+export const groupByDay = (expenses) => {
+  const byDay = new Map();
+  const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+  for (const e of sorted) {
+    if (!byDay.has(e.date)) byDay.set(e.date, []);
+    byDay.get(e.date).push(e);
+  }
+  return [...byDay.entries()].map(([date, items]) => ({ date, expenses: items }));
+};
+
+// '2026-11' -> '2026-10' or '2026-12'. Year changes included.
+export const shiftMonth = (month, by) => {
+  const [year, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(year, m - 1 + by, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+};
+
+// Is this day inside this month? inMonth('2026-11', '2026-11-30') -> true.
+export const inMonth = (month, date) => {
+  const { start, end } = monthRange(month);
+  return date >= start && date <= end;
+};
