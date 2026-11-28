@@ -4,7 +4,8 @@
 
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, me, updateProfile, changePassword, logout } = require('../controllers/authController');
+const { register, login, me, updateProfile, changePassword, logout, getPhoto, savePhoto, deletePhoto } = require('../controllers/authController');
+const { photoProblem } = require('../utils/photo');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
@@ -117,5 +118,19 @@ router.put('/update-profile', requireAuth, profileRules, updateProfile);
 // Same failed-password limiter as login, so a stolen token cannot be used to guess the current password.
 router.put('/change-password', loginLimiter, requireAuth, changePasswordRules, changePassword);
 router.post('/logout', requireAuth, logout);
+
+// Step 5.5: the photo. app.js gives PUT /profile-photo (and only it) a 300 KB body limit.
+// The rule throws its own message, so the form shows exactly what is wrong.
+const photoRules = [
+  body('profile_image').custom((value) => {
+    const problem = photoProblem(value);
+    if (problem) throw new Error(problem);
+    return true;
+  }),
+  validate,
+];
+router.get('/profile-photo', requireAuth, getPhoto);
+router.put('/profile-photo', requireAuth, photoRules, savePhoto);
+router.delete('/profile-photo', requireAuth, deletePhoto);
 
 module.exports = router;

@@ -23,6 +23,11 @@ const app = express();
 app.set('trust proxy', 1); // the host puts one proxy in front, so read the real user IP from it
 app.use(helmet());
 app.use(cors({ origin: env.CORS_ORIGINS }));
+// Step 5.5: the one request that may be bigger. A photo is up to 200 KB of text; in JSON that is
+// about 200 KB too (base64 needs no escaping), so 300 KB leaves room and nothing more. This runs
+// FIRST for that one route: the body is then read, and the 100 KB reader below skips it.
+app.put('/api/auth/profile-photo', express.json({ limit: '300kb' }));
+// Every other request: 100 KB at most, which protects the free database (guide Part 3).
 app.use(express.json({ limit: '100kb' }));
 if (env.NODE_ENV === 'development') app.use(morgan('dev'));
 app.use('/api', apiLimiter);
