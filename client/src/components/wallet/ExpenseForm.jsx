@@ -29,6 +29,15 @@ export default function ExpenseForm({ categories, currency, defaultDate, expense
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
+  // Step 5.4: a new form follows the day chosen in the calendar, but keeps what was typed.
+  // React's way to "change state when a prop changes": compare with the last value DURING render
+  // (no useEffect, so there is no extra render with the old day on screen).
+  const [lastDefault, setLastDefault] = useState(defaultDate);
+  if (!editing && defaultDate !== lastDefault) {
+    setLastDefault(defaultDate);
+    setForm({ ...form, date: defaultDate });
+  }
+
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
