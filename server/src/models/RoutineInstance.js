@@ -1,6 +1,6 @@
 // MapMyDay · server/src/models/RoutineInstance.js
 // One day's copy of a routine. Unique index { user, template, date }.
-// Step 3.5 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.5, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const { TIME } = require('./Task');

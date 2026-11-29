@@ -1,6 +1,6 @@
 // MapMyDay · server/src/services/scheduleService.js
 // normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything first, then write. applyStatus.
-// Steps 3.2, 4.2 · Weeks 3, 4 · docs/FILE-STRUCTURE.md
+// Steps 3.2, 4.2, 5.6 · Weeks 3, 4, 5 · docs/FILE-STRUCTURE.md
 
 const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');

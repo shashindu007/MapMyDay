@@ -1,6 +1,6 @@
 // MapMyDay · server/src/routes/scheduleRoutes.js
 // /api/schedules routes.
-// Step 3.3 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.3, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
 const { body, param, query } = require('express-validator');

@@ -1,6 +1,6 @@
 // MapMyDay · server/src/routes/analyticsRoutes.js
 // /api/analytics routes.
-// Steps 4.2, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.2, 4.4, 5.6 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
 const { body, param, query } = require('express-validator');

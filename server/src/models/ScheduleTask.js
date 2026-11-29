@@ -1,6 +1,6 @@
 // MapMyDay · server/src/models/ScheduleTask.js
 // One time slot on one day. Unique index { user, scheduled_date, slot_start_time }.
-// Step 3.2 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.2, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const { PRIORITIES, STATUSES, TIME, MINUTES_IN_A_DAY } = require('./Task');
