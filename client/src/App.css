@@ -1257,3 +1257,9 @@ button.day-pick.on {
 .today-spend {
   margin: var(--space-3) 0 0;
 }
+
+/* A button placed straight in a settings card (the Notifications card) keeps its own width,
+   instead of stretching across the card like everything else in the column. */
+.settings-card > .btn {
+  align-self: flex-start;
+}
