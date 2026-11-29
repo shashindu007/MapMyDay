@@ -1,10 +1,17 @@
 // MapMyDay · server/src/middleware/rateLimit.js
 // The general /api rate limit and the stricter register and login limits.
-// Steps 1.4, 1.9 · Week 1 · docs/FILE-STRUCTURE.md
+// Steps 1.4, 1.9, 5.7 · Weeks 1, 5 · docs/FILE-STRUCTURE.md
 
 const rateLimit = require('express-rate-limit');
+const env = require('../config/env');
 
 const MINUTE = 60 * 1000;
+
+// Step 5.7: the tests register dozens of users from one address (127.0.0.1), so with NODE_ENV=test
+// the limits count nothing. env.NODE_ENV is read on EVERY request, not once, so
+// tests/limits.test.js can switch them back on and prove that they work.
+// The live site sets NODE_ENV=production (guide Part 8.3), so there the limits always count.
+const inTests = () => env.NODE_ENV === 'test';
 
 // Counts requests per IP address. Over the limit, the answer is 429 with our usual JSON shape.
 const limiter = (windowMs, limit, message, options = {}) =>
@@ -14,6 +21,7 @@ const limiter = (windowMs, limit, message, options = {}) =>
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { success: false, message },
+    skip: inTests,
     ...options,
   });
 
