@@ -83,6 +83,9 @@ const userSchema = new mongoose.Schema(
         delete ret.__v;
         // Right after create() the hash is still on the document, so select: false is not enough.
         delete ret.passwordHash;
+        // The same for the photo: a new account holds its default (''). The photo only ever leaves
+        // the server through GET /api/auth/profile-photo.
+        delete ret.profile_image;
         return ret;
       },
     },
