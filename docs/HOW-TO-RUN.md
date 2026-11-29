@@ -9,8 +9,9 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 5.6):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1.
-> **Not built yet:** snooze for reminders (Week 6), server tests (Step 5.7).
+> **What works today (Step 5.7):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1.
+> **Not built yet:** snooze for reminders (Week 6).
+> **Tests:** `npm test` works in both `server` and `client` (see "Other useful commands").
 
 ---
 
@@ -141,7 +142,8 @@ Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `199
 | A browser error mentioning **CORS** | The website address is not allowed | Open the site at `http://localhost:5173`, and check `CORS_ORIGIN` in `server/.env` |
 | No reminders arrive | Notifications are off, it is quiet time, or the reminder is more than 5 minutes late | Check **Settings → Notifications**. A reminder that was due while the laptop was closed for longer than 5 minutes is skipped on purpose |
 | No browser notification, only toasts | Normal while the tab is on screen | Browser notifications only show when the tab is hidden, and only if you allowed them in Settings |
-| `npm test` fails with `reading config` | You ran it from **Git Bash** | Run it from **PowerShell** or the normal VS Code terminal |
+| `npm test` fails with `reading config`, or with `no tests` | You ran it from **Git Bash** | Run it from **PowerShell** or the normal VS Code terminal (both folders) |
+| Server `npm test` sits at the start for minutes the first time | No MongoDB is installed, so it is downloading one for the tests | Wait once; it is kept in `server/node_modules/.cache`. With MongoDB Community Server installed it uses that instead |
 
 After you change `server/.env`, stop the server (`Ctrl + C`) and start it again. It reads the file only when it starts.
 
@@ -189,12 +191,13 @@ Then follow **Run it** above.
 | Where | Command | What it does |
 |---|---|---|
 | `server/` | `npm start` | Runs the server without auto-restart |
+| `server/` | `npm test` | Runs the server tests (accounts, ownership, the schedule save, security, limits, money). Uses its own throwaway database, never yours, and needs no running server. Use PowerShell, not Git Bash. About a minute |
 | `client/` | `npm test` | Runs the Vitest tests (timer and reminder rules). Use PowerShell, not Git Bash |
 | `client/` | `npm run lint` | Checks the client code for mistakes (oxlint) |
 | `client/` | `npm run build` | Builds the website for hosting into `client/dist` |
 | `client/` | `npm run preview` | Shows the built website on your PC |
 
-The server has no tests yet: they come in Step 5.7.
+What each server test file checks is in `server/tests/README.md`.
 
 ## Safety rules
 - **Never upload `.env` files.** `.gitignore` already keeps them out of Git. Only `.env.example` (fake values) is uploaded.
