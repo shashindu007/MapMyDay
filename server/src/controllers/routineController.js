@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/routineController.js
 // Routine templates, daily instances, item complete and skip.
-// Steps 3.4, 3.5, 3.6 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.4, 3.5, 3.6, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const crypto = require('node:crypto');
 const RoutineInstance = require('../models/RoutineInstance');
@@ -61,8 +61,15 @@ const getTemplate = async (req, res) => {
   res.json({ success: true, data: { routine } });
 };
 
+// The list has no pages, and every active routine is copied into each day, so the number is
+// limited where routines are MADE (Step 5.6, guide Part 7: "Lists have a maximum page size").
+const MAX_ROUTINES = 50;
+
 const createTemplate = async (req, res) => {
   const { name, description, color, icon, is_active, recurrence, items } = req.body;
+  if ((await RoutineTemplate.countDocuments({ user: req.user.id })) >= MAX_ROUTINES) {
+    throw new AppError(400, `You can have at most ${MAX_ROUTINES} routines`);
+  }
   const routine = await RoutineTemplate.create({
     user: req.user.id, // the owner comes from the token, never from the body
     name,

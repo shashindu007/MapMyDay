@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/analyticsController.js
 // Summary, daily, weekly, monthly, trends, time management, focus sessions.
-// Steps 4.2, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.2, 4.4, 5.6 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
 const { matchedData } = require('express-validator');
 const FocusSession = require('../models/FocusSession');
@@ -159,12 +159,18 @@ const getTimeManagement = async (req, res) => {
 const getFocusInsights = async (req, res) =>
   send(res, await stats.focusInsights(req.user.id, today(req), daysOf(req)));
 
-// GET /api/analytics/focus-sessions?start_date=...&end_date=...  -> the raw sessions, oldest first
+// GET /api/analytics/focus-sessions?start_date=...&end_date=...  -> the raw sessions, oldest first.
+// At most MAX_SESSIONS rows (Step 5.6, guide Part 7: "Lists have a maximum page size"): a year
+// can hold any number of sessions. truncated: true says that there were more; ask for fewer days.
+const MAX_SESSIONS = 1000;
+
 const getFocusSessions = async (req, res) => {
   const { start_date: from, end_date: to } = req.query;
-  const sessions = await FocusSession.find({ user: req.user.id, date: { $gte: from, $lte: to } })
-    .sort({ date: 1, start_time: 1 });
-  send(res, { from, to, sessions });
+  // One more than the limit, only to learn whether there are more.
+  const found = await FocusSession.find({ user: req.user.id, date: { $gte: from, $lte: to } })
+    .sort({ date: 1, start_time: 1 })
+    .limit(MAX_SESSIONS + 1);
+  send(res, { from, to, sessions: found.slice(0, MAX_SESSIONS), truncated: found.length > MAX_SESSIONS });
 };
 
 module.exports = {

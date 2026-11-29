@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/walletController.js
 // Expenses, budgets, month summary, today's spend.
-// Step 5.2 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.2, 5.6 · Week 5 · docs/FILE-STRUCTURE.md
 
 const Budget = require('../models/Budget');
 const Category = require('../models/Category');
@@ -44,7 +44,8 @@ const getToday = async (req, res) => send(res, await wallet.daySpend(req.user.id
 
 // GET /api/wallet/expenses?period=2026-11  -> the whole month, newest day first.
 // No pages: the Wallet page needs the whole month at once (its calendar and day filter in
-// Step 5.4 work on this list without asking the server again).
+// Step 5.4 work on this list without asking the server again). The list stays small because a
+// month can hold at most MAX_EXPENSES_PER_MONTH (checked when an expense is added or moved).
 const listExpenses = async (req, res) => {
   const period = periodOf(req, req.query.period);
   const { start, end } = monthRange(period);
@@ -64,12 +65,25 @@ const listBudgets = async (req, res) => {
 // Allow-list: only these can come from the body. user or anything else is ignored.
 const EXPENSE_FIELDS = ['amount_cents', 'category', 'date', 'note'];
 
+// The expense list has no pages (see listExpenses), so a month may hold at most this many.
+// That is over 30 a day: plenty for a person, and it keeps the list small (Step 5.6, guide
+// Part 7: "Lists have a maximum page size").
+const MAX_EXPENSES_PER_MONTH = 1000;
+
+const checkMonthHasRoom = async (req, date) => {
+  const { start, end } = monthRange(date.slice(0, 7));
+  if ((await Expense.countDocuments({ user: req.user.id, date: { $gte: start, $lte: end } })) >= MAX_EXPENSES_PER_MONTH) {
+    throw new AppError(400, `A month can hold at most ${MAX_EXPENSES_PER_MONTH} expenses`);
+  }
+};
+
 // POST /api/wallet/expenses  { amount_cents, category?, date?, note? }. No date means today.
 const createExpense = async (req, res) => {
-  const fields = pick(req.body, EXPENSE_FIELDS);
+  const fields = { date: today(req), ...pick(req.body, EXPENSE_FIELDS) };
   await checkSpendCategory(req, fields.category);
+  await checkMonthHasRoom(req, fields.date);
   // The owner comes from the token, never from the body.
-  const expense = await Expense.create({ date: today(req), ...fields, user: req.user.id });
+  const expense = await Expense.create({ ...fields, user: req.user.id });
   send(res, { expense }, 201);
 };
 
@@ -78,6 +92,11 @@ const updateExpense = async (req, res) => {
   const updates = pick(req.body, EXPENSE_FIELDS);
   if (Object.keys(updates).length === 0) throw new AppError(400, 'Nothing to update');
   await checkSpendCategory(req, updates.category);
+  // Moving an expense into ANOTHER month needs room there. Within its own month it changes nothing.
+  if (updates.date) {
+    const current = await Expense.findOne({ _id: req.params.id, user: req.user.id }).select('date');
+    if (current && current.date.slice(0, 7) !== updates.date.slice(0, 7)) await checkMonthHasRoom(req, updates.date);
+  }
 
   // runValidators: the schema rules (whole cents, real date) also apply to updates.
   const expense = await Expense.findOneAndUpdate(
