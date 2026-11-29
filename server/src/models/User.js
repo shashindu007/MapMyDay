@@ -53,6 +53,7 @@ const userSchema = new mongoose.Schema(
     timezone: {
       type: String,
       default: 'UTC',
+      maxlength: 64, // the longest real name, 'America/Argentina/ComodRivadavia', is 32
       validate: { validator: isRealTimezone, message: 'Unknown timezone: {VALUE}' },
     },
     // Changing it is refused while the user has expenses or budgets (authController.updateProfile).

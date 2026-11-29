@@ -67,23 +67,31 @@ const normalizeSlots = (slots) => {
 };
 
 // Replaces one day's slots. The order is the whole point:
-// 1. normalizeSlots checks EVERYTHING and throws before any write.
-// 2. Only when the whole day is good: delete the old day and insert the new one.
+// 1. normalizeSlots checks the times and overlaps, and throws before any write.
+// 2. Every slot is turned into a document and checked against ALL the schema rules (types,
+//    lengths, lists), still before any write.
+// 3. Only when the whole day is good: delete the old day and insert the new one.
 // The old project deleted first and checked after, so a bad save erased the day. This cannot.
+// (Step 5.6 added step 2: before it, a slot with actual_duration_minutes: [5] passed step 1,
+// the old day was deleted, and THEN the insert failed, leaving the day empty.)
 const replaceDay = async (userId, date, slots) => {
   const clean = normalizeSlots(slots);
 
-  await ScheduleTask.deleteMany({ user: userId, scheduled_date: date });
-  if (clean.length === 0) return [];
-
-  return ScheduleTask.insertMany(
-    clean.map((slot) => ({
-      ...slot,
-      user: userId, // the owner comes from the token, never from the body
-      scheduled_date: date,
-      completed_at: slot.status === 'completed' ? new Date() : null,
-    })),
+  const docs = clean.map(
+    (slot) =>
+      new ScheduleTask({
+        ...slot,
+        user: userId, // the owner comes from the token, never from the body
+        scheduled_date: date,
+        completed_at: slot.status === 'completed' ? new Date() : null,
+      }),
   );
+  // validate() throws Mongoose's ValidationError, which the error handler turns into a 400.
+  await Promise.all(docs.map((doc) => doc.validate()));
+
+  await ScheduleTask.deleteMany({ user: userId, scheduled_date: date });
+  if (docs.length === 0) return [];
+  return ScheduleTask.insertMany(docs);
 };
 
 // One place for every slot status change, so completed_at can never disagree with the status.

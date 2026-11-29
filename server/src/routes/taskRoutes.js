@@ -103,7 +103,8 @@ const idRule = () => param('id').isMongoId().withMessage('Invalid id');
 
 const bulkDeleteRules = [
   body('ids').isArray({ min: 1, max: BULK_LIMIT }).withMessage(`ids must be a list of 1 to ${BULK_LIMIT} ids`),
-  body('ids.*').isMongoId().withMessage('Invalid id'),
+  // isString() first: an item like ["<id>"] (a list inside the list) must not pass as an id.
+  body('ids.*').isString().withMessage('Invalid id').bail().isMongoId().withMessage('Invalid id'),
   validate,
 ];
 

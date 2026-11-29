@@ -33,7 +33,7 @@ const scheduleTaskSchema = new mongoose.Schema(
     // Filled when the slot was built from a routine item (Step 3.6), so the two can stay in step.
     routine_template: { type: mongoose.Schema.Types.ObjectId, ref: 'RoutineTemplate', default: null },
     routine_instance: { type: mongoose.Schema.Types.ObjectId, ref: 'RoutineInstance', default: null },
-    routine_item_id: { type: String, default: null },
+    routine_item_id: { type: String, maxlength: 100, default: null }, // the same limit as an item id
     source: { type: String, enum: SOURCES, default: 'schedule' },
   },
   {
