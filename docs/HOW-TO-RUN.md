@@ -9,7 +9,7 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 5.5):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications.
+> **What works today (Step 5.6):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1.
 > **Not built yet:** snooze for reminders (Week 6), server tests (Step 5.7).
 
 ---
@@ -116,6 +116,8 @@ Every route except `/health`, register and login **needs login** (the `Authoriza
 
 Dates look like `2026-11-25` and times like `09:30`, always in **your** timezone (set when you register).
 
+Lists have limits, so no answer can grow without end: tasks come in pages of 100; a day holds at most 50 slots; you can have at most 100 categories of each kind and 50 routines; a month holds at most 1,000 expenses; `GET /api/analytics/focus-sessions` sends at most 1,000 sessions (with `truncated: true` when there were more). Ranges: 31 days for schedules, 365 for analytics.
+
 Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `1999`. `19.99` and the text `"1999"` are refused. Your currency is one of LKR, USD, EUR, GBP, INR, JPY, AUD, CAD, SGD, AED (LKR if you choose none), and it cannot change once you have expenses or budgets.
 
 **Try the wallet** (with your token): create a spend category with `POST /api/categories` and `{ "name": "Food", "kind": "spend" }`. Add an expense with `POST /api/wallet/expenses` and `{ "amount_cents": 1999, "category": "<the category id>" }`. Then open `GET /api/wallet/summary`.
@@ -128,6 +130,8 @@ Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `199
 |---|---|---|
 | `Could not connect to MongoDB` | MongoDB is not running | Do Step 1 again |
 | `Missing required setting(s) in server/.env` | A line is missing in `.env` | Compare `server/.env` with `server/.env.example` |
+| `JWT_SECRET in server/.env must be a random text of at least 32 characters` | The secret is short, or still the example text | Make a new one with the command in `.env.example` and put it in `server/.env`. Everyone has to log in again after it changes |
+| `CORS_ORIGIN cannot be *` | `*` would let every website call your API | Write the website address instead, like `http://localhost:5173` |
 | `EADDRINUSE: address already in use :::3010` (or `5173`) | An old server is still running | Find it with `netstat -ano \| findstr 3010`, then stop it with `taskkill /F /PID <the last number>`. `taskkill /F /IM node.exe` also works, but stops **every** Node program on your PC |
 | `Cannot find module ...` | Packages are not installed | Run `npm install` in that folder |
 | `'npm' is not recognized` | Node.js is not installed | Install Node.js, then reopen the terminal |

@@ -201,7 +201,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `.gitignore` | Keeps node_modules, .env, dist and backups out of Git. | 1.1 | 1 |
+| `.gitignore` | Keeps node_modules, every .env file (only .env.example is committed), dist and backups out of Git. | 1.1, 5.6 | 1, 5 |
 | `README.md` | Short project intro. You rewrite it in your own words. | 6.9 | 6 |
 
 ### `.github/workflows/`
@@ -226,7 +226,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `.env.example` | Names of the server's environment variables, with fake values. Copy to .env. | 1.1, 1.3, 1.4, 6.1 | 1, 6 |
+| `.env.example` | Names of the server's environment variables, with fake values. Copy to .env. | 1.1, 1.3, 1.4, 5.6, 6.1 | 1, 5, 6 |
 
 ### `server/tests/`
 
@@ -246,14 +246,14 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `db.js` | Connects to MongoDB with Mongoose. | 1.3 | 1 |
-| `env.js` | Reads every environment variable once. Stops the server with a clear message when a required one is missing. | 1.3 | 1 |
+| `env.js` | Reads every environment variable once. Stops the server with a clear message when a required one is missing, JWT_SECRET is shorter than 32 characters or the example text, or CORS is *. | 1.3, 5.6 | 1, 5 |
 
 ### `server/src/middleware/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `auth.js` | Reads the Bearer token, checks it (type and tokenVersion), and puts the user on req.user. | 1.8 | 1 |
-| `errorHandler.js` | notFound (404) and the final error handler that turns any error into clean JSON. Production hides details. | 1.5, 6.1 | 1, 6 |
+| `errorHandler.js` | notFound (404) and the final error handler that turns any error into clean JSON: friendly duplicate, field and too-large messages, never Mongoose's own text, and every 5xx hidden. | 1.5, 5.6, 6.1 | 1, 5, 6 |
 | `rateLimit.js` | The general /api rate limit and the stricter register and login limits. | 1.4, 1.9 | 1 |
 | `validate.js` | Collects express-validator errors and answers 400 with a list of fields. | 1.9 | 1 |
 
@@ -265,30 +265,30 @@ MapMyDay/
 | `Category.js` | Category schema with kind 'task' or 'spend'. Unique index { user, kind, name }. | 2.6 | 2 |
 | `Expense.js` | One expense. amount_cents is a whole number. | 5.2 | 5 |
 | `FocusSession.js` | One finished focus session. | 4.2 | 4 |
-| `RoutineInstance.js` | One day's copy of a routine. Unique index { user, template, date }. | 3.5 | 3 |
+| `RoutineInstance.js` | One day's copy of a routine. Unique index { user, template, date }. | 3.5, 5.6 | 3, 5 |
 | `RoutineTemplate.js` | Routine with recurrence and embedded items. | 3.4 | 3 |
-| `ScheduleTask.js` | One time slot on one day. Unique index { user, scheduled_date, slot_start_time }. | 3.2 | 3 |
+| `ScheduleTask.js` | One time slot on one day. Unique index { user, scheduled_date, slot_start_time }. | 3.2, 5.6 | 3, 5 |
 | `Task.js` | Task schema: title, status, priority, scheduled_date, scheduled_time, durations, completed_at. | 2.7 | 2 |
-| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo (profile_image, select: false) and photo_updated_at. | 1.6, 1.10, 4.7, 5.2, 5.5 | 1, 4, 5 |
+| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo (profile_image, select: false) and photo_updated_at. | 1.6, 1.10, 4.7, 5.2, 5.5, 5.6 | 1, 4, 5 |
 
 ### `server/src/controllers/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `analyticsController.js` | Summary, daily, weekly, monthly, trends, time management, focus sessions. | 4.2, 4.4 | 4 |
-| `authController.js` | register, login, me, updateProfile (incl. notification settings and currency), changePassword, logout, getPhoto, savePhoto, deletePhoto. | 1.7, 1.8, 1.10, 4.7, 5.5 | 1, 4, 5 |
-| `categoryController.js` | Category CRUD. The owner is always part of the query. Refuse deleting a spend category that has expenses. | 2.6, 5.2 | 2, 5 |
-| `routineController.js` | Routine templates, daily instances, item complete and skip. | 3.4, 3.5, 3.6 | 3 |
+| `analyticsController.js` | Summary, daily, weekly, monthly, trends, time management, focus sessions (at most 1,000 per answer). | 4.2, 4.4, 5.6 | 4, 5 |
+| `authController.js` | register, login, me, updateProfile (incl. notification settings and currency), changePassword, logout, getPhoto, savePhoto, deletePhoto. | 1.7, 1.8, 1.10, 4.7, 5.5, 5.6 | 1, 4, 5 |
+| `categoryController.js` | Category CRUD. The owner is always part of the query. Refuse deleting a spend category that has expenses. At most 100 of each kind. | 2.6, 5.2, 5.6 | 2, 5 |
+| `routineController.js` | Routine templates (at most 50), daily instances, item complete and skip. | 3.4, 3.5, 3.6, 5.6 | 3, 5 |
 | `scheduleController.js` | Reads requests for slots and calls scheduleService. A slot status change also updates its routine item. | 3.3, 3.6 | 3 |
 | `taskController.js` | Task CRUD, status changes, filters, bulk delete. | 2.7 | 2 |
-| `walletController.js` | Expenses, budgets, month summary, today's spend. | 5.2 | 5 |
+| `walletController.js` | Expenses (at most 1,000 a month), budgets, month summary, today's spend. | 5.2, 5.6 | 5 |
 
 ### `server/src/services/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `routineService.js` | matchesRecurrence, ensureDailyInstances (upsert), and keeping routine items and slots in step. | 3.5, 3.6 | 3 |
-| `scheduleService.js` | normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything first, then write. | 3.2 | 3 |
+| `routineService.js` | matchesRecurrence, ensureDailyInstances (upsert), and keeping routine items and slots in step. | 3.5, 3.6, 5.6 | 3, 5 |
+| `scheduleService.js` | normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything (times, overlaps, then every schema rule) first, then write. | 3.2, 5.6 | 3, 5 |
 | `statsService.js` | Aggregation pipelines that calculate statistics when asked. | 4.3, 4.4 | 4 |
 | `walletService.js` | Month summary: totals by aggregation, joined with budgets. | 5.2 | 5 |
 
@@ -296,12 +296,12 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `analyticsRoutes.js` | /api/analytics routes. | 4.2, 4.4 | 4 |
+| `analyticsRoutes.js` | /api/analytics routes. | 4.2, 4.4, 5.6 | 4, 5 |
 | `authRoutes.js` | /api/auth routes with their limiters and validation rules. | 1.7, 1.9, 1.10, 4.7, 5.5 | 1, 4, 5 |
 | `categoryRoutes.js` | /api/categories routes. | 2.6 | 2 |
 | `routineRoutes.js` | /api/routines routes. | 3.4, 3.5 | 3 |
-| `scheduleRoutes.js` | /api/schedules routes. | 3.3 | 3 |
-| `taskRoutes.js` | /api/tasks routes. | 2.7 | 2 |
+| `scheduleRoutes.js` | /api/schedules routes. | 3.3, 5.6 | 3, 5 |
+| `taskRoutes.js` | /api/tasks routes. | 2.7, 5.6 | 2, 5 |
 | `walletRoutes.js` | /api/wallet routes. | 5.2 | 5 |
 
 ### `server/src/utils/`
@@ -588,15 +588,28 @@ A file can appear in more than one week when a later step adds to it.
 **Server**
 
 - `server/tests/README.md`
+- `server/.env.example`
+- `server/src/config/env.js`
+- `server/src/controllers/analyticsController.js`
 - `server/src/controllers/authController.js`
 - `server/src/controllers/categoryController.js`
+- `server/src/controllers/routineController.js`
 - `server/src/controllers/walletController.js`
+- `server/src/middleware/errorHandler.js`
 - `server/src/models/Budget.js`
 - `server/src/models/Expense.js`
+- `server/src/models/RoutineInstance.js`
+- `server/src/models/ScheduleTask.js`
 - `server/src/models/User.js`
+- `server/src/routes/analyticsRoutes.js`
 - `server/src/routes/authRoutes.js`
+- `server/src/routes/scheduleRoutes.js`
+- `server/src/routes/taskRoutes.js`
 - `server/src/routes/walletRoutes.js`
+- `server/src/services/routineService.js`
+- `server/src/services/scheduleService.js`
 - `server/src/services/walletService.js`
+- `.gitignore`
 
 **Client**
 
