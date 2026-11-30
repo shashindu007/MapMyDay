@@ -102,3 +102,19 @@ export const inMonth = (month, date) => {
   const { start, end } = monthRange(month);
   return date >= start && date <= end;
 };
+
+// Step 5.4: each day's total, for the calendar. { '2026-11-03': { spent_cents, count } }.
+// Only days with expenses are in it.
+export const totalsByDay = (expenses) => {
+  const days = {};
+  for (const e of expenses) {
+    const day = (days[e.date] ??= { spent_cents: 0, count: 0 });
+    day.spent_cents += e.amount_cents;
+    day.count += 1;
+  }
+  return days;
+};
+
+// How strong a day's colour is in the calendar: 0 (nothing spent) to 4 (the month's biggest day).
+// Compared with the biggest day, so one big day does not make every other day look the same.
+export const spendLevel = (spent, maxSpent) => (spent <= 0 || maxSpent <= 0 ? 0 : Math.max(1, Math.ceil((spent * 4) / maxSpent)));

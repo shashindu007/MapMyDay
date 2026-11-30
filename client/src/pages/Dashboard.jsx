@@ -8,7 +8,7 @@ import Button from '../components/common/Button';
 import { useAuth } from '../context/AuthContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
-import { addDays, dayLabel, formatDay, monthRange, todayIn } from '../utils/dates';
+import { addDays, dayLabel, formatDay, monthGrid, monthRange, todayIn } from '../utils/dates';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -24,18 +24,6 @@ function Clock({ timeZone }) {
   }, [timeZone]);
   return <p className="dash-clock">{time}</p>;
 }
-
-// All days shown in the month grid: from the Sunday before day 1 to the Saturday after the end.
-const gridDays = (month) => {
-  const { start, end } = monthRange(month);
-  const lead = new Date(`${start}T00:00:00Z`).getUTCDay();
-  const days = [];
-  for (let d = addDays(start, -lead); days.length < 42; d = addDays(d, 1)) {
-    days.push(d);
-    if (d >= end && days.length % 7 === 0) break;
-  }
-  return { start, end, days };
-};
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -101,7 +89,7 @@ export default function Dashboard() {
     return [...slots, ...tasks].sort((a, b) => a.time.localeCompare(b.time));
   }, [scheduleByDate, monthTasks, selected]);
 
-  const { days } = gridDays(month);
+  const days = monthGrid(month); // utils/dates.js, shared with the Wallet's spending calendar
   const monthWords = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month}-01T00:00:00Z`),
   );

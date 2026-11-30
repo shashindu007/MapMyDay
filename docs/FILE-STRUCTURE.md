@@ -85,6 +85,7 @@ MapMyDay/
 |   |   |   `-- tokens.css
 |   |   `-- utils/
 |   |       |-- dates.js
+|   |       |-- dates.test.js
 |   |       |-- dayItems.js
 |   |       |-- focusTimer.js
 |   |       |-- money.js
@@ -419,13 +420,13 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. | 3.1 | 3 |
+| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid for the calendars. | 3.1, 5.4 | 3, 5 |
 | `dayItems.js` | normalizeDayItem, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
-| `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms. | 5.1, 5.3 | 5 |
+| `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells. | 5.1, 5.3, 5.4 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
-| `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth. Pure functions. | 5.3, 5.4 | 5 |
+| `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4 | 5 |
 
 ### `client/src/styles/`
 
@@ -606,6 +607,7 @@ A file can appear in more than one week when a later step adds to it.
 
 - `client/src/utils/money.test.js` — You
 - `client/src/utils/walletSummary.js`, `client/src/utils/walletSummary.test.js` — You
+- `client/src/utils/dates.test.js` — You
 - `client/src/components/wallet/BudgetList.jsx`, `ExpenseForm.jsx`, `ExpenseList.jsx` — You
 - `server/tests/auth.test.js, ownership.test.js, schedule.test.js` — You
 
@@ -650,6 +652,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
+| `client/src/utils/dates.test.js` | You | 5.4 | Tests for the month grid |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
 | `backup-YYYY-MM-DD/` | mongodump | 6.7 | Database backup. Keep it out of Git and off public sites |

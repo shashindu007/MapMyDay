@@ -99,7 +99,9 @@ function BudgetRow({ row, color, currency, editing, onEdit, onClose }) {
         <strong className="budget-name">{row.name}</strong>
         {hasBudget && <span className={`badge budget-badge-${row.state}`}>{`${STATE_TEXT[row.state]} · ${row.percent}%`}</span>}
       </div>
-      <p className="budget-line">{line}</p>
+      {/* Step 5.4: with a day chosen, what THAT day added. The line below stays the whole month's. */}
+      {row.day_spent_cents !== undefined && <p className="budget-day">{money(row.day_spent_cents)} on this day</p>}
+      <p className="budget-line">{hasBudget || row.day_spent_cents !== undefined ? `This month: ${line}` : line}</p>
       {/* The bar only repeats the line above, so a screen reader skips it. Never wider than the box. */}
       {hasBudget && (
         <div className="progress" aria-hidden="true">
@@ -170,7 +172,8 @@ function NewCategoryForm() {
 }
 
 // rows: from summarizeMonth. colorOf(row): the row's colour, the same as in the chart.
-export default function BudgetList({ rows, colorOf, currency }) {
+// day: the calendar day chosen in Step 5.4, or null. Then rows holds only that day's categories.
+export default function BudgetList({ rows, colorOf, currency, day = null }) {
   // Only one editor open at a time: the key of its row.
   const [editingKey, setEditingKey] = useState(null);
 
@@ -180,7 +183,9 @@ export default function BudgetList({ rows, colorOf, currency }) {
         Budgets
       </h2>
       {rows.length === 0 ? (
-        <p className="chart-empty">No spending categories yet. Add one below, then give it a monthly budget.</p>
+        <p className="chart-empty">
+          {day ? 'Nothing spent on this day.' : 'No spending categories yet. Add one below, then give it a monthly budget.'}
+        </p>
       ) : (
         <ul className="budget-list">
           {rows.map((row) => (

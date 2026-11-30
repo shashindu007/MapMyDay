@@ -88,3 +88,17 @@ export const formatMinutes = (minutes) => {
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 };
+
+// Step 5.4 (moved here from Dashboard.jsx, so the Dashboard and the Wallet share it):
+// every day of a month grid, Sunday to Saturday, from the Sunday before day 1 to the Saturday
+// after the last day. Always whole weeks: 28, 35 or 42 days.
+export const monthGrid = (month) => {
+  const { start, end } = monthRange(month);
+  const lead = new Date(`${start}T00:00:00Z`).getUTCDay(); // 0 when the month starts on a Sunday
+  const days = [];
+  for (let d = addDays(start, -lead); days.length < 42; d = addDays(d, 1)) {
+    days.push(d);
+    if (d >= end && days.length % 7 === 0) break;
+  }
+  return days;
+};

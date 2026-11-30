@@ -3,7 +3,7 @@
 // Step 5.1 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CURRENCY, amountExample, centsToText, currencyDecimals, formatMoney, isCurrency, parseMoney, readAmount } from './money';
+import { DEFAULT_CURRENCY, amountExample, centsToText, currencyDecimals, formatMoney, formatMoneyShort, isCurrency, parseMoney, readAmount } from './money';
 
 // Intl puts a no-break space (U+00A0) between 'LKR' and the number. Make it a normal space,
 // so the expected text in each test is easy to type and read.
@@ -179,5 +179,19 @@ describe('readAmount and amountExample (the forms)', () => {
     expect(amountExample('JPY')).toBe('1,250');
     expect(amountExample('KWD')).toBe('1,250.500');
     expect(readAmount('5.5', 'JPY')).toEqual({ error: 'Enter an amount like 1,250' });
+  });
+});
+
+describe('formatMoneyShort (calendar cells)', () => {
+  it('three digits at most, no currency', () => {
+    expect(formatMoneyShort(123450, 'LKR', 'en-US')).toBe('1.23K');
+    expect(formatMoneyShort(50000, 'LKR', 'en-US')).toBe('500');
+    expect(formatMoneyShort(1999, 'LKR', 'en-US')).toBe('20');
+    expect(formatMoneyShort(5, 'LKR', 'en-US')).toBe('0.05');
+    expect(formatMoneyShort(123456700, 'LKR', 'en-US')).toBe('1.23M');
+  });
+
+  it('yen: 1234 units is 1.23K', () => {
+    expect(formatMoneyShort(1234, 'JPY', 'en-US')).toBe('1.23K');
   });
 });

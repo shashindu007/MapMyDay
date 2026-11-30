@@ -3,7 +3,7 @@
 // Step 5.3 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, expect, it } from 'vitest';
-import { budgetState, groupByDay, inMonth, percentOf, shiftMonth, summarizeMonth } from './walletSummary';
+import { budgetState, groupByDay, inMonth, percentOf, shiftMonth, spendLevel, summarizeMonth, totalsByDay } from './walletSummary';
 
 const categories = [
   { id: 'food', name: 'Food' },
@@ -123,5 +123,22 @@ describe('inMonth', () => {
     expect(inMonth('2026-11', '2026-12-01')).toBe(false);
     expect(inMonth('2026-11', '2026-10-31')).toBe(false);
     expect(inMonth('2028-02', '2028-02-29')).toBe(true);
+  });
+});
+
+describe('totalsByDay and spendLevel (the calendar)', () => {
+  it("adds up each day's expenses; days with none are not in it", () => {
+    const days = totalsByDay([spend(1000, 'food', '2026-11-03'), spend(250, null, '2026-11-03'), spend(99, 'food', '2026-11-20')]);
+    expect(days).toEqual({ '2026-11-03': { spent_cents: 1250, count: 2 }, '2026-11-20': { spent_cents: 99, count: 1 } });
+    expect(totalsByDay([])).toEqual({});
+  });
+
+  it('level 0 for nothing, 4 for the biggest day, at least 1 for any spending', () => {
+    expect(spendLevel(0, 1000)).toBe(0);
+    expect(spendLevel(1000, 1000)).toBe(4);
+    expect(spendLevel(1, 1000)).toBe(1);
+    expect(spendLevel(500, 1000)).toBe(2);
+    expect(spendLevel(751, 1000)).toBe(4);
+    expect(spendLevel(5, 0)).toBe(0);
   });
 });
