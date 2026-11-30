@@ -1,9 +1,10 @@
 // MapMyDay · server/src/models/RoutineInstance.js
 // One day's copy of a routine. Unique index { user, template, date }.
-// Step 3.5 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.5, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const { TIME } = require('./Task');
+const { HEX_COLOR } = require('./RoutineTemplate');
 const { isRealDate } = require('../utils/dates');
 
 // What can happen to one item on one day. A slot says 'missed'; an item says 'skipped'
@@ -40,7 +41,7 @@ const routineInstanceSchema = new mongoose.Schema(
     },
     // Copied from the template, so the day still looks right even if the template changes later.
     name: { type: String, required: true, trim: true, maxlength: 100 },
-    color: { type: String, default: '#3B82F6' },
+    color: { type: String, default: '#3B82F6', match: [HEX_COLOR, 'Colour must look like #3B82F6'] },
     icon: { type: String, trim: true, maxlength: 50, default: '' },
     items: { type: [instanceItemSchema], default: [] },
   },

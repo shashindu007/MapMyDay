@@ -1,6 +1,6 @@
 // MapMyDay · server/src/models/User.js
 // User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo.
-// Steps 1.6, 1.10, 4.7, 5.2, 5.5 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
+// Steps 1.6, 1.10, 4.7, 5.2, 5.5, 5.6 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 
@@ -53,6 +53,7 @@ const userSchema = new mongoose.Schema(
     timezone: {
       type: String,
       default: 'UTC',
+      maxlength: 64, // the longest real name, 'America/Argentina/ComodRivadavia', is 32
       validate: { validator: isRealTimezone, message: 'Unknown timezone: {VALUE}' },
     },
     // Changing it is refused while the user has expenses or budgets (authController.updateProfile).

@@ -1,6 +1,6 @@
 // MapMyDay · server/src/routes/taskRoutes.js
 // /api/tasks routes.
-// Step 2.7 · Week 2 · docs/FILE-STRUCTURE.md
+// Steps 2.7, 5.6 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
 const { body, param, query } = require('express-validator');
@@ -103,7 +103,8 @@ const idRule = () => param('id').isMongoId().withMessage('Invalid id');
 
 const bulkDeleteRules = [
   body('ids').isArray({ min: 1, max: BULK_LIMIT }).withMessage(`ids must be a list of 1 to ${BULK_LIMIT} ids`),
-  body('ids.*').isMongoId().withMessage('Invalid id'),
+  // isString() first: an item like ["<id>"] (a list inside the list) must not pass as an id.
+  body('ids.*').isString().withMessage('Invalid id').bail().isMongoId().withMessage('Invalid id'),
   validate,
 ];
 

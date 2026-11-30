@@ -1,6 +1,6 @@
 // MapMyDay · server/src/services/routineService.js
 // matchesRecurrence, ensureDailyInstances (upsert), and keeping routine items and slots in step.
-// Steps 3.5, 3.6 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.5, 3.6, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const RoutineInstance = require('../models/RoutineInstance');
 const RoutineTemplate = require('../models/RoutineTemplate');
@@ -122,7 +122,8 @@ const ensureDailyInstances = async (userId, date) => {
             items: buildItems(template),
           },
         },
-        { upsert: true },
+        // runValidators: the schema rules also apply to updates, not only to create().
+        { upsert: true, runValidators: true },
       );
     } catch (err) {
       // Two upserts at the same moment can still clash; the other request won, which is fine.
@@ -147,6 +148,7 @@ const syncItemFromSlot = async (slot) => {
         'items.$.completed_at': slot.status === 'completed' ? slot.completed_at : null,
       },
     },
+    { runValidators: true },
   );
 };
 
@@ -157,6 +159,7 @@ const syncSlotFromItem = async (userId, item) => {
   await ScheduleTask.updateOne(
     { _id: item.scheduled_task, user: userId },
     { $set: { status, completed_at: status === 'completed' ? item.completed_at : null } },
+    { runValidators: true },
   );
 };
 

@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/authController.js
 // register, login, me, updateProfile (incl. notification settings and photo), changePassword, logout.
-// Steps 1.7, 1.8, 1.10, 4.7, 5.5 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
+// Steps 1.7, 1.8, 1.10, 4.7, 5.5, 5.6 · Weeks 1, 4, 5 · docs/FILE-STRUCTURE.md
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -118,7 +118,7 @@ const changePassword = async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { $set: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS) }, $inc: { tokenVersion: 1 } },
-    { returnDocument: 'after' },
+    { returnDocument: 'after', runValidators: true },
   );
   // A new token with the new tokenVersion, so this device stays logged in.
   sendAuth(res, 200, user);
@@ -139,14 +139,14 @@ const savePhoto = async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.user.id,
     { $set: { profile_image: req.body.profile_image, photo_updated_at: new Date() } },
-    { returnDocument: 'after' },
+    { returnDocument: 'after', runValidators: true },
   );
   res.json({ success: true, data: { user } }); // the user WITHOUT the photo: the browser already has it
 };
 
 // DELETE /api/auth/profile-photo -> { user }
 const deletePhoto = async (req, res) => {
-  const user = await User.findByIdAndUpdate(req.user.id, { $set: { profile_image: '', photo_updated_at: null } }, { returnDocument: 'after' });
+  const user = await User.findByIdAndUpdate(req.user.id, { $set: { profile_image: '', photo_updated_at: null } }, { returnDocument: 'after', runValidators: true });
   res.json({ success: true, data: { user } });
 };
 

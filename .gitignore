@@ -1,12 +1,15 @@
 # MapMyDay · .gitignore
 # Keeps node_modules, .env, dist and backups out of Git.
-# Step 1.1 · Week 1 · docs/FILE-STRUCTURE.md
+# Steps 1.1, 5.6 · Weeks 1, 5 · docs/FILE-STRUCTURE.md
 
 # installed packages (npm install recreates them)
 node_modules/
 
 # real settings and secrets (only .env.example is committed)
+# .env.* also catches .env.local and .env.production (Step 5.6)
 .env
+.env.*
+!.env.example
 
 # build output (npm run build recreates it)
 dist/

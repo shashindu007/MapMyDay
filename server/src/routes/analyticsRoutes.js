@@ -1,6 +1,6 @@
 // MapMyDay · server/src/routes/analyticsRoutes.js
 // /api/analytics routes.
-// Steps 4.2, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.2, 4.4, 5.6 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
 const { body, param, query } = require('express-validator');
@@ -57,7 +57,8 @@ const focusSessionRules = [
   textRule('goal', 'Goal', 200),
   body('tags').optional().isArray({ max: MAX_TAGS }).withMessage(`Tags must be a list of at most ${MAX_TAGS}`),
   textRule('tags.*', 'A tag', 30),
-  body('schedule_task').optional({ values: 'null' }).isMongoId().withMessage('Invalid slot id'),
+  // isString() first: on a list like ["<id>"], isMongoId() alone checks each item and lets it through.
+  body('schedule_task').optional({ values: 'null' }).isString().withMessage('Invalid slot id').bail().isMongoId().withMessage('Invalid slot id'),
   validate,
 ];
 

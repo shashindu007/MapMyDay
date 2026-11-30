@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/categoryController.js
 // Category CRUD. The owner is always part of the query. Refuse deleting a spend category that has expenses.
-// Steps 2.6, 5.2 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
+// Steps 2.6, 5.2, 5.6 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 const Category = require('../models/Category');
 const Expense = require('../models/Expense');
@@ -33,9 +33,16 @@ const getCategory = async (req, res) => {
   res.json({ success: true, data: { category } });
 };
 
+// The list has no pages (every form needs all categories at once), so it must stay short:
+// the limit is on how many can be MADE (Step 5.6, guide Part 7: "Lists have a maximum page size").
+const MAX_PER_KIND = 100;
+
 const createCategory = async (req, res) => {
   const { name, color, icon, kind = 'task' } = req.body;
 
+  if ((await Category.countDocuments({ user: req.user.id, kind })) >= MAX_PER_KIND) {
+    throw new AppError(400, `You can have at most ${MAX_PER_KIND} ${kind === 'spend' ? 'spending' : 'task'} categories`);
+  }
   // The polite check: a clear answer in the normal case.
   if (await Category.exists({ user: req.user.id, kind, name })) throw duplicateError();
 

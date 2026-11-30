@@ -1,6 +1,6 @@
 // MapMyDay · server/src/models/ScheduleTask.js
 // One time slot on one day. Unique index { user, scheduled_date, slot_start_time }.
-// Step 3.2 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.2, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const { PRIORITIES, STATUSES, TIME, MINUTES_IN_A_DAY } = require('./Task');
@@ -33,7 +33,7 @@ const scheduleTaskSchema = new mongoose.Schema(
     // Filled when the slot was built from a routine item (Step 3.6), so the two can stay in step.
     routine_template: { type: mongoose.Schema.Types.ObjectId, ref: 'RoutineTemplate', default: null },
     routine_instance: { type: mongoose.Schema.Types.ObjectId, ref: 'RoutineInstance', default: null },
-    routine_item_id: { type: String, default: null },
+    routine_item_id: { type: String, maxlength: 100, default: null }, // the same limit as an item id
     source: { type: String, enum: SOURCES, default: 'schedule' },
   },
   {

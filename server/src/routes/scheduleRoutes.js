@@ -1,6 +1,6 @@
 // MapMyDay · server/src/routes/scheduleRoutes.js
 // /api/schedules routes.
-// Step 3.3 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.3, 5.6 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 const express = require('express');
 const { body, param, query } = require('express-validator');
@@ -61,8 +61,9 @@ const slotRules = [
   choiceRule(body('slots.*.status').optional(), 'Status', STATUSES),
   body('slots.*.actual_duration_minutes').optional({ values: 'null' }).isInt({ min: 0, max: 1440 }).toInt(),
   // Kept only so that saving a day again does not cut a slot's link to its routine item (Step 3.6).
-  body('slots.*.routine_template').optional({ values: 'null' }).isMongoId().withMessage('Invalid routine id'),
-  body('slots.*.routine_instance').optional({ values: 'null' }).isMongoId().withMessage('Invalid instance id'),
+  // isString() first: on a list like ["<id>"], isMongoId() alone checks each item and lets it through.
+  body('slots.*.routine_template').optional({ values: 'null' }).isString().withMessage('Invalid routine id').bail().isMongoId().withMessage('Invalid routine id'),
+  body('slots.*.routine_instance').optional({ values: 'null' }).isString().withMessage('Invalid instance id').bail().isMongoId().withMessage('Invalid instance id'),
   body('slots.*.routine_item_id').optional({ values: 'null' }).isString().bail().isLength({ max: 100 }),
   choiceRule(body('slots.*.source').optional(), 'Source', SOURCES),
 ];
