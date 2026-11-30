@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/schedule/ScheduleEditor.jsx
 // Edit a day's slots. Checks overlap in the browser for a fast message.
-// Step 3.3 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.3, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef, useState } from 'react';
 import { TASK_PRIORITIES } from '../../api/tasks';
@@ -56,6 +56,7 @@ export default function ScheduleEditor() {
   const { fetchDay, saveDay } = useSchedule();
   const { pushToast } = useToast();
   const dialogRef = useRef(null);
+  const titleRef = useRef(null);
 
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -71,6 +72,10 @@ export default function ScheduleEditor() {
       return undefined;
     }
     dialog.showModal();
+    // Step 5.8: showModal() puts the focus on the first control, but the "Loading" spinner replaces
+    // that control a moment later, and the focus then fell out to the page. The title stays, and it
+    // says which day is being planned; the next Tab goes on to the first field.
+    titleRef.current?.focus();
     let active = true;
     setLoading(true);
     setError('');
@@ -130,7 +135,8 @@ export default function ScheduleEditor() {
 
   return (
     <dialog ref={dialogRef} className="editor" aria-labelledby="editor-title" onCancel={handleCancel}>
-      <h2 id="editor-title" className="editor-title">
+      {/* tabIndex -1: code can put the focus here (on opening), but Tab does not stop on it. */}
+      <h2 id="editor-title" className="editor-title" tabIndex={-1} ref={titleRef}>
         Plan {dayLabel(editingDate, today).toLowerCase()} <span className="editor-date">{formatDay(editingDate)}</span>
       </h2>
 
