@@ -10,6 +10,25 @@
   background: var(--surface);
 }
 
+/* Step 5.8: when Tab moves to something lower on the page, the browser scrolls it into view, but
+   a sticky top bar can then cover it (WCAG 2.4.11 "focus not obscured"). The bar is about 5.5rem
+   tall on a wide screen, so the browser keeps this much room above whatever it scrolls to. */
+html {
+  scroll-padding-top: 6.5rem;
+}
+
+/* On a small screen the bar wraps to two or three rows (a fifth of a phone's screen), so there it
+   scrolls away with the page instead of covering it. */
+@media (max-width: 56rem) {
+  .shell-header {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
 .shell-bar {
   display: flex;
   align-items: center;
