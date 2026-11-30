@@ -40,6 +40,7 @@ MapMyDay/
 |   |   |   |   |-- Input.jsx
 |   |   |   |   |-- NotificationBell.jsx
 |   |   |   |   |-- ProtectedRoute.jsx
+|   |   |   |   |-- RouteFocus.jsx
 |   |   |   |   `-- Spinner.jsx
 |   |   |   |-- focus/
 |   |   |   |   `-- FocusPanel.jsx
@@ -64,6 +65,7 @@ MapMyDay/
 |   |   |   |-- ToastContext.jsx
 |   |   |   `-- WalletContext.jsx
 |   |   |-- hooks/
+|   |   |   |-- useCalendarKeys.js
 |   |   |   |-- useChartColors.js
 |   |   |   |-- useFocusEngine.js
 |   |   |   |-- useNotificationEngine.js
@@ -370,13 +372,14 @@ MapMyDay/
 | `ScheduleEditorContext.jsx` | openEditor(date) from any page. | 3.3 | 3 |
 | `TaskContext.jsx` | The task list and the functions that change it. | 2.8 | 2 |
 | `ThemeContext.jsx` | Light and dark theme: sets data-theme on <html> and remembers the choice. | 2.2 | 2 |
-| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen. | 2.9 | 2 |
+| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. | 2.9, 5.8 | 2, 5 |
 | `WalletContext.jsx` | One month of expenses, budgets and the summary. | 5.3 | 5 |
 
 ### `client/src/hooks/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
+| `useCalendarKeys.js` | Keyboard moves for a month calendar: one Tab stop, arrow keys between days (roving tabindex). Used by the Dashboard and the Wallet. | 5.4, 5.8 | 5 |
 | `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes. | 4.5 | 4 |
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
@@ -387,11 +390,11 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `Analytics.jsx` | Summary numbers, trend line, time-management charts. | 4.5 | 4 |
-| `Dashboard.jsx` | Clock, calendar, selected-day preview, upcoming tasks. | 3.8 | 3 |
+| `Dashboard.jsx` | Clock, calendar (one Tab stop, arrow keys), selected-day preview, upcoming tasks. | 3.8, 5.8 | 3, 5 |
 | `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
 | `Login.jsx` | Login form. | 2.4 | 2 |
 | `Register.jsx` | Register form. | 2.4 | 2 |
-| `Routines.jsx` | List and edit routine templates. | 3.4 | 3 |
+| `Routines.jsx` | List and edit routine templates. | 3.4, 5.8 | 3, 5 |
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
@@ -402,13 +405,14 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `AppShell.jsx` | Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu. | 2.5, 3.3, 4.7 | 2, 3, 4 |
+| `AppShell.jsx` | Top bar: skip link, links, date, New task (opens the schedule editor), bell, user menu, mobile menu (Escape closes it). | 2.5, 3.3, 4.7, 5.8 | 2, 3, 4, 5 |
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
-| `ChartCard.jsx` | One chart in a card: title, empty state, the chart, and the numbers as a table. Also StatTile. | 4.5 | 4 |
+| `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `Input.jsx` | A labelled input that uses only theme variables. | 2.2 | 2 |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
 | `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
+| `RouteFocus.jsx` | On every page change: the tab's title says the page, and the focus goes to the page's h1. | 5.8 | 5 |
 | `Spinner.jsx` | Loading indicator shown by ProtectedRoute while /auth/me runs. Uses only theme variables. | 2.5 | 2 |
 
 ### `client/src/components/tasks/`
@@ -421,7 +425,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `ScheduleEditor.jsx` | Edit a day's slots. Checks overlap in the browser for a fast message. | 3.3 | 3 |
+| `ScheduleEditor.jsx` | Edit a day's slots. Checks overlap in the browser for a fast message. Opens with the focus on its title. | 3.3, 5.8 | 3, 5 |
 
 ### `client/src/components/focus/`
 
@@ -436,13 +440,13 @@ MapMyDay/
 | `BudgetList.jsx` | One row per spend category: spent, budget, a bar by state; the budget set inline; add and delete spend categories. | 5.3 | 5 |
 | `ExpenseForm.jsx` | The form to add or edit one expense (the amount read with parseMoney). | 5.3 | 5 |
 | `ExpenseList.jsx` | The month's expenses by day, with edit in place and delete. | 5.3 | 5 |
-| `SpendingCalendar.jsx` | Month grid with each day's spend. Clicking a day filters the page. | 5.4 | 5 |
+| `SpendingCalendar.jsx` | Month grid with each day's spend. Clicking a day filters the page. | 5.4, 5.8 | 5 |
 
 ### `client/src/utils/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5 | 3, 5 |
+| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
 | `dayItems.js` | normalizeDayItem, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
@@ -455,7 +459,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `base.css` | Page-wide rules that use the tokens. | 2.2 | 2 |
+| `base.css` | Page-wide rules that use the tokens: focus outlines, the skip link, toasts. | 2.2, 5.8 | 2, 5 |
 | `tokens.css` | Colour, spacing and font variables, with a [data-theme=dark] set. | 2.2 | 2 |
 
 ## 4. Files to fill, week by week
@@ -639,6 +643,15 @@ A file can appear in more than one week when a later step adds to it.
 - `client/src/pages/Today.jsx`
 - `client/src/pages/Wallet.jsx`
 - `client/src/utils/money.js`
+- `client/src/utils/dates.js`
+- `client/src/App.jsx`, `client/src/App.css`
+- `client/src/styles/base.css`
+- `client/src/context/ToastContext.jsx`
+- `client/src/components/common/AppShell.jsx`
+- `client/src/components/common/ChartCard.jsx`
+- `client/src/components/schedule/ScheduleEditor.jsx`
+- `client/src/pages/Dashboard.jsx`
+- `client/src/pages/Routines.jsx`
 - `client/src/components/wallet/SpendingCalendar.jsx`
 
 **Created this week**
@@ -648,6 +661,7 @@ A file can appear in more than one week when a later step adds to it.
 - `client/src/utils/dates.test.js` — You
 - `client/src/utils/image.js`, `client/src/utils/image.test.js`, `server/src/utils/photo.js` — You
 - `client/src/components/wallet/BudgetList.jsx`, `ExpenseForm.jsx`, `ExpenseList.jsx` — You
+- `client/src/hooks/useCalendarKeys.js`, `client/src/components/common/RouteFocus.jsx` — You
 - `server/tests/auth.test.js, ownership.test.js, schedule.test.js` — You
 - `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` — You
 
@@ -692,7 +706,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
-| `client/src/utils/dates.test.js` | You | 5.4 | Tests for the month grid |
+| `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |

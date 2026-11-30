@@ -9,7 +9,7 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 5.7):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1.
+> **What works today (Step 5.8, the end of Week 5):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1. The whole app works with the keyboard only and at 360 px wide.
 > **Not built yet:** snooze for reminders (Week 6).
 > **Tests:** `npm test` works in both `server` and `client` (see "Other useful commands").
 
@@ -77,6 +77,8 @@ Click each terminal and press **Ctrl + C**.
 | **Wallet** | Add a spending category (under Budgets), then an expense such as `1,250.50`. The totals, the budget bar and the chart change at once. Set a budget with "Set budget"; the bar turns orange at 90% and red when over. Use ‹ and › to change the month. In the **spending calendar**, choose a day: the chart, budgets and list show only that day (open F12 → Network: no request is sent). Choose it again for the whole month. |
 | **Settings** | **Profile**: name, email, bio, phone, location, and a photo (any size: it is made 256 px on your device first). **Timezone and currency**: your device's timezone is offered; the currency can only change while the Wallet is empty. **Notifications**: how early to remind you, quiet hours, the morning summary, browser notifications. **Password**: other devices are logged out after a change. |
 | **Bell** (top bar) | Reminders sent today, and the ones coming up. |
+| **Keyboard only** (put the mouse away) | Press **Tab**: the first stop is "Skip to main content"; **Enter** jumps past the top bar. Tab and **Shift + Tab** reach every button, link and box, each with a blue outline. In a calendar (Dashboard, Wallet), Tab stops once and the **arrow keys** move between days (**Home** and **End**: first and last day). **Enter** or **Space** presses a button or ticks a box. **Escape** closes the editors, the dialogs and every menu, and the focus goes back to the button that opened it. After a page change the focus is on the page's heading, and the browser tab says the page's name. |
+| **Phone** (F12 → the phone icon → 360 px wide) | Nothing is cut off or needs sideways scrolling. **Menu** opens the links; Escape closes them. |
 
 Tip: a reminder comes 10 minutes before a slot starts (you can change this), when it starts, and when it ends. Open two tabs: the reminder still arrives only once.
 
