@@ -1,16 +1,13 @@
 // MapMyDay · client/src/components/wallet/SpendingCalendar.jsx
 // Month grid with each day's spend. Clicking a day filters the page.
-// Step 5.4 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.4, 5.8 · Week 5 · docs/FILE-STRUCTURE.md
 
-import { useRef, useState } from 'react';
-import { addDays, formatDay, monthGrid, monthRange } from '../../utils/dates';
+import useCalendarKeys from '../../hooks/useCalendarKeys';
+import { dayParts, formatDay, monthGrid, monthRange } from '../../utils/dates';
 import { formatMoney, formatMoneyShort } from '../../utils/money';
 import { inMonth, spendLevel } from '../../utils/walletSummary';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-// The arrow keys move like on a calendar: a day left or right, a week up or down.
-const MOVES = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
 // props:
 //   month        'YYYY-MM', the month shown
@@ -26,28 +23,13 @@ export default function SpendingCalendar({ month, today, totals, selectedDay, on
   const { start, end } = monthRange(month);
   const days = monthGrid(month);
   const maxSpent = Math.max(0, ...Object.values(totals).map((t) => t.spent_cents));
-  const buttons = useRef(new Map()); // day -> its <button>, to move the focus with the arrow keys
-
-  // ROVING TABINDEX: the whole calendar is ONE stop for the Tab key (not 30), and the arrow keys
-  // move inside it. Only the "active" day has tabIndex 0; every other day has -1.
-  // The active day is the last one the arrows reached, else the chosen day, else today, else the 1st.
-  const [arrowDay, setArrowDay] = useState(null);
-  const fallback = selectedDay ?? (inMonth(month, today) ? today : start);
-  const activeDay = arrowDay && inMonth(month, arrowDay) ? arrowDay : fallback;
-
-  const moveTo = (day) => {
-    const target = day < start ? start : day > end ? end : day; // stay inside the month
-    setArrowDay(target);
-    buttons.current.get(target)?.focus();
-  };
-
-  const onKeyDown = (e, day) => {
-    if (MOVES[e.key]) moveTo(addDays(day, MOVES[e.key]));
-    else if (e.key === 'Home') moveTo(start);
-    else if (e.key === 'End') moveTo(end);
-    else return; // Enter and Space already press the button
-    e.preventDefault(); // the arrows must not scroll the page as well
-  };
+  // One Tab stop, arrow keys between days (hooks/useCalendarKeys.js). Until a key or a click
+  // reaches a day, the Tab stop is the chosen day, else today, else the 1st.
+  const { dayProps, remember } = useCalendarKeys({
+    start,
+    end,
+    fallbackDay: selectedDay ?? (inMonth(month, today) ? today : start),
+  });
 
   const monthWords = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${start}T00:00:00Z`));
 
@@ -77,29 +59,33 @@ export default function SpendingCalendar({ month, today, totals, selectedDay, on
           const classes = ['spend-cal-day', `spend-level-${spendLevel(spent, maxSpent)}`, day === today ? 'today' : '', chosen ? 'selected' : '']
             .filter(Boolean)
             .join(' ');
-          // The full words for a screen reader: "Tuesday, 3 November: LKR 1,250.00 in 2 expenses".
-          const label = `${formatDay(day)}${day === today ? ' (today)' : ''}: ${
-            total ? `${formatMoney(spent, currency)} in ${total.count} ${total.count === 1 ? 'expense' : 'expenses'}` : 'nothing spent'
-          }`;
+          // What a screen reader says: "Tuesday, 3 November (today): LKR 1,250.00 in 2 expenses".
+          // Step 5.8: built from the button's own text, not an aria-label, so the name CONTAINS
+          // the number that is seen (WCAG 2.5.3). The words around it are visually hidden.
+          const { before, number, after } = dayParts(day);
+          const todayWord = day === today ? ' (today)' : '';
+          const expenseWord = total?.count === 1 ? 'expense' : 'expenses';
+          const spentWords = total ? `${formatMoney(spent, currency)} in ${total.count} ${expenseWord}` : 'nothing spent';
           return (
             <button
               key={day}
-              ref={(el) => (el ? buttons.current.set(day, el) : buttons.current.delete(day))}
+              {...dayProps(day)}
               type="button"
               className={classes}
-              tabIndex={day === activeDay ? 0 : -1}
               aria-pressed={chosen}
-              aria-label={label}
-              title={label}
+              title={`${formatDay(day)}${todayWord}: ${spentWords}`}
               onClick={() => {
-                setArrowDay(day);
+                remember(day);
                 onSelect(chosen ? null : day);
               }}
-              onKeyDown={(e) => onKeyDown(e, day)}
             >
-              <span className="spend-cal-date">{Number(day.slice(8))}</span>
-              {/* Rounded to fit ('1.23K'); the exact amount is in the label above. */}
-              {total && <span className="spend-cal-amount">{formatMoneyShort(spent, currency)}</span>}
+              <span className="spend-cal-date">
+                <span className="visually-hidden">{before}</span>
+                {Number(number)}
+                <span className="visually-hidden">{`${after}${todayWord}: ${spentWords}`}</span>
+              </span>
+              {/* Rounded to fit ('1.23K') and only for the eye: the exact amount is read out above. */}
+              {total && <span className="spend-cal-amount" aria-hidden="true">{formatMoneyShort(spent, currency)}</span>}
             </button>
           );
         })}

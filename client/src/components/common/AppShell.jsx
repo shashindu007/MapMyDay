@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
 // Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu.
-// Steps 2.5, 3.3, 4.1, 4.7 · Weeks 2, 3, 4 · docs/FILE-STRUCTURE.md
+// Steps 2.5, 3.3, 4.1, 4.7, 5.8 · Weeks 2, 3, 4, 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
@@ -69,6 +69,20 @@ export default function AppShell() {
   const [navOpen, setNavOpen] = useState(false); // the links, on a small screen
   const [userOpen, setUserOpen] = useState(false); // the menu under the user's name
   const userMenuRef = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  // Step 5.8: on a small screen, Escape closes the open links too, and the focus goes back to
+  // the Menu button (it may have been on one of the links that are now hidden).
+  useEffect(() => {
+    if (!navOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      setNavOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [navOpen]);
 
   // While the user menu is open: Escape closes it, and so does a click anywhere outside it.
   useEffect(() => {
@@ -92,6 +106,18 @@ export default function AppShell() {
 
   return (
     <div className="shell">
+      {/* Step 5.8: the first Tab stop on every page. Without it, a keyboard user passes about a
+          dozen top-bar controls on every page before reaching the page itself. Hidden until focused. */}
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault(); // move the focus, but keep "#main" out of the address bar
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
       <header className="shell-header">
         <div className="shell-bar">
           <Link to="/dashboard" className="shell-brand">
@@ -100,6 +126,7 @@ export default function AppShell() {
 
           {/* Only shown on a small screen (see App.css). aria-expanded tells a screen reader if the links are open. */}
           <button
+            ref={menuButtonRef}
             type="button"
             className="shell-menu-button"
             aria-expanded={navOpen}
@@ -163,7 +190,9 @@ export default function AppShell() {
       </header>
 
       {/* The router puts the page for the current address here. */}
-      <main className="shell-main">
+      {/* id="main": where the skip link goes. tabIndex -1: the focus can be put here by the link
+          (and by RouteFocus), but Tab never stops on it. */}
+      <main id="main" className="shell-main" tabIndex={-1}>
         <Outlet />
       </main>
 

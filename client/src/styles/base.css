@@ -1,6 +1,6 @@
 /* MapMyDay · client/src/styles/base.css */
 /* Page-wide rules that use the tokens. */
-/* Step 2.2 · Week 2 · docs/FILE-STRUCTURE.md */
+/* Steps 2.2, 5.8 · Weeks 2, 5 · docs/FILE-STRUCTURE.md */
 
 /* Width and height include padding and border, so sizes add up the way you expect. */
 *,
@@ -45,6 +45,48 @@ a {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Step 5.8: a date or time box is several Tab stops (day, month, year, and the calendar button),
+   and Chrome does not always count them as :focus-visible, so some got no outline. They show it
+   on any focus, also while a part INSIDE the box has it (:focus-within). */
+input[type='date']:focus,
+input[type='date']:focus-within,
+input[type='time']:focus,
+input[type='time']:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* tabIndex="-1" places: <main> after the skip link, a page's <h1> after a page change, a heading
+   after a delete. Code puts the focus there so a screen reader reads from that point; they are not
+   controls, so no ring around a whole page or heading. (Only these tags: calendar day BUTTONS also
+   use tabIndex -1, and they must keep their ring.) */
+main[tabindex='-1']:focus,
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus,
+p[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Step 5.8: "Skip to main content", the first Tab stop on every page (AppShell.jsx).
+   Off screen until it has the focus, then shown in the top left corner. */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 200;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 /* ---------- Button (components/common/Button.jsx) ---------- */
@@ -248,6 +290,35 @@ a {
 
 .toast-error {
   border-color: var(--danger);
+}
+
+.toast-message {
+  flex: 1;
+}
+
+/* Step 5.8: ✓, ! or i in a small circle, in the toast's colour. The SHAPE of the mark says the kind,
+   so the colour is never the only sign. */
+.toast-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.toast-success .toast-mark {
+  color: var(--success);
+}
+
+.toast-error .toast-mark {
+  color: var(--danger);
 }
 
 .toast-close {

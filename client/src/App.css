@@ -10,6 +10,25 @@
   background: var(--surface);
 }
 
+/* Step 5.8: when Tab moves to something lower on the page, the browser scrolls it into view, but
+   a sticky top bar can then cover it (WCAG 2.4.11 "focus not obscured"). The bar is about 5.5rem
+   tall on a wide screen, so the browser keeps this much room above whatever it scrolls to. */
+html {
+  scroll-padding-top: 6.5rem;
+}
+
+/* On a small screen the bar wraps to two or three rows (a fifth of a phone's screen), so there it
+   scrolls away with the page instead of covering it. */
+@media (max-width: 56rem) {
+  .shell-header {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 0;
+  }
+}
+
 .shell-bar {
   display: flex;
   align-items: center;
@@ -47,10 +66,14 @@
   color: var(--text);
 }
 
-/* NavLink adds "active" to the link of the open page. */
+/* NavLink adds "active" to the link of the open page (and aria-current="page" for screen readers).
+   Step 5.8: underlined as well, so the open page shows without seeing colour. */
 .shell-link.active {
   background: var(--primary);
   color: var(--on-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 .shell-menu-button,
@@ -403,13 +426,15 @@ textarea.field-input {
   background: var(--border);
 }
 
-.dash-cal-day.outside {
-  color: var(--text-muted);
-  opacity: 0.5;
+/* Step 5.8: days of the last or next month are empty boxes (they were dimmed buttons, with text
+   too faint to read). Same height as a day, so the weeks stay in line. */
+.dash-cal-blank {
+  min-height: 2.75rem;
 }
 
+/* A thicker border, not only another colour: "today" must show without seeing colour (Step 5.8). */
 .dash-cal-day.today {
-  border-color: var(--primary);
+  border: 2px solid var(--primary);
 }
 
 .dash-cal-day.selected {
@@ -496,8 +521,10 @@ textarea.field-input {
   padding: var(--space-2) var(--space-4);
 }
 
+/* A routine item still to come. Step 5.8: a dashed border instead of opacity 0.7, which made the
+   text too faint to read (3.5:1 against the 4.5:1 that small text needs). The badge says "Planned". */
 .week-row.planned {
-  opacity: 0.7;
+  border-style: dashed;
 }
 
 @media (max-width: 36rem) {

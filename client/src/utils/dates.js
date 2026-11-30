@@ -1,6 +1,6 @@
 // MapMyDay · client/src/utils/dates.js
 // toYmd(date) in local time, and other date helpers for the browser.
-// Step 3.1 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.1, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 // A small start, written in Step 2.8 because the Tasks page needs it. Step 3.1 adds the rest.
 // A "day" here is text like '2026-11-11', the same form the server stores.
@@ -72,10 +72,19 @@ export const monthRange = (month) => {
 };
 
 // 'Wednesday, 11 November', in the language of the browser.
-export const formatDay = (day) =>
-  new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-    new Date(`${day}T00:00:00Z`),
-  );
+const DAY_WORDS = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' };
+export const formatDay = (day) => new Intl.DateTimeFormat(undefined, DAY_WORDS).format(new Date(`${day}T00:00:00Z`));
+
+// Step 5.8: formatDay cut around the day's number: { before: 'Wednesday, ', number: '11', after: ' November' }.
+// A calendar shows only the number; the words before and after are added for screen readers,
+// so what is read out ("Wednesday, 11 November") CONTAINS what is seen ("11"), as WCAG 2.5.3 asks.
+// formatToParts keeps each language's own order: in US English it is 'Wednesday, November ' + '11'.
+export const dayParts = (day) => {
+  const parts = new Intl.DateTimeFormat(undefined, DAY_WORDS).formatToParts(new Date(`${day}T00:00:00Z`));
+  const at = parts.findIndex((p) => p.type === 'day');
+  const join = (list) => list.map((p) => p.value).join('');
+  return { before: join(parts.slice(0, at)), number: parts[at].value, after: join(parts.slice(at + 1)) };
+};
 
 // '2026-11-16' -> '16 Nov'. Short, for chart labels.
 export const shortDay = (day) =>
@@ -101,6 +110,21 @@ export const monthGrid = (month) => {
     if (d >= end && days.length % 7 === 0) break;
   }
   return days;
+};
+
+// Step 5.8: where a key moves the focus in a month calendar, like a paper calendar.
+// Left and Right: a day back or on. Up and Down: a week. Home and End: the first or last day.
+// Never past the month (start and end are its first and last day).
+// Returns null for any other key, so the caller knows it is not a calendar key.
+const DAY_STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+export const stepDay = (day, key, start, end) => {
+  if (key === 'Home') return start;
+  if (key === 'End') return end;
+  if (!(key in DAY_STEPS)) return null;
+  const next = addDays(day, DAY_STEPS[key]);
+  if (next < start) return start;
+  if (next > end) return end;
+  return next;
 };
 
 // ---------- Timezones (Step 5.5) ----------

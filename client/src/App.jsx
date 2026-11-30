@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import RouteFocus from './components/common/RouteFocus';
 import Spinner from './components/common/Spinner';
 import { useAuth } from './context/AuthContext';
 import { FocusProvider } from './context/FocusContext';
@@ -41,6 +42,9 @@ function PublicOnly({ children }) {
 
 function App() {
   return (
+    <>
+    {/* Step 5.8: the tab title and the focus follow every page change, Login and Register too. */}
+    <RouteFocus />
     <Routes>
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
@@ -82,6 +86,7 @@ function App() {
       {/* Any other address, "/" too. Logged out, ProtectedRoute then sends it on to /login. */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </>
   );
 }
 
