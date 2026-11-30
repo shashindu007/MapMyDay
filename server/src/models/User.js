@@ -65,6 +65,14 @@ const userSchema = new mongoose.Schema(
     location: { type: String, trim: true, maxlength: 100, default: '' },
     // default: () => ({}) so every user has the whole settings object, filled with the defaults.
     notification_preferences: { type: notificationSchema, default: () => ({}) },
+    // Step 5.5: the profile photo as text ('data:image/jpeg;base64,...'), up to 200 KB, checked by
+    // utils/photo.js. select: false: like the password hash, NO query loads it unless it asks with
+    // .select('+profile_image'). So the login guard, which reads the user on EVERY request, never
+    // carries 200 KB around (guide Part 7: "not loaded on every request").
+    profile_image: { type: String, default: '', select: false },
+    // When the photo last changed, or null for no photo. Small, so it IS in every user object: the
+    // browser knows whether there is a photo to fetch without fetching it.
+    photo_updated_at: { type: Date, default: null },
   },
   {
     timestamps: true,
@@ -75,6 +83,9 @@ const userSchema = new mongoose.Schema(
         delete ret.__v;
         // Right after create() the hash is still on the document, so select: false is not enough.
         delete ret.passwordHash;
+        // The same for the photo: a new account holds its default (''). The photo only ever leaves
+        // the server through GET /api/auth/profile-photo.
+        delete ret.profile_image;
         return ret;
       },
     },

@@ -88,6 +88,8 @@ MapMyDay/
 |   |       |-- dates.test.js
 |   |       |-- dayItems.js
 |   |       |-- focusTimer.js
+|   |       |-- image.js
+|   |       |-- image.test.js
 |   |       |-- money.js
 |   |       |-- notificationRules.js
 |   |       |-- storage.js
@@ -145,6 +147,7 @@ MapMyDay/
 |   |   |-- utils/
 |   |   |   |-- AppError.js
 |   |   |   |-- dates.js
+|   |   |   |-- photo.js
 |   |   |   |-- status.js
 |   |   |   `-- time.js
 |   |   |-- app.js
@@ -235,7 +238,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `app.js` | Builds the Express app: safety middleware, routes, then the error handlers. Exports app. No app.listen() here. | 1.2, 1.4, 1.5 | 1 |
+| `app.js` | Builds the Express app: safety middleware, routes, then the error handlers. Exports app. No app.listen() here. Only PUT /api/auth/profile-photo may send up to 300 KB. | 1.2, 1.4, 1.5, 5.5 | 1, 5 |
 | `server.js` | Starts the app: loads .env, connects to MongoDB, then calls app.listen(). Clear log line on start. | 1.2, 1.3, 6.1 | 1, 6 |
 
 ### `server/src/config/`
@@ -266,14 +269,14 @@ MapMyDay/
 | `RoutineTemplate.js` | Routine with recurrence and embedded items. | 3.4 | 3 |
 | `ScheduleTask.js` | One time slot on one day. Unique index { user, scheduled_date, slot_start_time }. | 3.2 | 3 |
 | `Task.js` | Task schema: title, status, priority, scheduled_date, scheduled_time, durations, completed_at. | 2.7 | 2 |
-| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo. | 1.6, 1.10, 4.7, 5.2, 5.5 | 1, 4, 5 |
+| `User.js` | User schema: email, passwordHash (select: false), name, timezone, currency, tokenVersion, notification settings, profile photo (profile_image, select: false) and photo_updated_at. | 1.6, 1.10, 4.7, 5.2, 5.5 | 1, 4, 5 |
 
 ### `server/src/controllers/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `analyticsController.js` | Summary, daily, weekly, monthly, trends, time management, focus sessions. | 4.2, 4.4 | 4 |
-| `authController.js` | register, login, me, updateProfile (incl. notification settings and photo), changePassword, logout. | 1.7, 1.8, 1.10, 4.7, 5.5 | 1, 4, 5 |
+| `authController.js` | register, login, me, updateProfile (incl. notification settings and currency), changePassword, logout, getPhoto, savePhoto, deletePhoto. | 1.7, 1.8, 1.10, 4.7, 5.5 | 1, 4, 5 |
 | `categoryController.js` | Category CRUD. The owner is always part of the query. Refuse deleting a spend category that has expenses. | 2.6, 5.2 | 2, 5 |
 | `routineController.js` | Routine templates, daily instances, item complete and skip. | 3.4, 3.5, 3.6 | 3 |
 | `scheduleController.js` | Reads requests for slots and calls scheduleService. A slot status change also updates its routine item. | 3.3, 3.6 | 3 |
@@ -306,6 +309,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `AppError.js` | An Error with an HTTP status, so any code can throw a clean 4xx. | 1.5 | 1 |
+| `photo.js` | photoProblem: a profile photo must be a JPEG or PNG data URL under 200 KB whose first bytes really are that image. | 5.5 | 5 |
 | `dates.js` | userToday(timeZone), isRealDate, addDays, monthRange. | 3.1 | 3 |
 | `status.js` | Translate statuses between slots ('missed') and routine items ('skipped'). | 3.6 | 3 |
 | `time.js` | toMinutes('09:30') and padTime('9:5') -> '09:05'. | 3.1 | 3 |
@@ -328,7 +332,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `analytics.js` | Analytics and focus-session requests. | 4.2, 4.5 | 4 |
-| `auth.js` | register, login, me, updateProfile, changePassword, logout. | 2.4 | 2 |
+| `auth.js` | register, login, me, updateProfile, changePassword, logout, and the profile photo calls. | 2.4, 5.5 | 2, 5 |
 | `categories.js` | Category requests. | 2.6 | 2 |
 | `client.js` | The one axios instance: baseURL, 70 s timeout, adds the token, handles 401. Later: "Waking the server" /health check (Part 8.6). | 2.3, 6.5 | 2, 6 |
 | `routines.js` | Routine requests. | 3.4 | 3 |
@@ -340,7 +344,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `AuthContext.jsx` | user, loading, login, register, logout, updateProfile. Checks the token with /auth/me on start. | 2.4 | 2 |
+| `AuthContext.jsx` | user, loading, login, register, logout, updateProfile, savePhoto, removePhoto, changePassword. Checks the token with /auth/me on start. | 2.4, 5.5 | 2, 5 |
 | `FocusContext.jsx` | Mounts useFocusEngine once, above the routes. | 4.1 | 4 |
 | `NotificationContext.jsx` | Mounts useNotificationEngine once, above the routes. | 4.7 | 4 |
 | `RoutineContext.jsx` | Routine templates and daily instances. | 3.4, 3.5 | 3 |
@@ -372,7 +376,7 @@ MapMyDay/
 | `Routines.jsx` | List and edit routine templates. | 3.4 | 3 |
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
-| `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.3 | 3, 4, 5 |
+| `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
 | `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
 | `Week.jsx` | This week: totals, focus totals, daily strip, one row per day. | 3.8, 4.5 | 3, 4 |
 
@@ -420,10 +424,11 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid for the calendars. | 3.1, 5.4 | 3, 5 |
+| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5 | 3, 5 |
 | `dayItems.js` | normalizeDayItem, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
-| `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells. | 5.1, 5.3, 5.4 | 5 |
+| `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
+| `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
 | `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4 | 5 |
@@ -608,6 +613,7 @@ A file can appear in more than one week when a later step adds to it.
 - `client/src/utils/money.test.js` — You
 - `client/src/utils/walletSummary.js`, `client/src/utils/walletSummary.test.js` — You
 - `client/src/utils/dates.test.js` — You
+- `client/src/utils/image.js`, `client/src/utils/image.test.js`, `server/src/utils/photo.js` — You
 - `client/src/components/wallet/BudgetList.jsx`, `ExpenseForm.jsx`, `ExpenseList.jsx` — You
 - `server/tests/auth.test.js, ownership.test.js, schedule.test.js` — You
 
@@ -653,6 +659,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4 | Tests for the month grid |
+| `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
 | `backup-YYYY-MM-DD/` | mongodump | 6.7 | Database backup. Keep it out of Git and off public sites |

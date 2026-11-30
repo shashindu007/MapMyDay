@@ -101,3 +101,17 @@ export const readAmount = (text, currency) => {
 // (a label or a title), because this one is rounded. Display only: never read it back.
 export const formatMoneyShort = (cents, currency = DEFAULT_CURRENCY, locale = undefined) =>
   new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(centsToText(cents, isCurrency(currency) ? currency : DEFAULT_CURRENCY));
+
+// ---------- The currencies a user can choose (Step 5.5) ----------
+
+// The same list as CURRENCIES in server/src/models/User.js. The server refuses any other code.
+export const CURRENCIES = ['LKR', 'USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD', 'SGD', 'AED'];
+
+// 'LKR' -> 'Sri Lankan Rupee', in the language of the browser. The code itself if the browser cannot say.
+export const currencyName = (code, locale = undefined) => {
+  try {
+    return new Intl.DisplayNames(locale, { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};

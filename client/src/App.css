@@ -1170,3 +1170,96 @@ button.day-pick.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Settings page: profile, photo, timezone, currency, password (Step 5.5) ---------- */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+
+.settings-grid .settings-card {
+  max-width: none; /* the grid decides the width */
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-photo-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.settings-photo {
+  flex-shrink: 0;
+  width: 6rem;
+  height: 6rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  object-fit: cover; /* a landscape photo fills the circle instead of being squashed */
+}
+
+.settings-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--border);
+  color: var(--text);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.settings-photo-actions {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-photo-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.settings-photo-actions label.btn {
+  cursor: pointer;
+}
+
+.settings-photo-actions label.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The file input is hidden, so its keyboard focus is shown on the label that looks like a button. */
+.settings-photo-input:focus-visible + label {
+  outline: 3px solid var(--focus); /* the same ring as every other control (base.css) */
+  outline-offset: 2px;
+}
+
+.settings-notice {
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* Today's spending on the Today page (Step 5.5, the part of feature 2.5 that Step 5.3 left out). */
+.today-spend {
+  margin: var(--space-3) 0 0;
+}
+
+/* A button placed straight in a settings card (the Notifications card) keeps its own width,
+   instead of stretching across the card like everything else in the column. */
+.settings-card > .btn {
+  align-self: flex-start;
+}

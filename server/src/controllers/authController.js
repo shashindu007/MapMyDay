@@ -124,10 +124,36 @@ const changePassword = async (req, res) => {
   sendAuth(res, 200, user);
 };
 
+// ---------- Step 5.5: the profile photo ----------
+// Its own routes, not update-profile: a photo is up to 200 KB, and every other request may only be
+// 100 KB (app.js). Only PUT /profile-photo gets the bigger limit.
+
+// GET /api/auth/profile-photo -> { profile_image } ('' when there is none)
+const getPhoto = async (req, res) => {
+  const user = await User.findById(req.user.id).select('+profile_image');
+  res.json({ success: true, data: { profile_image: user.profile_image } });
+};
+
+// PUT /api/auth/profile-photo { profile_image } -> { user }. authRoutes.js has checked the photo.
+const savePhoto = async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { $set: { profile_image: req.body.profile_image, photo_updated_at: new Date() } },
+    { returnDocument: 'after' },
+  );
+  res.json({ success: true, data: { user } }); // the user WITHOUT the photo: the browser already has it
+};
+
+// DELETE /api/auth/profile-photo -> { user }
+const deletePhoto = async (req, res) => {
+  const user = await User.findByIdAndUpdate(req.user.id, { $set: { profile_image: '', photo_updated_at: null } }, { returnDocument: 'after' });
+  res.json({ success: true, data: { user } });
+};
+
 // A JWT cannot be deleted, so logout raises tokenVersion: this token, and the user's tokens on other devices, stop working.
 const logout = async (req, res) => {
   await User.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
   res.json({ success: true, message: 'Logged out' });
 };
 
-module.exports = { register, login, me, updateProfile, changePassword, logout };
+module.exports = { register, login, me, updateProfile, changePassword, logout, getPhoto, savePhoto, deletePhoto };

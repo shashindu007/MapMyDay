@@ -73,7 +73,10 @@ api.interceptors.response.use(
     const apiError = toApiError(error);
 
     // Only 401 means "session ended". Every other error stays on the page for it to show.
-    if (apiError.status === 401 && !LOGIN_URLS.includes(error.config?.url)) {
+    // And only for the token we STILL hold: a slow answer for an OLD token (say, an expired one checked
+    // just before a new login) must not log out the new session. Found by the Step 5.5 browser check.
+    const sentToken = error.config?.headers?.Authorization?.replace(/^Bearer /, '') ?? null;
+    if (apiError.status === 401 && !LOGIN_URLS.includes(error.config?.url) && sentToken === readToken()) {
       clearSession();
       // A full page load also resets everything React held about the old user.
       if (window.location.pathname !== '/login') window.location.assign('/login');

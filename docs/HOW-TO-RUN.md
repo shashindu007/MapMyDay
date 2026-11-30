@@ -9,8 +9,8 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 5.4):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics and Focus Metrics. Today has the focus timer. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Settings has the notification settings only.
-> **Not built yet:** profile and password in Settings (Step 5.5), snooze for reminders (Week 6), server tests (Step 5.7).
+> **What works today (Step 5.5):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications.
+> **Not built yet:** snooze for reminders (Week 6), server tests (Step 5.7).
 
 ---
 
@@ -70,11 +70,11 @@ Click each terminal and press **Ctrl + C**.
 | **Tasks** | Add a task for today. Mark it done. Delete one (it asks first). |
 | **New task** (top bar button) | Plan a time slot for today, for example 14:00–15:00. Try an overlapping slot: it is refused. |
 | **Routines** | Make a routine with two items and switch it on. It appears on Today. |
-| **Today** | Slots move from **Up next** to **Happening Now** to **Needs Review** by themselves. Start a **focus** session in the focus panel; the timer badge shows in the top bar. |
+| **Today** | Slots move from **Up next** to **Happening Now** to **Needs Review** by themselves. Start a **focus** session in the focus panel; the timer badge shows in the top bar. "Spent today" shows what you spent today. |
 | **Dashboard** / **Week** | The live clock, the month calendar, and one row per day of this week. |
 | **Analytics** / **Focus Metrics** | Charts and tables. A new account shows empty states until you finish some tasks and focus sessions. |
 | **Wallet** | Add a spending category (under Budgets), then an expense such as `1,250.50`. The totals, the budget bar and the chart change at once. Set a budget with "Set budget"; the bar turns orange at 90% and red when over. Use ‹ and › to change the month. In the **spending calendar**, choose a day: the chart, budgets and list show only that day (open F12 → Network: no request is sent). Choose it again for the whole month. |
-| **Settings** | Notification settings: how early to remind you, quiet hours, the morning summary, browser notifications. |
+| **Settings** | **Profile**: name, email, bio, phone, location, and a photo (any size: it is made 256 px on your device first). **Timezone and currency**: your device's timezone is offered; the currency can only change while the Wallet is empty. **Notifications**: how early to remind you, quiet hours, the morning summary, browser notifications. **Password**: other devices are logged out after a change. |
 | **Bell** (top bar) | Reminders sent today, and the ones coming up. |
 
 Tip: a reminder comes 10 minutes before a slot starts (you can change this), when it starts, and when it ends. Open two tabs: the reminder still arrives only once.
@@ -106,7 +106,7 @@ Every route except `/health`, register and login **needs login** (the `Authoriza
 | Area | Routes |
 |---|---|
 | Health | `GET /health` |
-| Account `/api/auth` | `POST /register`, `POST /login`, `GET /me`, `PUT /update-profile` (also notification settings and currency), `PUT /change-password`, `POST /logout` |
+| Account `/api/auth` | `POST /register`, `POST /login`, `GET /me`, `PUT /update-profile` (also notification settings and currency), `PUT /change-password`, `POST /logout`, `GET /profile-photo`, `PUT /profile-photo` (a JPEG or PNG data URL under 200 KB; the only route that may send up to 300 KB), `DELETE /profile-photo` |
 | Categories `/api/categories` | `GET /` (`?kind=task` or `?kind=spend`), `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id` (refused with 409 while a spend category has expenses) |
 | Tasks `/api/tasks` | `GET /` (filters, pages of 100), `GET /today`, `GET /week`, `GET /upcoming`, `POST /`, `POST /bulk-delete`, `GET /:id`, `PUT /:id`, `DELETE /:id`, `PATCH /:id/status`, `PATCH /:id/complete` |
 | Schedule `/api/schedules` | `GET /today`, `GET /tomorrow`, `GET /range`, `GET /:date`, `PUT /:date` (replace a whole day), `DELETE /:date`, `POST /`, `PATCH /tasks/:id`, `PATCH /tasks/:id/status`, `DELETE /tasks/:id` |
