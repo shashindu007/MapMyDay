@@ -292,6 +292,35 @@ p[tabindex='-1']:focus {
   border-color: var(--danger);
 }
 
+.toast-message {
+  flex: 1;
+}
+
+/* Step 5.8: ✓, ! or i in a small circle, in the toast's colour. The SHAPE of the mark says the kind,
+   so the colour is never the only sign. */
+.toast-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.toast-success .toast-mark {
+  color: var(--success);
+}
+
+.toast-error .toast-mark {
+  color: var(--danger);
+}
+
 .toast-close {
   flex-shrink: 0;
   width: 1.75rem;

@@ -1,6 +1,6 @@
 // MapMyDay · client/src/pages/Routines.jsx
 // List and edit routine templates.
-// Step 3.4 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.4, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { DAY_NAMES, RECURRENCE_LABELS } from '../api/routines';
@@ -267,11 +267,13 @@ export default function Routines() {
         {routines.map((routine) => (
           <li key={routine.id} className="task-card">
             <div className="task-body">
-              <h3 className="task-title">
+              {/* h2: right under the page's h1 (Step 5.8: an h3 here skipped a level, and a screen
+                  reader's list of headings then looks like something is missing). Same look: .task-title. */}
+              <h2 className="task-title">
                 <span className="routine-dot" style={{ background: routine.color }} aria-hidden="true" />
                 {routine.name}
                 {!routine.is_active && <span className="badge"> Off</span>}
-              </h3>
+              </h2>
               {routine.description && <p className="task-description">{routine.description}</p>}
               <p className="task-meta">
                 <span className="badge">{recurrenceWords(routine.recurrence)}</span>

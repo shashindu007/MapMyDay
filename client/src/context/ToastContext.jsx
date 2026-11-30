@@ -1,6 +1,6 @@
 // MapMyDay · client/src/context/ToastContext.jsx
 // pushToast(message, tone) and the toast list on screen.
-// Step 2.9 · Week 2 · docs/FILE-STRUCTURE.md
+// Steps 2.9, 5.8 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -8,6 +8,9 @@ const ToastContext = createContext(null);
 
 // How long a toast stays. An error stays longer: it is more important and often longer to read.
 const SHOW_MS = { success: 4000, info: 4000, error: 8000 };
+
+// A mark in front of each toast, so its kind shows without seeing the border colour (Step 5.8).
+const MARKS = { success: '✓', error: '!', info: 'i' };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]); // [{ id, message, tone }]
@@ -50,7 +53,13 @@ export function ToastProvider({ children }) {
       <div className="toast-region" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className={`toast toast-${toast.tone}`}>
-            <span>{toast.message}</span>
+            {/* Step 5.8: the border colour alone told "done" from "problem". The mark shows it to the
+                eye, the hidden word says it aloud ("Error: Could not save"). */}
+            <span className="toast-mark" aria-hidden="true">{MARKS[toast.tone] ?? MARKS.info}</span>
+            <span className="toast-message">
+              {toast.tone === 'error' && <span className="visually-hidden">Error: </span>}
+              {toast.message}
+            </span>
             {/* A message that leaves by itself must also be closable by hand. */}
             <button type="button" className="toast-close" aria-label="Close message" onClick={() => removeToast(toast.id)}>
               ×

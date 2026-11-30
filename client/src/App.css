@@ -47,10 +47,14 @@
   color: var(--text);
 }
 
-/* NavLink adds "active" to the link of the open page. */
+/* NavLink adds "active" to the link of the open page (and aria-current="page" for screen readers).
+   Step 5.8: underlined as well, so the open page shows without seeing colour. */
 .shell-link.active {
   background: var(--primary);
   color: var(--on-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 .shell-menu-button,
@@ -498,8 +502,10 @@ textarea.field-input {
   padding: var(--space-2) var(--space-4);
 }
 
+/* A routine item still to come. Step 5.8: a dashed border instead of opacity 0.7, which made the
+   text too faint to read (3.5:1 against the 4.5:1 that small text needs). The badge says "Planned". */
 .week-row.planned {
-  opacity: 0.7;
+  border-style: dashed;
 }
 
 @media (max-width: 36rem) {

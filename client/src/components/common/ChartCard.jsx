@@ -1,7 +1,8 @@
 // MapMyDay · client/src/components/common/ChartCard.jsx
 // One chart in a card: a title, an empty state, the chart, and the same numbers as a table.
-// Step 4.5 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.5, 5.8 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
+import { cloneElement, isValidElement } from 'react';
 import {
   ArcElement,
   BarElement,
@@ -33,11 +34,12 @@ export default function ChartCard({ title, empty, emptyText = 'No data yet.', su
         <p className="chart-empty">{emptyText}</p>
       ) : (
         <>
-          {/* A screen reader cannot read a canvas. role="img" with a label gives it one sentence,
-              and the table below gives every number. */}
-          <div className="chart-box" role="img" aria-label={summary}>
-            {children}
-          </div>
+          {/* A screen reader cannot read a canvas. A label gives it one sentence, and the table
+              below gives every number. Step 5.8: react-chartjs-2 already makes its <canvas>
+              role="img", so the label goes on the canvas itself (cloneElement adds it to the chart
+              element passed in). Before, the box said "image" and the canvas inside was an image
+              with no name at all. */}
+          <div className="chart-box">{isValidElement(children) ? cloneElement(children, { 'aria-label': summary }) : children}</div>
           <details className="chart-table">
             <summary>Show as a table</summary>
             <table>
