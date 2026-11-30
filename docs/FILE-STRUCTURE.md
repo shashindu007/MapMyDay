@@ -153,7 +153,16 @@ MapMyDay/
 |   |   |-- app.js
 |   |   `-- server.js
 |   |-- tests/
+|   |   |-- auth.test.js
+|   |   |-- helpers.js
+|   |   |-- limits.test.js
+|   |   |-- ownership.test.js
+|   |   |-- schedule.test.js
+|   |   |-- security.test.js
+|   |   |-- utils.test.js
+|   |   |-- wallet.test.js
 |   |   `-- README.md
+|   |-- vitest.config.mjs
 |   `-- .env.example
 |-- .gitignore
 `-- README.md
@@ -227,12 +236,21 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `.env.example` | Names of the server's environment variables, with fake values. Copy to .env. | 1.1, 1.3, 1.4, 5.6, 6.1 | 1, 5, 6 |
+| `vitest.config.mjs` | Vitest settings for the server tests: Node, one process per test file, time for the first MongoDB start. | 5.7 | 5 |
 
 ### `server/tests/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `README.md` | Placeholder. Your test files go in this folder. | 5.7 | 5 |
+| `README.md` | How to run the server tests, and what each test file covers. | 5.7 | 5 |
+| `helpers.js` | Shared by every test file: test settings, a throwaway MongoDB in memory, supertest, makeUser(). | 5.7 | 5 |
+| `auth.test.js` | Register, login, the login guard (token type, secret, expiry, tokenVersion), change password, logout, profile, photo. | 5.7 | 5 |
+| `ownership.test.js` | User B gets 404 on every one of user A's items, sees none of A's data, and the owner always comes from the token. | 5.7 | 5 |
+| `schedule.test.js` | Saving a whole day; a bad save never erases the day; moving one slot; ranges; routines and slots stay in step. | 5.7 | 5 |
+| `security.test.js` | The guide Part 7 checklist: body size, CORS, helmet, input rules, list limits, clean errors, start-up settings. | 5.7 | 5 |
+| `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
+| `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
+| `utils.test.js` | The small helpers with no database: dates, times, overlaps, routine days, budget states, photo check, statuses. | 5.7 | 5 |
 
 ### `server/src/`
 
@@ -254,7 +272,7 @@ MapMyDay/
 |---|---|---|---|
 | `auth.js` | Reads the Bearer token, checks it (type and tokenVersion), and puts the user on req.user. | 1.8 | 1 |
 | `errorHandler.js` | notFound (404) and the final error handler that turns any error into clean JSON: friendly duplicate, field and too-large messages, never Mongoose's own text, and every 5xx hidden. | 1.5, 5.6, 6.1 | 1, 5, 6 |
-| `rateLimit.js` | The general /api rate limit and the stricter register and login limits. | 1.4, 1.9 | 1 |
+| `rateLimit.js` | The general /api rate limit and the stricter register and login limits. Counts nothing when NODE_ENV is test. | 1.4, 1.9, 5.7 | 1, 5 |
 | `validate.js` | Collects express-validator errors and answers 400 with a list of fields. | 1.9 | 1 |
 
 ### `server/src/models/`
@@ -588,6 +606,7 @@ A file can appear in more than one week when a later step adds to it.
 **Server**
 
 - `server/tests/README.md`
+- `server/package.json`
 - `server/.env.example`
 - `server/src/config/env.js`
 - `server/src/controllers/analyticsController.js`
@@ -596,6 +615,7 @@ A file can appear in more than one week when a later step adds to it.
 - `server/src/controllers/routineController.js`
 - `server/src/controllers/walletController.js`
 - `server/src/middleware/errorHandler.js`
+- `server/src/middleware/rateLimit.js`
 - `server/src/models/Budget.js`
 - `server/src/models/Expense.js`
 - `server/src/models/RoutineInstance.js`
@@ -629,6 +649,7 @@ A file can appear in more than one week when a later step adds to it.
 - `client/src/utils/image.js`, `client/src/utils/image.test.js`, `server/src/utils/photo.js` — You
 - `client/src/components/wallet/BudgetList.jsx`, `ExpenseForm.jsx`, `ExpenseList.jsx` — You
 - `server/tests/auth.test.js, ownership.test.js, schedule.test.js` — You
+- `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` — You
 
 ### Week 6 — Live for free
 
@@ -673,7 +694,9 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4 | Tests for the month grid |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
-| `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests |
+| `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
+| `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |
+| `server/node_modules/.cache/mongodb-memory-server/` | mongodb-memory-server | 5.7 | The MongoDB copy the tests download when no MongoDB is installed. Never committed |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
 | `backup-YYYY-MM-DD/` | mongodump | 6.7 | Database backup. Keep it out of Git and off public sites |
 
