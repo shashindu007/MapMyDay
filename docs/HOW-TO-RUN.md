@@ -9,7 +9,7 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 5.8, the end of Week 5):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked; the Content-Security-Policy goes on the host in Step 6.1. The whole app works with the keyboard only and at 360 px wide.
+> **What works today (Step 6.1):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked. The whole app works with the keyboard only and at 360 px wide. The code is ready to host: `client/public/_headers` holds the Content-Security-Policy and `_redirects` makes every address load the app (see "Check that it is ready to host" below). It is not online yet: that is Steps 6.2–6.4.
 > **Not built yet:** snooze for reminders (Week 6).
 > **Tests:** `npm test` works in both `server` and `client` (see "Other useful commands").
 
@@ -40,8 +40,9 @@ npm run dev
 Wait until you see:
 ```
 Connected to MongoDB
-API on port 3010 (development)
+API on port 3010 (development), accepting requests from http://localhost:5173
 ```
+The end of the line lists the websites that may call the API (`CORS_ORIGIN`).
 Leave this terminal open. The server restarts by itself when you save a file.
 
 ### Step 4. Start the website (Terminal 2)
@@ -135,7 +136,7 @@ Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `199
 | `Missing required setting(s) in server/.env` | A line is missing in `.env` | Compare `server/.env` with `server/.env.example` |
 | `JWT_SECRET in server/.env must be a random text of at least 32 characters` | The secret is short, or still the example text | Make a new one with the command in `.env.example` and put it in `server/.env`. Everyone has to log in again after it changes |
 | `CORS_ORIGIN cannot be *` | `*` would let every website call your API | Write the website address instead, like `http://localhost:5173` |
-| `EADDRINUSE: address already in use :::3010` (or `5173`) | An old server is still running | Find it with `netstat -ano \| findstr 3010`, then stop it with `taskkill /F /PID <the last number>`. `taskkill /F /IM node.exe` also works, but stops **every** Node program on your PC |
+| `Could not start the API on port 3010: it is already in use` (or Vite says port `5173` is in use) | An old server is still running | Find it with `netstat -ano \| findstr 3010`, then stop it with `taskkill /F /PID <the last number>`. `taskkill /F /IM node.exe` also works, but stops **every** Node program on your PC |
 | `Cannot find module ...` | Packages are not installed | Run `npm install` in that folder |
 | `'npm' is not recognized` | Node.js is not installed | Install Node.js, then reopen the terminal |
 | The website is blank | A JavaScript error | Press `F12` in the browser, open **Console**, and read the red text |
@@ -145,7 +146,7 @@ Money is always a **whole number of cents** in `amount_cents`: LKR 19.99 is `199
 | No reminders arrive | Notifications are off, it is quiet time, or the reminder is more than 5 minutes late | Check **Settings → Notifications**. A reminder that was due while the laptop was closed for longer than 5 minutes is skipped on purpose |
 | No browser notification, only toasts | Normal while the tab is on screen | Browser notifications only show when the tab is hidden, and only if you allowed them in Settings |
 | `npm test` fails with `reading config`, or with `no tests` | You ran it from **Git Bash** | Run it from **PowerShell** or the normal VS Code terminal (both folders) |
-| Server `npm test` sits at the start for minutes the first time | No MongoDB is installed, so it is downloading one for the tests | Wait once; it is kept in `server/node_modules/.cache`. With MongoDB Community Server installed it uses that instead |
+| Server `npm test` sits at the start for minutes the first time | No MongoDB is installed, so it is downloading one for the tests | Wait once; it is kept in `C:\Users\<you>\.cache\mongodb-binaries`. With MongoDB Community Server installed it uses that instead. (`npm install` never downloads it) |
 
 After you change `server/.env`, stop the server (`Ctrl + C`) and start it again. It reads the file only when it starts.
 
@@ -200,6 +201,33 @@ Then follow **Run it** above.
 | `client/` | `npm run preview` | Shows the built website on your PC |
 
 What each server test file checks is in `server/tests/README.md`.
+
+## Check that it is ready to host (Step 6.1)
+
+The hosts start from a **fresh copy** of GitHub, with only the files in Git. This copies the code into a
+new folder (your own folder is not touched) and does what the hosts will do. `git clone` takes `main`,
+so do it after the Step 6.1 pull request is merged:
+
+```
+cd C:\Users\shashindu\Shashindu_projects
+git clone https://github.com/shashindu007/MapMyDay.git mapmyday-fresh
+cd mapmyday-fresh\client
+npm ci
+npm run build
+cd ..\server
+npm ci --omit=dev
+```
+
+- `npm ci` installs exactly what `package-lock.json` lists. It fails if the lock file is out of date.
+- The client build ends with `✓ built`, and `client\dist` holds `index.html`, `assets`, `_headers` and `_redirects`.
+- `--omit=dev` is Render's build command: only the packages the live server needs (no tests, no nodemon).
+- Both `package.json` files say `"engines": { "node": ">=24" }`. Check yours with `node -v`.
+
+Delete the `mapmyday-fresh` folder afterwards.
+
+Before Step 6.4: `connect-src` in `client/public/_headers` names `https://mapmyday-api.onrender.com`.
+Name the Render service **mapmyday-api** in Step 6.3. If Render gives a different address, change that
+line (and `VITE_API_URL` on Cloudflare) to match, or the browser blocks every API call.
 
 ## Safety rules
 - **Never upload `.env` files.** `.gitignore` already keeps them out of Git. Only `.env.example` (fake values) is uploaded.

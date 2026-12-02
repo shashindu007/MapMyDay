@@ -244,8 +244,8 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `README.md` | How to run the server tests, and what each test file covers. | 5.7 | 5 |
-| `helpers.js` | Shared by every test file: test settings, a throwaway MongoDB in memory, supertest, makeUser(). | 5.7 | 5 |
+| `README.md` | How to run the server tests, and what each test file covers. | 5.7, 6.1 | 5, 6 |
+| `helpers.js` | Shared by every test file: test settings, a throwaway MongoDB in memory, supertest, makeUser(). | 5.7, 6.1 | 5, 6 |
 | `auth.test.js` | Register, login, the login guard (token type, secret, expiry, tokenVersion), change password, logout, profile, photo. | 5.7 | 5 |
 | `ownership.test.js` | User B gets 404 on every one of user A's items, sees none of A's data, and the owner always comes from the token. | 5.7 | 5 |
 | `schedule.test.js` | Saving a whole day; a bad save never erases the day; moving one slot; ranges; routines and slots stay in step. | 5.7 | 5 |
@@ -266,7 +266,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `db.js` | Connects to MongoDB with Mongoose. | 1.3 | 1 |
-| `env.js` | Reads every environment variable once. Stops the server with a clear message when a required one is missing, JWT_SECRET is shorter than 32 characters or the example text, or CORS is *. | 1.3, 5.6 | 1, 5 |
+| `env.js` | Reads every environment variable once. Stops the server with a clear message when a required one is missing, JWT_SECRET is shorter than 32 characters or the example text, or CORS is *. Warns when the live server has no CORS_ORIGIN. | 1.3, 5.6, 6.1 | 1, 5, 6 |
 
 ### `server/src/middleware/`
 
@@ -344,7 +344,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `_headers` | Security headers for the live site, including the Content-Security-Policy. | 6.1 | 6 |
+| `_headers` | Security headers for the live site, including the Content-Security-Policy. Its connect-src must name the real API address. | 6.1 | 6 |
 | `_redirects` | Cloudflare Pages rule that sends every address to index.html. | 6.1 | 6 |
 
 ### `client/src/api/`
@@ -670,12 +670,16 @@ A file can appear in more than one week when a later step adds to it.
 **Server**
 
 - `server/.env.example`
+- `server/package.json, server/package-lock.json` (engines, Step 6.1)
 - `server/src/server.js`
+- `server/src/config/env.js`
 - `server/src/middleware/errorHandler.js`
+- `server/tests/README.md, helpers.js` (where the test MongoDB is kept, Step 6.1)
 
 **Client**
 
 - `client/.env.example`
+- `client/package.json, client/package-lock.json` (engines, Step 6.1)
 - `client/src/api/client.js`
 - `client/public/_headers`
 - `client/public/_redirects`
@@ -710,7 +714,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |
-| `server/node_modules/.cache/mongodb-memory-server/` | mongodb-memory-server | 5.7 | The MongoDB copy the tests download when no MongoDB is installed. Never committed |
+| `~/.cache/mongodb-binaries/` (outside the project) | mongodb-memory-server | 5.7, 6.1 | The MongoDB copy the tests download on their first run when no MongoDB is installed. npm install never downloads it |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
 | `backup-YYYY-MM-DD/` | mongodump | 6.7 | Database backup. Keep it out of Git and off public sites |
 
