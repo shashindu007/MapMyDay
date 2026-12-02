@@ -1,6 +1,6 @@
 // MapMyDay · server/tests/helpers.js
 // Shared by every test file: test settings, a throwaway MongoDB in memory, supertest, and makeUser().
-// Step 5.7 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.7, 6.1 · Weeks 5, 6 · docs/FILE-STRUCTURE.md
 
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
@@ -38,7 +38,8 @@ let memory;
 //   - Windows with MongoDB Community Server installed: that program, the newest version. The
 //     Windows download is about 800 MB, and the program is already on this PC.
 //   - Otherwise (GitHub's Linux CI in Step 6.6, a new PC): mongodb-memory-server downloads its own
-//     copy once and keeps it in node_modules/.cache (it needs the internet that first time).
+//     copy on the first test run and keeps it in ~/.cache/mongodb-binaries (it needs the internet
+//     that first time). npm install never downloads it: package.json switches that off (Step 6.1).
 const installedMongod = () => {
   if (process.env.MONGOMS_SYSTEM_BINARY || process.platform !== 'win32') return undefined;
   const root = 'C:\\Program Files\\MongoDB\\Server';
