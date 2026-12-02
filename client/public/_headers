@@ -1,3 +1,37 @@
 # MapMyDay · client/public/_headers
 # Security headers for the live site, including the Content-Security-Policy.
 # Step 6.1 · Week 6 · docs/FILE-STRUCTURE.md
+#
+# Cloudflare Pages adds these headers to every file it sends (/* = every address).
+# Vite copies this file into dist/ unchanged.
+#
+# !! connect-src must hold the REAL address of the API (Render, Step 6.3), with https:// and no / at
+# !! the end. It is planned as https://mapmyday-api.onrender.com (name the Render service mapmyday-api).
+# !! If Render gives another address, change it here and redeploy. Otherwise the browser blocks every
+# !! API call and the Console says "Refused to connect ... Content Security Policy".
+#
+# What each part of the Content-Security-Policy allows (anything not listed is blocked):
+#   default-src 'self'          files from this website only
+#   script-src 'self'           only our own built JavaScript: no inline <script>, no eval
+#   style-src 'unsafe-inline'   inline styles. Nothing needs it today (React sets style={...} from
+#                               JavaScript, which CSP allows; tested: 0 violations without it). It is
+#                               kept, as in the guide, so a library that adds a style="" attribute
+#                               cannot break a page. A style cannot run code; scripts stay strict.
+#   img-src data:               the profile photo, which is kept as data:image/jpeg;base64,...
+#   connect-src                 the API (see the warning above)
+#   object-src 'none'           no plugins (<object>, <embed>)
+#   base-uri 'self'             an injected <base> tag cannot send our links elsewhere
+#   form-action 'self'          a form can only submit to this website
+#   frame-ancestors 'none'      no other website can show MapMyDay in a frame (clickjacking)
+# The policy was tested on the built site (Steps 5.6 and 6.1): no violations on any page, while a
+# call to another website and an injected <script> were both blocked.
+#
+# Permissions-Policy switches off device features MapMyDay never uses. Notifications are not
+# affected (the browser asks for them separately).
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://mapmyday-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
