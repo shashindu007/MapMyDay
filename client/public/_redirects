@@ -1,3 +1,16 @@
 # MapMyDay · client/public/_redirects
 # Cloudflare Pages rule that sends every address to index.html.
 # Step 6.1 · Week 6 · docs/FILE-STRUCTURE.md
+#
+# MapMyDay has one real page, index.html. React Router reads the address (/today, /wallet ...)
+# in the browser. Without this rule, a refresh on /today asks Cloudflare for a file called
+# "today", finds none and answers 404.
+#
+# 200 means "send index.html but keep the address": a rewrite, not a redirect (301/302).
+# Real files such as /assets/index-abc123.js and /favicon.svg are still sent as they are.
+#
+# (Pages also does this by itself when there is no top-level 404.html, and there is none.
+# The rule makes it clear and keeps it working if someone adds a 404.html one day.
+# If Cloudflare's build log ever says this rule was ignored, the site still works.)
+
+/*  /index.html  200

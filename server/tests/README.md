@@ -2,7 +2,7 @@
 
 How to run the server tests, and what each test file covers.
 
-Step 5.7 · Week 5 · docs/FILE-STRUCTURE.md
+Steps 5.7, 6.1 · Weeks 5, 6 · docs/FILE-STRUCTURE.md
 
 ## Run them
 
@@ -17,8 +17,12 @@ You do **not** need the server running, and your MongoDB is **never** touched. E
 throwaway MongoDB of its own, in a temporary folder on a random port, and deletes it at the end:
 
 - On this Windows PC it uses the MongoDB you already installed (`C:\Program Files\MongoDB\Server`).
-- Anywhere else (GitHub's CI in Step 6.6, a new PC) the first run downloads MongoDB once, into
-  `node_modules/.cache`. That run needs the internet and takes a few minutes.
+- Anywhere else (GitHub's CI in Step 6.6, a new PC) the first test run downloads MongoDB once, into
+  `~/.cache/mongodb-binaries`. That run needs the internet and takes a few minutes.
+
+`npm install` / `npm ci` never download MongoDB: `package.json` switches that off
+(`config.mongodbMemoryServer.disablePostinstall`). The download waits until a test really needs it, so
+installing stays quick, and the live server (which installs without test packages) never needs it.
 
 A full run takes about a minute. To run one file: `npx vitest run tests/schedule.test.js`.
 
