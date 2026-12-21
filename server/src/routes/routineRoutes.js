@@ -19,7 +19,7 @@ const { ITEM_STATUSES } = require('../models/RoutineInstance');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { RECURRENCE_TYPES, HEX_COLOR } = require('../models/RoutineTemplate');
-const { isRealDate } = require('../utils/dates');
+const { YEARS_TEXT, isRealDate } = require('../utils/dates');
 
 const MAX_ITEMS = 30;
 
@@ -44,8 +44,8 @@ const recurrenceRules = [
   // The guide's check: a custom routine with no days would never run.
   body('recurrence').optional().custom((r) => r?.type !== 'custom' || (Array.isArray(r.days_of_week) && r.days_of_week.length > 0))
     .withMessage('Pick at least one day for a custom routine'),
-  body('recurrence.start_date').optional({ values: 'null' }).custom(isRealDate).withMessage('start_date must be a real day'),
-  body('recurrence.end_date').optional({ values: 'null' }).custom(isRealDate).withMessage('end_date must be a real day'),
+  body('recurrence.start_date').optional({ values: 'null' }).custom(isRealDate).withMessage(`start_date must be a real day, ${YEARS_TEXT}`),
+  body('recurrence.end_date').optional({ values: 'null' }).custom(isRealDate).withMessage(`end_date must be a real day, ${YEARS_TEXT}`),
   body('recurrence').optional().custom((r) => !r?.start_date || !r?.end_date || r.end_date >= r.start_date)
     .withMessage('The end date must not be before the start date'),
 ];
@@ -85,7 +85,7 @@ router.post('/', templateRules(false), createTemplate);
 // The fixed paths come before '/:id'. Otherwise Express would read "daily" as an id.
 router.get(
   '/daily/:date',
-  param('date').custom(isRealDate).withMessage('Date must be a real day like 2026-11-13'),
+  param('date').custom(isRealDate).withMessage(`Date must be a real day like 2026-11-13, ${YEARS_TEXT}`),
   validate,
   getDaily,
 );

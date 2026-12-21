@@ -18,9 +18,8 @@ const {
 } = require('../controllers/walletController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { PERIOD } = require('../models/Budget');
 const { MAX_AMOUNT_CENTS } = require('../models/Expense');
-const { isRealDate } = require('../utils/dates');
+const { YEARS_TEXT: YEARS, isRealDate, isRealMonth } = require('../utils/dates');
 
 // ---------- Money ----------
 
@@ -43,7 +42,7 @@ const categoryRule = ({ required }) =>
     .isMongoId().withMessage('Invalid category');
 
 const dateRule = () =>
-  body('date').optional().custom(isRealDate).withMessage('Date must be a real day like 2026-11-26');
+  body('date').optional().custom(isRealDate).withMessage(`Date must be a real day like 2026-11-26, ${YEARS}`);
 
 const noteRule = () =>
   body('note')
@@ -52,10 +51,10 @@ const noteRule = () =>
     .trim()
     .isLength({ max: 200 }).withMessage('Note must be at most 200 characters');
 
-const periodMessage = 'Period must be a month like 2026-11';
+const periodMessage = `Period must be a month like 2026-11, ${YEARS}`;
 // ?period=2026-11&period=2026-12 turns the value into a LIST (see once() in analyticsRoutes.js).
 // isString() refuses a list. Missing means this month: the controller fills it in.
-const periodRule = (chain) => chain.optional().isString().withMessage(periodMessage).bail().matches(PERIOD).withMessage(periodMessage);
+const periodRule = (chain) => chain.optional().isString().withMessage(periodMessage).bail().custom(isRealMonth).withMessage(periodMessage);
 
 // A MongoDB id is 24 letters and digits. Anything else cannot be a real id.
 const idRule = () => param('id').isMongoId().withMessage('Invalid id');

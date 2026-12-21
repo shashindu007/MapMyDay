@@ -19,13 +19,13 @@ const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { PRIORITIES, STATUSES } = require('../models/Task');
 const { SOURCES } = require('../models/ScheduleTask');
-const { isRealDate } = require('../utils/dates');
+const { YEARS_TEXT, isRealDate } = require('../utils/dates');
 
 const MAX_SLOTS_PER_DAY = 50;
 const MAX_RANGE_DAYS = 31;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const realDate = (chain, name) => chain.custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-13`);
+const realDate = (chain, name) => chain.custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-13, ${YEARS_TEXT}`);
 
 // isString() first: an object like { "$gt": "" } must never reach a database query.
 const choiceRule = (chain, label, choices) => {

@@ -6,7 +6,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { load } from './helpers.js';
 
-const { userToday, isRealDate, addDays, weekRange, monthRange } = load('../src/utils/dates');
+const { userToday, isRealDate, isRealMonth, addDays, daysBetween, weekRange, monthRange } = load('../src/utils/dates');
+const { fillDays } = load('../src/services/statsService');
 const { toMinutes, minutesToTime, padTime } = load('../src/utils/time');
 const { normalizeSlots, overlaps } = load('../src/services/scheduleService');
 const { matchesRecurrence } = load('../src/services/routineService');
@@ -63,6 +64,70 @@ describe('dates (Step 3.1)', () => {
     expect(monthRange('2026-12').end).toBe('2026-12-31');
     expect(() => monthRange('2026-13')).toThrow();
     expect(() => monthRange('2026-1')).toThrow();
+  });
+});
+
+// docs/bugs/BUG-001-server-freeze.md: '9999-12-31' once froze the whole server.
+describe('far years (BUG-001)', () => {
+  it.each([
+    ['1999-12-31', false],
+    ['2000-01-01', true],
+    ['2100-12-31', true],
+    ['2101-01-01', false],
+    ['9999-12-31', false],
+    ['0000-01-01', false],
+  ])('isRealDate(%o) is %s: only the years 2000 to 2100', (value, expected) => {
+    expect(isRealDate(value)).toBe(expected);
+  });
+
+  it.each([
+    ['2026-11', true],
+    ['2000-01', true],
+    ['2100-12', true],
+    ['1999-12', false],
+    ['9999-12', false],
+    ['2026-13', false],
+    ['2026-1', false],
+    [['2026-11'], false],
+    [null, false],
+  ])('isRealMonth(%o) is %s', (value, expected) => {
+    expect(isRealMonth(value)).toBe(expected);
+  });
+
+  it('monthRange refuses a far year', () => {
+    expect(() => monthRange('9999-12')).toThrow();
+  });
+
+  it('addDays fails loudly past year 9999 instead of writing +010000, but still steps past 2100', () => {
+    expect(() => addDays('9999-12-31', 1)).toThrow(RangeError);
+    expect(addDays('2100-12-31', 1)).toBe('2101-01-01'); // the week of 2100-12-31 ends here
+    expect(weekRange('2100-12-31')).toEqual({ start: '2100-12-26', end: '2101-01-01' });
+  });
+
+  it('daysBetween counts with numbers', () => {
+    expect(daysBetween('2026-11-01', '2026-11-30')).toBe(29);
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1);
+    expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2); // leap day
+    expect(daysBetween('2026-11-02', '2026-11-01')).toBe(-1);
+  });
+
+  it('fillDays makes exactly one row per day, and refuses more than 366 days at once', () => {
+    const empty = (date) => ({ date, n: 0 });
+    const days = fillDays([{ date: '2027-01-01', n: 5 }], '2026-12-30', '2027-01-02', empty);
+    expect(days).toEqual([
+      { date: '2026-12-30', n: 0 },
+      { date: '2026-12-31', n: 0 },
+      { date: '2027-01-01', n: 5 },
+      { date: '2027-01-02', n: 0 },
+    ]);
+    expect(fillDays([], '2026-11-02', '2026-11-01', empty)).toEqual([]); // end before start
+    expect(fillDays([], '2028-01-01', '2028-12-31', empty)).toHaveLength(366); // a leap year fits
+    expect(() => fillDays([], '2026-01-01', '2027-12-31', empty)).toThrow(RangeError);
+    // The old loop never ended here: it stepped to '+010000-01', which sorts before '9999-12-31'.
+    // Counting first, it makes the one row and stops.
+    expect(fillDays([], '9999-12-31', '9999-12-31', empty)).toEqual([{ date: '9999-12-31', n: 0 }]);
+    // And the week of 9999-12-31 cannot even be built: addDays refuses to leave year 9999.
+    expect(() => weekRange('9999-12-31')).toThrow(RangeError);
   });
 });
 

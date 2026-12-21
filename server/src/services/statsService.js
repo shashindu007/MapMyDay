@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const ScheduleTask = require('../models/ScheduleTask');
 const Task = require('../models/Task');
 const FocusSession = require('../models/FocusSession');
-const { isRealDate, addDays } = require('../utils/dates');
+const { isCalendarDay, addDays, daysBetween } = require('../utils/dates');
 
 // WHY "ON DEMAND": the old project kept a separate table of daily numbers and changed it on every
 // task change. Each forgotten update left a wrong number behind. Here nothing is stored: the
@@ -83,8 +83,10 @@ const itemsOf = (userId, dateFilter) => {
   ];
 };
 
+// A check on our own code, not on the user's input (the routes do that, with isRealDate). Any
+// 4-digit year: the week of 2100-12-31, a day users may ask for, ends in 2101.
 const checkRange = (name, from, to) => {
-  if (!isRealDate(from) || !isRealDate(to)) throw new Error(`${name} needs real dates, got ${from} and ${to}`);
+  if (!isCalendarDay(from) || !isCalendarDay(to)) throw new Error(`${name} needs real dates, got ${from} and ${to}`);
 };
 
 // One row per day that has anything, oldest first:
@@ -127,11 +129,19 @@ const percent = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) :
 
 // Charts need one row for EVERY day, or the line jumps over the empty ones and lies.
 // fillDays(rows, from, to, makeEmpty) keeps the rows that exist and makes a zero row for the rest.
+// BUG-001: it COUNTS the days first, then makes exactly that many rows. The old loop compared the
+// dates as text and never ended after 9999-12-31, which froze the server for everyone.
+// MAX_FILL_DAYS is a second guard: no chart asks for more than a year (366 in a leap year).
+const MAX_FILL_DAYS = 366;
 const fillDays = (rows, from, to, makeEmpty) => {
+  checkRange('fillDays', from, to);
+  const count = daysBetween(from, to) + 1;
+  if (count > MAX_FILL_DAYS) throw new RangeError(`fillDays allows at most ${MAX_FILL_DAYS} days, got ${count}`);
   const byDate = new Map(rows.map((row) => [row.date, row]));
-  const days = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) days.push(byDate.get(date) ?? makeEmpty(date));
-  return days;
+  return Array.from({ length: Math.max(count, 0) }, (_, i) => {
+    const date = addDays(from, i);
+    return byDate.get(date) ?? makeEmpty(date);
+  });
 };
 
 // The last `days` days, ending today: lastDays('2026-11-18', 7) -> { from: '2026-11-12', to: '2026-11-18' }.
