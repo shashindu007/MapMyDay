@@ -19,7 +19,7 @@ const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { MAX_TAGS } = require('../models/FocusSession');
 const { TIME, MINUTES_IN_A_DAY } = require('../models/Task');
-const { addDays, isRealDate, userToday } = require('../utils/dates');
+const { YEARS_TEXT: YEARS, addDays, daysBetween, isRealDate, isRealMonth, userToday } = require('../utils/dates');
 
 // The browser makes this id (crypto.randomUUID()). Only letters, digits, - and _.
 const CLIENT_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -43,7 +43,7 @@ const focusSessionRules = [
   // A session saved offline may be from an earlier day, but never from the future.
   // "Tomorrow" is allowed: just after midnight, the browser and server can disagree by a minute.
   body('date')
-    .custom(isRealDate).withMessage('Date must be a real day like 2026-11-18').bail()
+    .custom(isRealDate).withMessage(`Date must be a real day like 2026-11-18, ${YEARS}`).bail()
     .custom((date, { req }) => date <= addDays(userToday(req.user.timezone), 1)).withMessage('Date cannot be in the future'),
   timeRule('start_time'),
   timeRule('end_time'),
@@ -68,7 +68,6 @@ const focusSessionRules = [
 
 // A year is the most any chart shows. More would be heavy for the free database.
 const MAX_DAYS = 365;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // ?days=N, a whole number from 1 to 365. Missing -> the page's usual number.
 // .default() runs first, so the controller always gets a number.
@@ -85,12 +84,11 @@ function once(chain, name) {
   return chain.not().isArray().withMessage(`${name} must be given once`).bail();
 }
 
-const realDate = (chain, name) => once(chain, name).custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-18`);
+const realDate = (chain, name) => once(chain, name).custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-18, ${YEARS}`);
 
 const monthRule = [
   once(query('month').optional(), 'month')
-    .isString().withMessage('month must look like 2026-11').bail()
-    .matches(/^\d{4}-(0[1-9]|1[0-2])$/).withMessage('month must look like 2026-11'),
+    .custom(isRealMonth).withMessage(`month must look like 2026-11, ${YEARS}`),
   validate,
 ];
 
@@ -98,7 +96,7 @@ const rangeRules = [
   realDate(query('start_date'), 'start_date'),
   realDate(query('end_date'), 'end_date'),
   query('end_date').custom((end, { req }) => {
-    const days = (new Date(`${end}T00:00:00Z`) - new Date(`${req.query.start_date}T00:00:00Z`)) / DAY_MS + 1;
+    const days = daysBetween(req.query.start_date, end) + 1;
     return days >= 1 && days <= MAX_DAYS;
   }).withMessage(`The range must be 1 to ${MAX_DAYS} days, start before end`),
   validate,

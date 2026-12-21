@@ -20,7 +20,7 @@ const {
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { PRIORITIES, STATUSES, TIME, MINUTES_IN_A_DAY } = require('../models/Task');
-const { isRealDate } = require('../utils/dates');
+const { YEARS_TEXT, isRealDate } = require('../utils/dates');
 
 const BULK_LIMIT = 100;
 
@@ -50,7 +50,7 @@ const choiceRule = (chain, label, choices) => {
 const dateRule = () =>
   body('scheduled_date')
     .optional({ values: 'null' })
-    .custom(isRealDate).withMessage('Date must be a real day like 2026-11-11');
+    .custom(isRealDate).withMessage(`Date must be a real day like 2026-11-11, ${YEARS_TEXT}`);
 
 const timeRule = () =>
   body('scheduled_time')
@@ -79,7 +79,7 @@ const taskRules = (isUpdate) => [
 // ---------- Query rules (the filters on GET /) ----------
 
 const dateQueryRule = (name) =>
-  query(name).optional().custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-11`);
+  query(name).optional().custom(isRealDate).withMessage(`${name} must be a real day like 2026-11-11, ${YEARS_TEXT}`);
 
 // ?page= is on every list route.
 const pageRule = () => query('page').optional().isInt({ min: 1, max: 100000 }).withMessage('Page must be a whole number from 1');

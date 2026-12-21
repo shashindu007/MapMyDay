@@ -4,9 +4,9 @@
 
 const mongoose = require('mongoose');
 const { amountCents } = require('./Expense');
+const { isRealMonth } = require('../utils/dates');
 
-// A month, like '2026-11'. The month part is 01 to 12.
-const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
+// A month, like '2026-11': the month part is 01 to 12, the year from MIN_YEAR to MAX_YEAR (BUG-001).
 
 const budgetSchema = new mongoose.Schema(
   {
@@ -15,7 +15,12 @@ const budgetSchema = new mongoose.Schema(
     // A 'spend' category of the same user (the controller checks it). A budget always has one:
     // "Uncategorised" spending has no budget. immutable: to move a budget, delete it and add a new one.
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true, immutable: true },
-    period: { type: String, required: true, immutable: true, match: [PERIOD, 'Period must look like 2026-11'] },
+    period: {
+      type: String,
+      required: true,
+      immutable: true,
+      validate: { validator: isRealMonth, message: 'Period must look like 2026-11' },
+    },
     amount_cents: amountCents,
   },
   {
@@ -38,4 +43,3 @@ budgetSchema.index({ user: 1, period: 1, category: 1 }, { unique: true });
 const Budget = mongoose.model('Budget', budgetSchema);
 
 module.exports = Budget;
-module.exports.PERIOD = PERIOD;
