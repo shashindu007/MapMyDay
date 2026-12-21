@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🔴 Critical |
-| **Status** | Fixed (branch `fix/bug-001-server-freeze`) |
+| **Status** | Fixed in PR #43 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/services/statsService.js`, line 133 (`fillDays`) |
 | **Seen on** | Local server. The live server runs the same code, but it was not tested there, because the test would stop it. |
