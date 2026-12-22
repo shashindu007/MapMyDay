@@ -569,7 +569,7 @@ Commit to Git after every step. Write the commit message yourself.
 - Open `C:\Users\shashindu\Shashindu_projects\MapMyDay` in VS Code. Read Part 3.3, then open five starter files and read their comments.
 - Read `.gitignore` and say, for each line, what it keeps out of Git and why.
 - The folder is already a clone of your GitHub repository `MapMyDay` (`https://github.com/shashindu007/MapMyDay.git`), so there is no `git init` to run. Commit the starter files and push. Do not build inside the old DayMap project in `C:\xampp\htdocs\DayMap`.
-- In `server/`: `npm init -y`, then install `express mongoose dotenv`. Install `nodemon` as a dev dependency.
+- In `server/`: `npm init -y`, then install `express mongoose dotenv`.
 - Copy `server/.env.example` to `server/.env`.
 
 **Check:** `git status` shows no `node_modules` and no `.env`.
@@ -598,7 +598,7 @@ const port = process.env.PORT || 3010;
 app.listen(port, () => console.log(`API on port ${port}`));
 ```
 
-**Your task:** add `"dev": "nodemon src/server.js"` and `"start": "node src/server.js"` to `package.json`.
+**Your task:** add `"dev": "node --watch src/server.js"` (Node restarts the server when you save a file) and `"start": "node src/server.js"` to `package.json`.
 
 **Check:** open `http://localhost:3010/health` in the browser.
 

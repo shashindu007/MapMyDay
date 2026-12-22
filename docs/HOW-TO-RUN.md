@@ -220,7 +220,7 @@ npm ci --omit=dev
 
 - `npm ci` installs exactly what `package-lock.json` lists. It fails if the lock file is out of date.
 - The client build ends with `✓ built`, and `client\dist` holds `index.html`, `assets`, `_headers` and `_redirects`.
-- `--omit=dev` is Render's build command: only the packages the live server needs (no tests, no nodemon).
+- `--omit=dev` is Render's build command: only the packages the live server needs (no test packages).
 - Both `package.json` files say `"engines": { "node": ">=24" }`. Check yours with `node -v`.
 
 Delete the `mapmyday-fresh` folder afterwards.
