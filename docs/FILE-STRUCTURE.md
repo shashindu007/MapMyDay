@@ -154,7 +154,10 @@ MapMyDay/
 |   |   |   `-- time.js
 |   |   |-- app.js
 |   |   `-- server.js
+|   |-- scripts/
+|   |   `-- check-trust-proxy.js
 |   |-- tests/
+|   |   |-- analytics.test.js
 |   |   |-- auth.test.js
 |   |   |-- helpers.js
 |   |   |-- limits.test.js
@@ -177,6 +180,7 @@ MapMyDay/
 | `.github/workflows/` | GitHub Actions workflow files. |
 | `docs/` | Guides, PDFs and your learning log. |
 | `server/` | The API: Node.js, Express and MongoDB. |
+| `server/scripts/` | Small tools you run by hand. The server never loads them. |
 | `server/tests/` | Automatic API tests (supertest). |
 | `server/src/` | All server code. |
 | `server/src/config/` | Reads settings and connects to the database. |
@@ -240,6 +244,12 @@ MapMyDay/
 | `.env.example` | Names of the server's environment variables, with fake values. Copy to .env. | 1.1, 1.3, 1.4, 5.6, 6.1 | 1, 5, 6 |
 | `vitest.config.mjs` | Vitest settings for the server tests: Node, one process per test file, time for the first MongoDB start. | 5.7 | 5 |
 
+### `server/scripts/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `check-trust-proxy.js` | Asks the live API whether TRUST_PROXY is too low, right or too high. | BUG-002 | – |
+
 ### `server/tests/`
 
 | File | What goes in it | Step | Week |
@@ -252,6 +262,7 @@ MapMyDay/
 | `security.test.js` | The guide Part 7 checklist: body size, CORS, helmet, input rules, list limits, clean errors, start-up settings. | 5.7 | 5 |
 | `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
 | `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
+| `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. | BUG-001 | – |
 | `utils.test.js` | The small helpers with no database: dates, times, overlaps, routine days, budget states, photo check, statuses. | 5.7 | 5 |
 
 ### `server/src/`

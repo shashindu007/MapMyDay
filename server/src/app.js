@@ -20,7 +20,7 @@ const walletRoutes = require('./routes/walletRoutes');
 const app = express();
 
 // 1. Safety: runs for every request, in this order.
-app.set('trust proxy', 1); // the host puts one proxy in front, so read the real user IP from it
+app.set('trust proxy', env.TRUST_PROXY); // how many machines the host puts in front, so req.ip is the real visitor (BUG-002)
 app.use(helmet());
 app.use(cors({ origin: env.CORS_ORIGINS }));
 // Step 5.5: the one request that may be bigger. A photo is up to 200 KB of text; in JSON that is

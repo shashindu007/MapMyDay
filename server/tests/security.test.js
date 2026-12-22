@@ -22,7 +22,7 @@ beforeAll(async () => {
 afterAll(stopDb);
 
 describe('every request', () => {
-  it("reads the user's real address from one proxy (trust proxy = 1), so rate limits count people", () => {
+  it("reads the user's real address from one proxy unless TRUST_PROXY says otherwise, so rate limits count people", () => {
     expect(app.get('trust proxy')).toBe(1);
   });
 
@@ -258,10 +258,16 @@ describe('settings checked when the server starts (config/env.js)', () => {
     expect(start({}).stdout).toContain('started');
   });
 
+  it.each(['0', '1', '3', '10', ''])('starts with TRUST_PROXY=%o (BUG-002)', (TRUST_PROXY) => {
+    expect(start({ TRUST_PROXY }).stdout).toContain('started');
+  });
+
   it.each([
     ['a JWT_SECRET shorter than 32 characters', { JWT_SECRET: 'short-secret' }, /at least 32 characters/],
     ['the example JWT_SECRET from .env.example', { JWT_SECRET: 'replace-with-a-long-random-string' }, /at least 32 characters/],
     ['CORS_ORIGIN=*', { CORS_ORIGIN: 'http://localhost:5173,*' }, /cannot be \*/],
+    // 'true' would let every visitor choose the address we count (BUG-002).
+    ...['true', '-1', '1.5', '11', 'abc'].map((v) => [`TRUST_PROXY=${v}`, { TRUST_PROXY: v }, /TRUST_PROXY must be a whole number from 0 to 10/]),
   ])('stops with a clear message for %s', (_, settings, message) => {
     const run = start(settings);
     expect(run.status).toBe(1);

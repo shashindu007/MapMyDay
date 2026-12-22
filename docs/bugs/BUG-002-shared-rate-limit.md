@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟠 High |
-| **Status** | Open |
+| **Status** | Code ready, waiting for the live check |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/app.js`, line 23 (`trust proxy`) |
 | **Seen on** | Live server on Render only |
@@ -33,10 +33,24 @@ It also weakens the protection against password guessing: requests from one pers
 
 `app.set('trust proxy', 1)` says there is one machine between the visitor and the server. Render has more than one, so the server reads the address of a machine in the middle.
 
+Measured again on 22 December 2026: 8 requests from one PC used 3 counters, `10.29.146.174`, `10.24.196.205` and `10.30.252.94`.
+
 ## Suggested fix
 
 1. Measure how many machines are really in between on Render. Do not guess: too low keeps this bug, and too high lets people fake their address.
 2. Set `trust proxy` to that number, from an environment setting if the local value must differ.
+
+## Fix
+
+- The number is now a setting, `TRUST_PROXY` (`server/src/config/env.js`). It must be a whole number from 0 to 10, and is 1 when not set. The code alone does not change the live server: the setting on Render does.
+- `server/scripts/check-trust-proxy.js` measures the live server and says too low, right or too high.
+- Tests: "behind several machines" in `server/tests/limits.test.js`, and the settings in `server/tests/security.test.js`.
+
+**To finish it on the live server:**
+
+1. In Render → Environment, add `TRUST_PROXY` = `3` (the likely number, not yet confirmed). Render redeploys.
+2. In `server/`, run `node scripts/check-trust-proxy.js https://mapmyday-api.onrender.com`. Change the setting until it says RIGHT.
+3. Open `/api/auth/me` on phone data and check that its `pk` code differs from the PC's.
 
 ## Done when
 

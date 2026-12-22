@@ -18,6 +18,7 @@ process.env.NODE_ENV = 'test'; // switches the rate limits off (see middleware/r
 process.env.JWT_SECRET = randomBytes(48).toString('hex'); // a new secret for every test file
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/never-used-by-tests';
 process.env.CORS_ORIGIN = 'http://localhost:5173';
+process.env.TRUST_PROXY = ''; // empty: the default (1), whatever server/.env says
 
 // The server code is CommonJS (require). Loading it with Node's own require means the app and the
 // tests share ONE copy of each model and of mongoose, so the tests see the app's database.
