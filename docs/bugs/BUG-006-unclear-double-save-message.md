@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟢 Low |
-| **Status** | Fixed |
+| **Status** | Fixed in PR #46 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/middleware/errorHandler.js`, line 23 (`duplicateError`) |
 | **Seen on** | Local server, through the API |
