@@ -10,6 +10,7 @@ const { applyStatus } = require('../services/scheduleService');
 const stats = require('../services/statsService');
 const { userToday, weekRange, monthRange } = require('../utils/dates');
 const { syncItemFromSlot } = require('../services/routineService');
+const { oneAtATime } = require('../utils/inTurn');
 
 const DUPLICATE_KEY = 11000; // MongoDB's error code when a unique index refuses a second copy
 const { MINUTES_IN_A_DAY } = Task;
@@ -174,7 +175,7 @@ const getFocusSessions = async (req, res) => {
 };
 
 module.exports = {
-  saveFocusSession,
+  saveFocusSession: oneAtATime(saveFocusSession), // it completes a slot, so it waits its turn (BUG-004)
   getSummary,
   getDaily,
   getWeekly,

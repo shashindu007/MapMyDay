@@ -1009,6 +1009,8 @@ async function replaceDay(userId, date, slots) {
 
 **Watch out:** this is the exact bug in the old project — it deleted first and checked after.
 
+**Watch out:** two saves of one day at the same moment can both delete first and then both add, so the day gets slots from both. `utils/inTurn.js` runs one user's schedule requests one after another.
+
 #### Step 3.3 — Schedule API and editor
 
 **Goal:** the schedule routes, a `ScheduleContext`, and the editor panel.

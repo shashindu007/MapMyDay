@@ -149,6 +149,7 @@ MapMyDay/
 |   |   |-- utils/
 |   |   |   |-- AppError.js
 |   |   |   |-- dates.js
+|   |   |   |-- inTurn.js
 |   |   |   |-- photo.js
 |   |   |   |-- status.js
 |   |   |   `-- time.js
@@ -342,6 +343,7 @@ MapMyDay/
 | `AppError.js` | An Error with an HTTP status, so any code can throw a clean 4xx. | 1.5 | 1 |
 | `photo.js` | photoProblem: a profile photo must be a JPEG or PNG data URL under 200 KB whose first bytes really are that image. | 5.5 | 5 |
 | `dates.js` | userToday(timeZone), isRealDate, addDays, monthRange. | 3.1 | 3 |
+| `inTurn.js` | inTurn, oneAtATime: one user's schedule requests run one after another, never mixed. | BUG-004 | – |
 | `status.js` | Translate statuses between slots ('missed') and routine items ('skipped'). | 3.6 | 3 |
 | `time.js` | toMinutes('09:30') and padTime('9:5') -> '09:05'. | 3.1 | 3 |
 
