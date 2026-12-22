@@ -1,5 +1,5 @@
 // MapMyDay · client/src/utils/dayItems.js
-// normalizeDayItem, routineItemsWithoutSlot, bucketDayItems, summarizeDay. Pure functions.
+// normalizeDayItem, routineItemsWithoutSlot, slotForSave, bucketDayItems, summarizeDay. Pure functions.
 // Step 3.7 · Week 3 · docs/FILE-STRUCTURE.md
 
 // Pure functions: no React, no network, no clock of their own. The caller hands in the items
@@ -68,6 +68,15 @@ export const routineItemsWithoutSlot = (instances) =>
       .filter((item) => !item.scheduled_task && !item.slot_placed)
       .map((item) => normalizeDayItem('routine-item', item, instance)),
   );
+
+// One editor row as the server wants it. The editor cannot change the status or the focused minutes,
+// so for a slot that exists already it does not send them: a focus session may have completed the
+// slot while the editor was open, and the old values would undo that (BUG-007).
+export const slotForSave = ({ key: _key, ...slot }) => {
+  if (!slot.id) return slot;
+  const { status: _status, actual_duration_minutes: _minutes, ...rest } = slot;
+  return rest;
+};
 
 // 'skipped' is the routine word, 'missed' and 'cancelled' are the slot words for "did not happen".
 const isMissed = (item) => item.status === 'missed' || item.status === 'cancelled' || item.status === 'skipped';

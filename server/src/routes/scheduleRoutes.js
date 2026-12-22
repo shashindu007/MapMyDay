@@ -53,6 +53,8 @@ const slotRules = [
     .isString().withMessage('Every slot needs a title').bail()
     .trim()
     .isLength({ min: 1, max: 255 }).withMessage('A slot title must be 1 to 255 characters'),
+  // The id of a slot that is in the day already, so it stays the same slot (BUG-007). New slots have none.
+  body('slots.*.id').optional({ values: 'null' }).isString().withMessage('Invalid slot id').bail().isMongoId().withMessage('Invalid slot id'),
   timeRule('slots.*.slot_start_time'),
   timeRule('slots.*.slot_end_time'),
   textRule('slots.*.description', 'Description', 2000),

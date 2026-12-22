@@ -1,9 +1,9 @@
 // MapMyDay · client/src/utils/dayItems.test.js
-// Tests for which routine items the Today page lists itself.
-// BUG-003 · docs/bugs/BUG-003-deleted-routine-slot-returns.md
+// Tests for which routine items the Today page lists itself, and for what the editor sends.
+// BUG-003, BUG-007 · docs/bugs/
 
 import { describe, expect, it } from 'vitest';
-import { routineItemsWithoutSlot } from './dayItems';
+import { routineItemsWithoutSlot, slotForSave } from './dayItems';
 
 const item = (title, extra = {}) => ({
   id: title,
@@ -16,6 +16,17 @@ const item = (title, extra = {}) => ({
   ...extra,
 });
 const titles = (...items) => routineItemsWithoutSlot([{ id: 'day-1', name: 'Morning', items }]).map((i) => i.title);
+
+describe('slotForSave (BUG-007)', () => {
+  it('leaves out what the editor cannot change for a slot that exists, and keeps the rest', () => {
+    const row = { key: 'k1', id: 'k1', title: 'Report', status: 'pending', actual_duration_minutes: null, routine_item_id: 'r1' };
+    expect(slotForSave(row)).toEqual({ id: 'k1', title: 'Report', routine_item_id: 'r1' });
+  });
+
+  it('sends a new slot whole, without the key of its row', () => {
+    expect(slotForSave({ key: 'new-1', title: 'Gym', status: 'pending' })).toEqual({ title: 'Gym', status: 'pending' });
+  });
+});
 
 describe('routineItemsWithoutSlot', () => {
   it('hides an item whose slot the user deleted (BUG-003)', () => {

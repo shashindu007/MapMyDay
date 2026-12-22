@@ -1011,6 +1011,8 @@ async function replaceDay(userId, date, slots) {
 
 **Watch out:** two saves of one day at the same moment can both delete first and then both add, so the day gets slots from both. `utils/inTurn.js` runs one user's schedule requests one after another.
 
+**Watch out:** a slot that stays in the day must keep its id. The focus timer, other tabs and the reminders remember it. Compare a sent id only with the user's own slots of that day, never search the database with it.
+
 #### Step 3.3 — Schedule API and editor
 
 **Goal:** the schedule routes, a `ScheduleContext`, and the editor panel.
@@ -1065,7 +1067,7 @@ await RoutineInstance.updateOne(
 
 **Check:** skip a routine item; its slot shows `missed`. Complete the slot; the item shows `completed`. Delete a routine slot and open the day again; it stays deleted, and the next day still has it.
 
-**Watch out:** "no slot" can mean "never placed" or "the user deleted it". `slot_placed` tells them apart. Saving a day gives every slot a new id, so look for the slot by its routine link before you decide it was deleted.
+**Watch out:** "no slot" can mean "never placed" or "the user deleted it". `slot_placed` tells them apart. Look for the slot by its id and then by its routine link before you decide it was deleted.
 
 **Watch out:** always look up the instance with the user in the query. The old project updated routine items by id alone.
 
