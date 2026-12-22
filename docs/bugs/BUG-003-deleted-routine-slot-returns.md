@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟡 Medium |
-| **Status** | Open |
+| **Status** | Fixed in PR #45 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/services/routineService.js`, lines 60 to 62 (`placeItemsInSchedule`) |
 | **Seen on** | Local server, through the API |
@@ -33,9 +33,21 @@ First decide what should happen. The suggestion: a deleted slot stays deleted fo
 
 To do that, remember on the routine item that its slot was already placed once, and do not place it a second time.
 
+## Fix
+
+Decided on 22 December 2026: a deleted routine slot is gone for that day, on the schedule and on the Today page. The item is not marked as skipped, because "not planned today" is not the same as "I did not do it".
+
+- Each item of a day's routine copy now has `slot_placed`. An item gets a slot at most once per day (`placeItemsInSchedule`). Days saved before the fix need no change: an old link counts as placed.
+- Saving a day gives every slot a new id, so the code first looks for the slot by its routine link. Only when there is none was it deleted.
+- **Also found:** the Today page lists routine items that have no slot, so the deleted item would have shown there, with its reminder. `routineItemsWithoutSlot` (`client/src/utils/dayItems.js`) now leaves it out.
+
+Tests: the BUG-003 block in `server/tests/schedule.test.js`, and `client/src/utils/dayItems.test.js`.
+
+To put a deleted item back on that day, add a slot by hand.
+
 ## Done when
 
-- [ ] A deleted routine slot stays deleted after the day is loaded again.
-- [ ] Saving an empty day keeps it empty.
-- [ ] The routine still appears normally on other days.
-- [ ] A server test covers the first two.
+- [x] A deleted routine slot stays deleted after the day is loaded again.
+- [x] Saving an empty day keeps it empty.
+- [x] The routine still appears normally on other days.
+- [x] A server test covers the first two.
