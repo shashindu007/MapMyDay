@@ -34,7 +34,7 @@ A full run takes about a minute. To run one file: `npx vitest run tests/schedule
 | `ownership.test.js` | User B gets 404 on every one of user A's items (21 routes), sees none of A's data, and cannot use A's category. The owner always comes from the token. |
 | `schedule.test.js` | Saving a whole day. **A bad save never erases the day** (13 kinds of bad save). Moving one slot, ranges, routines and slots staying in step. |
 | `security.test.js` | The checklist in guide Part 7: body size, CORS, helmet, input rules, list limits, clean errors, the settings checked at start. |
-| `limits.test.js` | The rate limits really count: 300 per 15 minutes on /api, 10 sign-ups per hour, 10 failed logins per 15 minutes. |
+| `limits.test.js` | The rate limits really count: 300 per 15 minutes on /api, 10 sign-ups per hour, 10 failed logins per 15 minutes. Behind several machines, each visitor still has their own counter. |
 | `wallet.test.js` | Exact month totals in cents and budget states, category and budget rules, a focus session counted once even when sent three times at once. |
 | `utils.test.js` | The small helpers that need no database: dates, times, overlaps, routine days, budget states, the photo check, statuses. |
 | `helpers.js` | Not a test: the settings, the memory database, supertest and `makeUser()` that every file shares. |

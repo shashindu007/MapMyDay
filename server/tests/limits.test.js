@@ -3,7 +3,7 @@
 // Step 5.7 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { api, env, makeUser, startDb, stopDb } from './helpers.js';
+import { api, app, env, makeUser, startDb, stopDb } from './helpers.js';
 
 // The other test files run with the limits off (NODE_ENV=test). This file switches them on, as on
 // the live site. middleware/rateLimit.js reads env.NODE_ENV on every request, so this is enough.
@@ -16,7 +16,7 @@ afterAll(async () => {
   await stopDb();
 });
 
-// app.set('trust proxy', 1): the user's address is the one the host's proxy puts in X-Forwarded-For.
+// trust proxy is 1 here (the default of TRUST_PROXY): the user's address is the one the host's proxy puts in X-Forwarded-For.
 // Each test uses its own made-up address, so each one starts with a fresh count, exactly as two
 // different people on the live site would.
 const from = (ip) => ({
@@ -38,6 +38,38 @@ describe('the general /api limit: 300 requests per 15 minutes per address', () =
     expect((await from('203.0.113.2').get('/api/auth/me')).status).toBe(401); // someone else: not blocked
     expect((await from('203.0.113.1').get('/health')).status).toBe(200); // /health is outside /api
   }, 60_000);
+});
+
+// docs/bugs/BUG-002-shared-rate-limit.md: on Render, a request passes several machines. Each one adds
+// the address it got the request from at the END of X-Forwarded-For: "visitor, Cloudflare, Render".
+describe('behind several machines, as on the live server (BUG-002)', () => {
+  // Braces: app.set() returns the app, and Vitest would call a returned function as clean-up.
+  beforeAll(() => { app.set('trust proxy', 3); });
+  afterAll(() => { app.set('trust proxy', env.TRUST_PROXY); });
+
+  const CLOUDFLARE = '198.51.100.1';
+  // pk is a code made from the address that was counted: the same code means the same counter.
+  const counter = async (...addresses) => {
+    const res = await api().get('/api/auth/me').set('X-Forwarded-For', addresses.join(', '));
+    return /pk=:([^:]+):/.exec(res.headers['ratelimit-policy'])[1];
+  };
+
+  it('one visitor keeps one counter, whichever internal machine passes the request on', async () => {
+    const first = await counter('203.0.113.50', CLOUDFLARE, '10.29.146.174');
+    expect(await counter('203.0.113.50', CLOUDFLARE, '10.24.196.205')).toBe(first);
+    expect(await counter('203.0.113.50', '198.51.100.2', '10.30.252.94')).toBe(first);
+  });
+
+  it('two visitors behind the same machines have separate counters', async () => {
+    const first = await counter('203.0.113.51', CLOUDFLARE, '10.29.146.174');
+    expect(await counter('203.0.113.52', CLOUDFLARE, '10.29.146.174')).not.toBe(first);
+  });
+
+  it('a made-up address in front of the real one changes nothing', async () => {
+    const real = await counter('203.0.113.53', CLOUDFLARE, '10.29.146.174');
+    expect(await counter('192.0.2.1', '203.0.113.53', CLOUDFLARE, '10.29.146.174')).toBe(real);
+    expect(await counter('192.0.2.1', '192.0.2.2', '203.0.113.53', CLOUDFLARE, '10.29.146.174')).toBe(real);
+  });
 });
 
 describe('register: 10 tries per hour per address, successful ones included', () => {

@@ -635,7 +635,7 @@ module.exports = { connectDb };
 **Pattern**
 
 ```js
-app.set('trust proxy', 1);               // the host puts a proxy in front
+app.set('trust proxy', env.TRUST_PROXY); // how many machines the host puts in front
 app.use(helmet());                       // safe HTTP headers
 app.use(cors({ origin: allowedOrigins })); // which websites may call the API
 app.use(express.json({ limit: '100kb' })); // read JSON, refuse huge bodies
@@ -646,7 +646,7 @@ app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
 **Check:** send a 200 KB JSON body; you get `413`. Call the API from a page on another port that is not in the list; the browser blocks it.
 
-**Watch out:** without `trust proxy`, a host like Render makes every user look like one IP address, and one busy user locks out everyone.
+**Watch out:** without `trust proxy`, a host like Render makes every user look like one IP address, and one busy user locks out everyone. The number must match the host: too low and visitors share one limit, too high and a visitor can fake an address. Never use `true`. Measure it on the live server (Part 8.3).
 
 #### Step 1.5 — One place for errors
 
@@ -1386,7 +1386,7 @@ Each line comes from a real problem found in the old project.
 
 **Every request**
 
-- [ ] `app.set('trust proxy', 1)` is set, so rate limits count real users.
+- [ ] `TRUST_PROXY` is right on the live server (`server/scripts/check-trust-proxy.js` says RIGHT), so rate limits count real users.
 - [ ] Register has its own rate limit that counts successful requests too.
 - [ ] JSON bodies are limited to 100 KB.
 - [ ] CORS allows only your own website address.
@@ -1483,6 +1483,7 @@ In Render choose **New → Web Service** and connect your GitHub repository.
 | `MONGODB_URI` | the Atlas string from 8.2 |
 | `JWT_SECRET` | a new random value (command below) |
 | `CORS_ORIGIN` | `https://your-app.pages.dev` (fill in after 8.4) |
+| `TRUST_PROXY` | how many machines stand in front of the server: start with `3`, then measure (below) |
 
 Do not set `PORT`. Render sets it, and your code already reads `process.env.PORT`.
 
@@ -1493,6 +1494,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 **Check:** open `https://your-api.onrender.com/health`. The first load can take a minute.
+
+**Check the rate limits:** in `server/`, run `node scripts/check-trust-proxy.js https://your-api.onrender.com`. It says whether `TRUST_PROXY` is too low, right or too high. Run it again if you change the host or add your own domain name.
 
 ### 8.4 Client — Cloudflare Pages
 
@@ -1605,7 +1608,7 @@ To connect a name: Cloudflare Pages → your project → **Custom domains** → 
 | Refresh on `/today` gives 404 | No SPA fallback | Add `public/_redirects` |
 | First request fails after a break | The free server was asleep and the client gave up | Raise the axios timeout to 70000 and add the "waking up" message |
 | Every request is `401` after deploy | `JWT_SECRET` changed, so old tokens are invalid | Log in again. This is expected |
-| "Too many requests" for everyone | `trust proxy` is not set | Add `app.set('trust proxy', 1)` |
+| "Too many requests" for everyone | `TRUST_PROXY` is too low, so visitors share one counter | Measure it with `server/scripts/check-trust-proxy.js` and set it on the host |
 | Client calls `localhost` on the live site | `VITE_API_URL` was not set when the site was built | Set it in Cloudflare and redeploy |
 | Build fails on the host but works on your PC | Different Node version | Set `NODE_VERSION=24` on the host |
 | `npm ci` fails on the host | `package-lock.json` is missing or out of date | Run `npm install` locally and commit the lock file |
