@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟢 Low |
-| **Status** | Fixed |
+| **Status** | Fixed in PR #48 |
 | **QA date** | 18 December 2026 |
 | **Where** | `client/package.json`, `server/package.json` and their lock files |
 | **Seen with** | `npm audit` |

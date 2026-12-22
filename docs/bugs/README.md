@@ -15,7 +15,7 @@
 | [BUG-002](BUG-002-shared-rate-limit.md) | 🟠 High | On the live server, all visitors share the same request limits | Code ready, waiting for the live check |
 | [BUG-003](BUG-003-deleted-routine-slot-returns.md) | 🟡 Medium | A deleted routine slot comes back when the day is opened again | Fixed in PR #45 |
 | [BUG-004](BUG-004-mixed-day-saves.md) | 🟡 Medium | Two different saves of one day at the same moment get mixed | Fixed in PR #46 |
-| [BUG-005](BUG-005-package-updates.md) | 🟢 Low | Some npm packages have security warnings | Fixed |
+| [BUG-005](BUG-005-package-updates.md) | 🟢 Low | Some npm packages have security warnings | Fixed in PR #48 |
 | [BUG-006](BUG-006-unclear-double-save-message.md) | 🟢 Low | A double save can show the unclear message "This already exists" | Fixed in PR #46 |
 | [BUG-007](BUG-007-slots-lose-their-id.md) | 🟡 Medium | Saving the day during a focus session leaves its slot open and adds an extra task (found 23 December 2026) | Fixed in PR #47 |
 
