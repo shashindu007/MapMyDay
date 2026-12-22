@@ -59,8 +59,8 @@ const placeItemsInSchedule = async (userId, date, instances) => {
       if (!item.start_time || !item.end_time) continue;
 
       // 1. Is its slot in the day? The link is enough when the id still exists. Otherwise look for
-      // the slot that remembers this item: saving a day gives every slot a NEW id, and an earlier
-      // request may have crashed between creating the slot and linking it.
+      // the slot that remembers this item: a day saved before BUG-007 was fixed gave its slots new
+      // ids, and an earlier request may have crashed between creating the slot and linking it.
       let slot =
         daySlots.find((s) => String(s._id) === String(item.scheduled_task)) ??
         daySlots.find((s) => s.routine_item_id === item.id && String(s.routine_instance) === String(instance._id));

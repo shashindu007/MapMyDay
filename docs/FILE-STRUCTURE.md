@@ -460,7 +460,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
-| `dayItems.js` | normalizeDayItem, routineItemsWithoutSlot, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
+| `dayItems.js` | normalizeDayItem, routineItemsWithoutSlot, slotForSave, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
@@ -721,7 +721,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/.env` | You copy .env.example | 2.1 | Real local settings. Never committed |
 | `client/dist/` | npm run build | 2.1 | The built website. Never committed |
 | `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
-| `client/src/utils/dayItems.test.js` | You | BUG-003 | Tests for which routine items the Today page lists |
+| `client/src/utils/dayItems.test.js` | You | BUG-003, BUG-007 | Tests for which routine items the Today page lists, and for what the editor sends |
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |

@@ -9,6 +9,7 @@ import { useSchedule } from '../../context/ScheduleContext';
 import { useScheduleEditor } from '../../context/ScheduleEditorContext';
 import { useToast } from '../../context/ToastContext';
 import { dayLabel, formatDay, todayIn, wallTime } from '../../utils/dates';
+import { slotForSave } from '../../utils/dayItems';
 import Button from '../common/Button';
 import Spinner from '../common/Spinner';
 
@@ -64,7 +65,7 @@ export default function ScheduleEditor() {
   const [error, setError] = useState('');
 
   // Opening: show the dialog and load that day fresh from the server into editable rows.
-  // A row keeps every field of its slot (status, routine links), so saving loses nothing.
+  // A row keeps every field of its slot (its id, routine links), so saving loses nothing.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!editingDate) {
@@ -118,7 +119,7 @@ export default function ScheduleEditor() {
     setError('');
     try {
       // The whole day is replaced in one request; the server checks it all before writing.
-      await saveDay(editingDate, rows.map(({ key: _dropped, ...slot }) => slot));
+      await saveDay(editingDate, rows.map(slotForSave));
       pushToast('Day saved', 'success');
       closeEditor();
     } catch (err) {

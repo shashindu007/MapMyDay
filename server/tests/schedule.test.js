@@ -213,7 +213,7 @@ describe('a deleted routine slot stays deleted for that day (BUG-003)', () => {
     const instance = await openDay();
     expect(await titles()).toEqual(['Read']);
     const [read] = await slotsOf();
-    expect(itemOf(instance, 'Read').scheduled_task).toBe(read.id); // a saved day gives every slot a new id
+    expect(itemOf(instance, 'Read').scheduled_task).toBe(read.id);
   });
 
   it('after saving an empty day', async () => {
@@ -363,5 +363,118 @@ describe('requests for one day at the same moment (BUG-004)', () => {
     expect((await as.get(`/api/routines/daily/${DAY}`)).status).toBe(200);
     expect((await saving).status).toBe(200);
     expect(titles(await read(DAY))).toBe('Gym+Nap');
+  });
+});
+
+// docs/bugs/BUG-007-slots-lose-their-id.md
+describe('a slot stays the same slot when its day is saved (BUG-007)', () => {
+  const ScheduleTask = model('ScheduleTask');
+  let as;
+  let today;
+  beforeEach(async () => {
+    ({ as } = await makeUser('Test User', { timezone: 'UTC' }));
+    today = new Date().toISOString().slice(0, 10); // a focus session cannot be in the future
+    await save([slot('Report', '09:00', '10:00'), slot('Lunch', '12:00', '13:00')]);
+  });
+
+  const save = (slots, date = today) => as.put(`/api/schedules/${date}`).send({ slots });
+  const read = async (date = today) => (await as.get(`/api/schedules/${date}`)).body.data.slots;
+  const find = async (title) => (await read()).find((s) => s.title === title);
+  const tasks = async () => (await as.get('/api/tasks')).body.data.tasks.map((t) => t.title);
+  const finishFocus = (slotId, extra = {}) =>
+    as.post('/api/analytics/focus-session').send({
+      client_id: 'session-0001', date: today, start_time: '09:00', end_time: '09:25', title: 'Report',
+      target_minutes: 25, actual_minutes: 25, duration_minutes: 25, schedule_task: slotId, ...extra,
+    });
+
+  it('it keeps its id and creation time, a new slot gets its own id, and two slots can swap times', async () => {
+    const [report, lunch] = await read();
+    const swapped = [
+      { ...report, slot_start_time: '12:00', slot_end_time: '13:00' },
+      { ...lunch, slot_start_time: '09:00', slot_end_time: '10:00' },
+      slot('Gym', '18:00', '19:00'),
+    ];
+    const answer = (await save(swapped)).body.data.slots;
+    const after = await read();
+    expect(after.map((s) => s.title)).toEqual(['Lunch', 'Report', 'Gym']);
+    expect(after.slice(0, 2).map((s) => [s.id, s.createdAt])).toEqual([[lunch.id, lunch.createdAt], [report.id, report.createdAt]]);
+    expect([report.id, lunch.id]).not.toContain(after[2].id);
+    expect(answer.map((s) => s.id).sort()).toEqual(after.map((s) => s.id).sort()); // the editor gets the same ids back
+  });
+
+  it('a focus session completes its slot after the day was saved and the slot was moved', async () => {
+    const report = await find('Report');
+    const rows = (await read()).map((s) => (s.id === report.id ? { ...s, slot_start_time: '10:00', slot_end_time: '11:00' } : s));
+    await save([...rows, slot('Gym', '18:00', '19:00')]);
+    expect((await finishFocus(report.id)).status).toBe(201);
+    expect(await find('Report')).toMatchObject({ status: 'completed', actual_duration_minutes: 25, slot_start_time: '10:00' });
+    expect(await tasks()).toEqual([]); // no second copy of the same work
+  });
+
+  it('when the slot was really deleted, the work is still kept as a task', async () => {
+    const report = await find('Report');
+    await save((await read()).filter((s) => s.id !== report.id));
+    expect((await finishFocus(report.id)).status).toBe(201);
+    expect(await tasks()).toEqual(['Report']);
+  });
+
+  it('a completed slot keeps its completion time, and a changed status changes it', async () => {
+    const report = await find('Report');
+    const then = '2026-12-01T09:55:00.000Z';
+    await as.patch(`/api/schedules/tasks/${report.id}/status`).send({ status: 'completed' });
+    await ScheduleTask.updateOne({ _id: report.id }, { completed_at: new Date(then) });
+
+    await save(await read());
+    expect((await find('Report')).completed_at).toBe(then);
+
+    const flip = { Report: 'pending', Lunch: 'completed' };
+    await save((await read()).map((s) => ({ ...s, status: flip[s.title] })));
+    expect((await find('Report')).completed_at).toBeNull();
+    expect(Date.now() - new Date((await find('Lunch')).completed_at)).toBeLessThan(60_000);
+  });
+
+  it('a session that ends while the editor is open is not undone by saving: fields left out keep their value', async () => {
+    const open = await read(); // the editor opens: everything is pending
+    await finishFocus(open[0].id);
+    // The editor sends no status and no minutes for a slot that exists (client: slotForSave).
+    const sent = open.map(({ status: _s, actual_duration_minutes: _a, ...rest }) => ({ ...rest, title: `${rest.title}!` }));
+    expect((await save(sent)).status).toBe(200);
+    expect(await find('Report!')).toMatchObject({ status: 'completed', actual_duration_minutes: 25 });
+    expect((await find('Report!')).completed_at).not.toBeNull();
+    expect((await find('Lunch!')).status).toBe('pending');
+  });
+
+  it("an id that is not this user's slot on this day is ignored, and that other slot is not touched", async () => {
+    const other = await makeUser('Other User');
+    await other.as.put(`/api/schedules/${today}`).send({ slots: [slot('Private', '08:00', '09:00', { description: 'secret' })] });
+    const theirs = (await other.as.get(`/api/schedules/${today}`)).body.data.slots[0];
+    await save([slot('Tomorrow', '08:00', '09:00')], '2027-03-01');
+    const [anotherDay] = await read('2027-03-01');
+    const mine = await find('Report');
+
+    const res = await save([
+      slot('A', '01:00', '02:00', { id: theirs.id }),
+      slot('B', '02:00', '03:00', { id: anotherDay.id }),
+      slot('C', '03:00', '04:00', { id: '5f8d0d55b54764421b7156c9' }),
+      slot('D', '04:00', '05:00', { id: mine.id }),
+      slot('E', '05:00', '06:00', { id: mine.id }), // the same id again
+    ]);
+    expect(res.status).toBe(200);
+    const after = await read();
+    expect(after.map((s) => s.title)).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(after[3].id).toBe(mine.id);
+    const taken = [theirs.id, anotherDay.id, '5f8d0d55b54764421b7156c9', mine.id];
+    for (const i of [0, 1, 2, 4]) expect(taken).not.toContain(after[i].id);
+    expect(JSON.stringify(after)).not.toContain('secret');
+
+    expect((await other.as.get(`/api/schedules/${today}`)).body.data.slots).toEqual([theirs]);
+    expect(await read('2027-03-01')).toEqual([anotherDay]);
+  });
+
+  it.each([[['5f8d0d55b54764421b7156c9']], [{ $gt: '' }], ['abc'], [5]])('a bad id (%j) is refused and the day is unchanged', async (id) => {
+    const before = await read();
+    const res = await save([slot('Bad', '09:00', '10:00', { id })]);
+    expect(res.status).toBe(400);
+    expect(await read()).toEqual(before);
   });
 });

@@ -44,6 +44,7 @@ const normalizeSlots = (slots) => {
 
     return {
       ...pick(slot, SLOT_FIELDS),
+      id: slot?.id, // only replaceDay uses it, to see which slot of the day this is (BUG-007)
       slot_start_time: start,
       slot_end_time: end,
       // The slot's length is always calculated, so it can never disagree with the times.
@@ -66,8 +67,25 @@ const normalizeSlots = (slots) => {
   return clean;
 };
 
+const completedAtFor = (status) => (status === 'completed' ? new Date() : null);
+
+// A sent slot with the id of a slot in this day IS that slot (BUG-007). It keeps its id, because the
+// focus timer, another tab and the reminders remember it. A field the request leaves out keeps its
+// stored value, and completed_at changes only when the status changes.
+const keepSlot = (old, sent) => {
+  const merged = { ...pick(old, SLOT_FIELDS), ...sent };
+  const sameStatus = merged.status === old.status;
+  return {
+    ...merged,
+    _id: old._id,
+    createdAt: old.createdAt,
+    completed_at: sameStatus ? old.completed_at : completedAtFor(merged.status),
+  };
+};
+
 // Replaces one day's slots. The order is the whole point:
 // 1. normalizeSlots checks the times and overlaps, and throws before any write.
+//    A slot that was in the day already stays the SAME slot: see keepSlot above.
 // 2. Every slot is turned into a document and checked against ALL the schema rules (types,
 //    lengths, lists), still before any write.
 // 3. Only when the whole day is good: delete the old day and insert the new one.
@@ -78,15 +96,20 @@ const normalizeSlots = (slots) => {
 const replaceDay = async (userId, date, slots) => {
   const clean = normalizeSlots(slots);
 
-  const docs = clean.map(
-    (slot) =>
-      new ScheduleTask({
-        ...slot,
-        user: userId, // the owner comes from the token, never from the body
-        scheduled_date: date,
-        completed_at: slot.status === 'completed' ? new Date() : null,
-      }),
-  );
+  // The slots this user has on this day, by id. A sent id is only looked up HERE, never in the
+  // database, so an id of another user or another day finds nothing and the slot is simply new.
+  const oldSlots = await ScheduleTask.find({ user: userId, scheduled_date: date }).lean();
+  const oldById = new Map(oldSlots.map((slot) => [String(slot._id), slot]));
+
+  const docs = clean.map(({ id, ...slot }) => {
+    const old = oldById.get(id);
+    oldById.delete(id); // the same id sent twice: only the first one is that slot
+    return new ScheduleTask({
+      ...(old ? keepSlot(old, slot) : { ...slot, completed_at: completedAtFor(slot.status) }),
+      user: userId, // the owner comes from the token, never from the body
+      scheduled_date: date,
+    });
+  });
   // validate() throws Mongoose's ValidationError, which the error handler turns into a 400.
   await Promise.all(docs.map((doc) => doc.validate()));
 
