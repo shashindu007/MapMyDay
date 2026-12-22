@@ -8,7 +8,7 @@ import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { useTasks } from '../context/TaskContext';
 import { todayIn, wallTime } from '../utils/dates';
-import { bucketDayItems, normalizeDayItem, summarizeDay } from '../utils/dayItems';
+import { bucketDayItems, normalizeDayItem, routineItemsWithoutSlot, summarizeDay } from '../utils/dayItems';
 
 const TICK_MS = 30 * 1000;
 
@@ -56,15 +56,13 @@ export default function useTodayItems() {
     return () => clearInterval(timer);
   }, [user.timezone]);
 
-  // The join: slots + today's free tasks + routine items that got no slot, in ONE shape.
+  // The join: slots + today's free tasks + routine items that never got a slot, in ONE shape.
   const items = useMemo(() => {
     const slots = (scheduleByDate[today] ?? []).map((slot) => normalizeDayItem('slot', slot));
     const freeTasks = tasks
       .filter((task) => task.scheduled_date === today)
       .map((task) => normalizeDayItem('task', task));
-    const routineItems = (instancesByDate[today] ?? []).flatMap((instance) =>
-      instance.items.filter((item) => !item.scheduled_task).map((item) => normalizeDayItem('routine-item', item, instance)),
-    );
+    const routineItems = routineItemsWithoutSlot(instancesByDate[today] ?? []);
     return [...slots, ...freeTasks, ...routineItems];
   }, [scheduleByDate, instancesByDate, tasks, today]);
 

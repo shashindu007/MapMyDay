@@ -1,5 +1,5 @@
 // MapMyDay · client/src/utils/dayItems.js
-// normalizeDayItem, bucketDayItems, summarizeDay. Pure functions.
+// normalizeDayItem, routineItemsWithoutSlot, bucketDayItems, summarizeDay. Pure functions.
 // Step 3.7 · Week 3 · docs/FILE-STRUCTURE.md
 
 // Pure functions: no React, no network, no clock of their own. The caller hands in the items
@@ -58,6 +58,16 @@ export const normalizeDayItem = (kind, record, instance) => {
     endMinutes: record.end_time ? toMin(record.end_time) : null,
   };
 };
+
+// The routine items the Today page must list itself: those that never got a slot (no times, or
+// their time was taken). An item WITH a slot is already shown as that slot. An item that HAD one
+// (slot_placed) and has none now was deleted from the day by the user: it stays hidden (BUG-003).
+export const routineItemsWithoutSlot = (instances) =>
+  instances.flatMap((instance) =>
+    instance.items
+      .filter((item) => !item.scheduled_task && !item.slot_placed)
+      .map((item) => normalizeDayItem('routine-item', item, instance)),
+  );
 
 // 'skipped' is the routine word, 'missed' and 'cancelled' are the slot words for "did not happen".
 const isMissed = (item) => item.status === 'missed' || item.status === 'cancelled' || item.status === 'skipped';

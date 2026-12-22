@@ -24,6 +24,9 @@ const instanceItemSchema = new mongoose.Schema(
     status: { type: String, enum: ITEM_STATUSES, default: 'pending' },
     // The slot this item became in the day's schedule (only items with times get one).
     scheduled_task: { type: mongoose.Schema.Types.ObjectId, ref: 'ScheduleTask', default: null },
+    // true once the item has had a slot. With no slot now, it means the user deleted that slot,
+    // so the item is not placed again and the Today page hides it (BUG-003).
+    slot_placed: { type: Boolean, default: false },
     completed_at: { type: Date, default: null },
   },
   { _id: false },

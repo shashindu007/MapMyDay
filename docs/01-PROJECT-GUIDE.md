@@ -371,7 +371,7 @@ The copy of a routine for one day.
 | template | ObjectId | which routine |
 | date | String | `YYYY-MM-DD` |
 | name, color, icon | | copied from the template |
-| items | Array | template item fields plus `status` (`pending`, `in_progress`, `completed`, `skipped`), `scheduled_task`, `completed_at` |
+| items | Array | template item fields plus `status` (`pending`, `in_progress`, `completed`, `skipped`), `scheduled_task`, `slot_placed`, `completed_at` |
 
 Unique index: `{ user, template, date }` — one copy per routine per day.
 
@@ -1061,7 +1061,9 @@ await RoutineInstance.updateOne(
 
 **Your task:** build slots from instance items (skip any that would overlap an existing slot). Store the slot's id on the item. When a status changes, update the partner.
 
-**Check:** skip a routine item; its slot shows `missed`. Complete the slot; the item shows `completed`.
+**Check:** skip a routine item; its slot shows `missed`. Complete the slot; the item shows `completed`. Delete a routine slot and open the day again; it stays deleted, and the next day still has it.
+
+**Watch out:** "no slot" can mean "never placed" or "the user deleted it". `slot_placed` tells them apart. Saving a day gives every slot a new id, so look for the slot by its routine link before you decide it was deleted.
 
 **Watch out:** always look up the instance with the user in the query. The old project updated routine items by id alone.
 

@@ -3,7 +3,7 @@
 // Step 5.7 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { RAW_ERROR_TEXT, makeUser, startDb, stopDb } from './helpers.js';
+import { RAW_ERROR_TEXT, makeUser, model, startDb, stopDb } from './helpers.js';
 
 const DAY = '2026-12-02';
 let me;
@@ -162,5 +162,108 @@ describe('routines and the schedule stay in step', () => {
     await me.as.patch(`/api/schedules/tasks/${(await readDay(date))[0].id}/status`).send({ status: 'completed' });
     fresh = (await me.as.get(`/api/routines/daily/${date}`)).body.data.instances[0];
     expect(fresh.items[0].status).toBe('completed');
+  });
+});
+
+// docs/bugs/BUG-003-deleted-routine-slot-returns.md
+describe('a deleted routine slot stays deleted for that day (BUG-003)', () => {
+  const date = '2026-12-15';
+  const nextDay = '2026-12-16';
+  let as;
+
+  // A new user each time, with one routine of two timed items.
+  beforeEach(async () => {
+    ({ as } = await makeUser());
+    await as.post('/api/routines').send({
+      name: 'Morning',
+      items: [
+        { title: 'Walk', start_time: '06:00', end_time: '07:00' },
+        { title: 'Read', start_time: '07:00', end_time: '07:30' },
+      ],
+    });
+  });
+
+  // Opening a day loads its routines first, as the Today page does.
+  const openDay = async (day = date) => (await as.get(`/api/routines/daily/${day}`)).body.data.instances[0];
+  const slotsOf = async (day = date) => (await as.get(`/api/schedules/${day}`)).body.data.slots;
+  const titles = async (day = date) => (await slotsOf(day)).map((s) => s.title);
+  const itemOf = (instance, title) => instance.items.find((item) => item.title === title);
+  // What the schedule editor sends: every field of the slots it keeps.
+  const saveAs = async (slots) => expect((await as.put(`/api/schedules/${date}`).send({ slots })).status).toBe(200);
+
+  it('after deleting one slot, however often the day is opened, and other days stay normal', async () => {
+    await openDay();
+    const walk = (await slotsOf()).find((s) => s.title === 'Walk');
+    await as.delete(`/api/schedules/tasks/${walk.id}`);
+
+    await openDay();
+    const instance = await openDay();
+    expect(await titles()).toEqual(['Read']);
+    // This pair tells the Today page to hide the item: placed once, and no slot now.
+    expect(itemOf(instance, 'Walk')).toMatchObject({ slot_placed: true, scheduled_task: null, status: 'pending' });
+
+    await openDay(nextDay);
+    expect(await titles(nextDay)).toEqual(['Walk', 'Read']);
+  });
+
+  it('after saving the day without it, while the slots that were kept stay linked', async () => {
+    await openDay();
+    await saveAs((await slotsOf()).filter((s) => s.title !== 'Walk'));
+
+    const instance = await openDay();
+    expect(await titles()).toEqual(['Read']);
+    const [read] = await slotsOf();
+    expect(itemOf(instance, 'Read').scheduled_task).toBe(read.id); // a saved day gives every slot a new id
+  });
+
+  it('after saving an empty day', async () => {
+    await openDay();
+    await saveAs([]);
+    await openDay();
+    expect(await titles()).toEqual([]);
+  });
+
+  it('after clearing the day', async () => {
+    await openDay();
+    expect((await as.delete(`/api/schedules/${date}`)).status).toBe(200);
+    await openDay();
+    expect(await titles()).toEqual([]);
+  });
+
+  it('but a day saved with its routine slots, moved ones too, neither loses nor doubles them', async () => {
+    await openDay();
+    const slots = await slotsOf();
+    await saveAs(slots.map((s) => (s.title === 'Walk' ? { ...s, slot_start_time: '18:00', slot_end_time: '19:00' } : s)));
+
+    const instance = await openDay();
+    expect(await titles()).toEqual(['Read', 'Walk']);
+    const walk = (await slotsOf())[1];
+
+    // The link still works both ways.
+    await as.patch(`/api/schedules/tasks/${walk.id}/status`).send({ status: 'completed' });
+    expect(itemOf(await openDay(), 'Walk').status).toBe('completed');
+    await as.patch(`/api/routines/instances/${instance.id}/items/${itemOf(instance, 'Walk').id}/complete`).send({ status: 'skipped' });
+    expect((await slotsOf())[1].status).toBe('missed');
+  });
+
+  it('and an item that never got a slot is still placed when its time becomes free', async () => {
+    await saveAs([slot('Meeting', '06:30', '06:45')]);
+    const blocked = itemOf(await openDay(), 'Walk');
+    expect(blocked).toMatchObject({ slot_placed: false, scheduled_task: null });
+    expect(await titles()).toEqual(['Meeting', 'Read']);
+
+    const meeting = (await slotsOf())[0];
+    await as.delete(`/api/schedules/tasks/${meeting.id}`);
+    await openDay();
+    expect(await titles()).toEqual(['Walk', 'Read']);
+  });
+
+  it('also on a day saved before this fix, which has a link but no slot_placed', async () => {
+    const instance = await openDay();
+    await model('RoutineInstance').collection.updateMany({}, { $unset: { 'items.$[].slot_placed': '' } });
+    await as.delete(`/api/schedules/tasks/${itemOf(instance, 'Walk').scheduled_task}`);
+    await openDay();
+    await openDay();
+    expect(await titles()).toEqual(['Read']);
   });
 });

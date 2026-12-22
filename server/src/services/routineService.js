@@ -41,12 +41,14 @@ const buildItems = (template) =>
     order: item.order,
     status: 'pending',
     scheduled_task: null,
+    slot_placed: false,
     completed_at: null,
   }));
 
 // Step 3.6: an instance item WITH times becomes a slot in the day's schedule, unless a slot
 // is already there. The slot remembers the item (routine_item_id) and the item remembers
 // the slot (scheduled_task), so each side can tell the other about a status change.
+// Each item gets a slot at most ONCE per day: a slot the user deleted stays deleted (BUG-003).
 const placeItemsInSchedule = async (userId, date, instances) => {
   // One read of the day; kept up to date in memory as slots are added.
   const daySlots = await ScheduleTask.find({ user: userId, scheduled_date: date });
@@ -56,17 +58,25 @@ const placeItemsInSchedule = async (userId, date, instances) => {
     for (const item of instance.items) {
       if (!item.start_time || !item.end_time) continue;
 
-      // The slot this item pointed to can be gone (the day was cleared or replaced).
-      // Forget the stale link, so the item can be placed again below.
-      if (item.scheduled_task && !daySlots.some((s) => String(s._id) === String(item.scheduled_task))) {
-        item.scheduled_task = null;
-        changed = true;
+      // 1. Is its slot in the day? The link is enough when the id still exists. Otherwise look for
+      // the slot that remembers this item: saving a day gives every slot a NEW id, and an earlier
+      // request may have crashed between creating the slot and linking it.
+      let slot =
+        daySlots.find((s) => String(s._id) === String(item.scheduled_task)) ??
+        daySlots.find((s) => s.routine_item_id === item.id && String(s.routine_instance) === String(instance._id));
+
+      // 2. No slot, but it had one: the user deleted it (or cleared the day). Leave it deleted.
+      // Days saved before slot_placed existed have only the old link, which says the same.
+      if (!slot && (item.slot_placed || item.scheduled_task)) {
+        if (item.scheduled_task || !item.slot_placed) {
+          item.scheduled_task = null;
+          item.slot_placed = true;
+          changed = true;
+        }
+        continue;
       }
-      if (item.scheduled_task) continue;
 
-      // Already placed by an earlier request that crashed before linking? Reuse it.
-      let slot = daySlots.find((s) => s.routine_item_id === item.id && String(s.routine_instance) === String(instance._id));
-
+      // 3. It never had a slot: place it now, if its time is free.
       if (!slot) {
         const mine = { start: item.start_time, end: item.end_time };
         // The schedule wins: an item that would overlap an existing slot is simply not placed.
@@ -96,8 +106,11 @@ const placeItemsInSchedule = async (userId, date, instances) => {
           if (!slot) continue;
         }
       }
-      item.scheduled_task = slot._id;
-      changed = true;
+      if (String(item.scheduled_task) !== String(slot._id) || !item.slot_placed) {
+        item.scheduled_task = slot._id;
+        item.slot_placed = true;
+        changed = true;
+      }
     }
     if (changed) await instance.save();
   }
