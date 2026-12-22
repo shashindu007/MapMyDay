@@ -13,7 +13,7 @@
 |---|---|---|---|
 | [BUG-001](BUG-001-server-freeze.md) | 🔴 Critical | One analytics request with the date `9999-12-31` freezes the whole server | Fixed in PR #43 |
 | [BUG-002](BUG-002-shared-rate-limit.md) | 🟠 High | On the live server, all visitors share the same request limits | Code ready, waiting for the live check |
-| [BUG-003](BUG-003-deleted-routine-slot-returns.md) | 🟡 Medium | A deleted routine slot comes back when the day is opened again | Fixed |
+| [BUG-003](BUG-003-deleted-routine-slot-returns.md) | 🟡 Medium | A deleted routine slot comes back when the day is opened again | Fixed in PR #45 |
 | [BUG-004](BUG-004-mixed-day-saves.md) | 🟡 Medium | Two different saves of one day at the same moment get mixed | Open |
 | [BUG-005](BUG-005-package-updates.md) | 🟢 Low | Some npm packages have security warnings | Open |
 | [BUG-006](BUG-006-unclear-double-save-message.md) | 🟢 Low | A double save can show the unclear message "This already exists" | Open |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟡 Medium |
-| **Status** | Fixed |
+| **Status** | Fixed in PR #45 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/services/routineService.js`, lines 60 to 62 (`placeItemsInSchedule`) |
 | **Seen on** | Local server, through the API |
