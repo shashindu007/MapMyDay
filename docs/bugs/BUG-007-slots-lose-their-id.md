@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟡 Medium |
-| **Status** | Fixed |
+| **Status** | Fixed in PR #47 |
 | **Found** | 23 December 2026, while fixing BUG-004 |
 | **Where** | `server/src/services/scheduleService.js` (`replaceDay`) |
 | **Seen on** | Local server, through the API with a temporary test. Not tried in a browser. |

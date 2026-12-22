@@ -17,7 +17,7 @@
 | [BUG-004](BUG-004-mixed-day-saves.md) | 🟡 Medium | Two different saves of one day at the same moment get mixed | Fixed in PR #46 |
 | [BUG-005](BUG-005-package-updates.md) | 🟢 Low | Some npm packages have security warnings | Open |
 | [BUG-006](BUG-006-unclear-double-save-message.md) | 🟢 Low | A double save can show the unclear message "This already exists" | Fixed in PR #46 |
-| [BUG-007](BUG-007-slots-lose-their-id.md) | 🟡 Medium | Saving the day during a focus session leaves its slot open and adds an extra task (found 23 December 2026) | Fixed |
+| [BUG-007](BUG-007-slots-lose-their-id.md) | 🟡 Medium | Saving the day during a focus session leaves its slot open and adds an extra task (found 23 December 2026) | Fixed in PR #47 |
 
 When a bug is fixed, change its status to `Fixed` here and in its own file, and add the pull request number.
 
