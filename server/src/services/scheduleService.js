@@ -72,6 +72,7 @@ const normalizeSlots = (slots) => {
 //    lengths, lists), still before any write.
 // 3. Only when the whole day is good: delete the old day and insert the new one.
 // The old project deleted first and checked after, so a bad save erased the day. This cannot.
+// Two saves at once could still mix in step 3, so the controller runs them one by one (utils/inTurn.js).
 // (Step 5.6 added step 2: before it, a slot with actual_duration_minutes: [5] passed step 1,
 // the old day was deleted, and THEN the insert failed, leaving the day empty.)
 const replaceDay = async (userId, date, slots) => {

@@ -2,7 +2,7 @@
 // The day's schedule: saving a whole day, and above all that a bad save never erases the day.
 // Step 5.7 · Week 5 · docs/FILE-STRUCTURE.md
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { RAW_ERROR_TEXT, makeUser, model, startDb, stopDb } from './helpers.js';
 
 const DAY = '2026-12-02';
@@ -265,5 +265,103 @@ describe('a deleted routine slot stays deleted for that day (BUG-003)', () => {
     await openDay();
     await openDay();
     expect(await titles()).toEqual(['Read']);
+  });
+});
+
+// docs/bugs/BUG-004-mixed-day-saves.md. Timing differs each time, so these run 20 times, or wait for
+// the exact moment with slowDown().
+describe('requests for one day at the same moment (BUG-004)', () => {
+  const TIMES = 20;
+  let as;
+  beforeEach(async () => {
+    ({ as } = await makeUser());
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  // The risky moment in the middle of a request is very short on a fast PC, so a test could pass by
+  // luck. This makes one database step 60 ms slower, and says when a request has reached it:
+  //   const reached = slowDown(ScheduleTask, 'insertMany');
+  //   const saving = save(...).then((r) => r);  // .then: supertest sends nothing before it
+  //   await reached();                          // now the old day is deleted, the new one not yet added
+  const slowDown = (object, method) => {
+    const original = object[method];
+    let calls = 0;
+    let seen = 0;
+    vi.spyOn(object, method).mockImplementation(async function slow(...args) {
+      calls += 1;
+      await new Promise((resolve) => { setTimeout(resolve, 60); });
+      return original.apply(this, args);
+    });
+    return async () => {
+      await vi.waitFor(() => { if (calls === seen) throw new Error(`${method} was not reached`); }, { interval: 2, timeout: 5000 });
+      seen = calls;
+    };
+  };
+  const ScheduleTask = model('ScheduleTask');
+
+  const dayOf = (i) => `2027-01-${String(i + 1).padStart(2, '0')}`;
+  const save = (date, slots) => as.put(`/api/schedules/${date}`).send({ slots });
+  const read = async (date) => (await as.get(`/api/schedules/${date}`)).body.data.slots;
+  const titles = (slots) => slots.map((s) => s.title).join('+');
+  const expectNoOverlap = (slots) => {
+    for (let i = 1; i < slots.length; i++) expect(slots[i].slot_start_time >= slots[i - 1].slot_end_time).toBe(true);
+  };
+
+  const PHONE = [slot('Study', '09:00', '10:00'), slot('Lunch', '12:00', '13:00')];
+  const PC = [slot('Gym', '09:30', '10:30'), slot('Nap', '12:30', '13:30')];
+
+  it('two different saves leave one complete version', async () => {
+    for (let i = 0; i < TIMES; i++) {
+      const answers = await Promise.all([save(dayOf(i), PHONE), save(dayOf(i), PC)]);
+      expect(answers.map((r) => r.status)).toEqual([200, 200]);
+      expect(['Study+Lunch', 'Gym+Nap']).toContain(titles(await read(dayOf(i))));
+    }
+  });
+
+  it('two identical saves both work (BUG-006)', async () => {
+    for (let i = 0; i < TIMES; i++) {
+      const answers = await Promise.all([save(dayOf(i), PHONE), save(dayOf(i), PHONE)]);
+      expect(answers.map((r) => r.body.message ?? r.status)).toEqual([200, 200]);
+      expect(titles(await read(dayOf(i)))).toBe('Study+Lunch');
+    }
+  });
+
+  it('a read during a save shows the old day or the new day, never an empty or half one', async () => {
+    await save(DAY, PHONE);
+    const reached = slowDown(ScheduleTask, 'insertMany');
+    const saving = save(DAY, PC).then((r) => r);
+    await reached();
+    expect(['Study+Lunch', 'Gym+Nap']).toContain(titles(await read(DAY)));
+    expect((await saving).status).toBe(200);
+  });
+
+  it('two slots moved into the same free time: only one gets it', async () => {
+    for (let i = 0; i < TIMES; i++) {
+      const [a, b] = (await save(dayOf(i), [slot('A', '06:00', '07:00'), slot('B', '20:00', '21:00')])).body.data.slots;
+      const move = (s, start, end) => as.patch(`/api/schedules/tasks/${s.id}`).send({ slot_start_time: start, slot_end_time: end });
+      const answers = await Promise.all([move(a, '12:00', '13:00'), move(b, '12:30', '13:30')]);
+      expect(answers.map((r) => r.status).sort()).toEqual([200, 400]);
+      expectNoOverlap(await read(dayOf(i)));
+    }
+  });
+
+  it('a save and a slot move never overlap, and the move is a clean yes or no', async () => {
+    const [study] = (await save(DAY, PHONE)).body.data.slots;
+    const reached = slowDown(ScheduleTask.prototype, 'save');
+    const moving = as.patch(`/api/schedules/tasks/${study.id}`).send({ slot_start_time: '10:00', slot_end_time: '11:00' }).then((r) => r);
+    await reached(); // the move has checked the day and is about to write
+    expect((await save(DAY, PC)).status).toBe(200);
+    expect((await moving).status).toBe(200);
+    expect(titles(await read(DAY))).toBe('Gym+Nap');
+  });
+
+  it('a save while the day is opened for the first time does not overlap its routine', async () => {
+    await as.post('/api/routines').send({ name: 'Morning', items: [{ title: 'Walk', start_time: '09:00', end_time: '10:00' }] });
+    const reached = slowDown(ScheduleTask, 'insertMany');
+    const saving = save(DAY, PC).then((r) => r);
+    await reached();
+    expect((await as.get(`/api/routines/daily/${DAY}`)).status).toBe(200);
+    expect((await saving).status).toBe(200);
+    expect(titles(await read(DAY))).toBe('Gym+Nap');
   });
 });

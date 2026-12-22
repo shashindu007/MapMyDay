@@ -245,3 +245,47 @@ describe('slot and routine statuses (Step 3.6)', () => {
     expect(itemStatusForSlot('in_progress')).toBe('in_progress');
   });
 });
+
+describe('one user, one request at a time (BUG-004)', () => {
+  const { inTurn, waitingUsers } = load('../src/utils/inTurn');
+  const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+  it("runs a user's jobs in order, each after the one before has ended", async () => {
+    const log = [];
+    const job = (name, ms) => async () => {
+      log.push(`${name} starts`);
+      await pause(ms);
+      log.push(`${name} ends`);
+      return name;
+    };
+    expect(await Promise.all([inTurn('u1', job('a', 20)), inTurn('u1', job('b', 1))])).toEqual(['a', 'b']);
+    expect(log).toEqual(['a starts', 'a ends', 'b starts', 'b ends']);
+  });
+
+  it('a job that fails gives its own error and does not block the next one', async () => {
+    const bad = inTurn('u1', async () => { throw new Error('bad'); });
+    const alsoBad = inTurn('u1', () => { throw new Error('at once'); });
+    const good = inTurn('u1', async () => 'good');
+    await expect(bad).rejects.toThrow('bad');
+    await expect(alsoBad).rejects.toThrow('at once');
+    expect(await good).toBe('good');
+  });
+
+  it('another user does not wait', async () => {
+    let finish;
+    const slow = inTurn('u1', () => new Promise((resolve) => { finish = resolve; }));
+    expect(await inTurn('u2', async () => 'done')).toBe('done'); // while u1 is still busy
+    finish();
+    await slow;
+  });
+
+  it('a job that asks for its own turn again does not wait for itself', async () => {
+    expect(await inTurn('u1', () => inTurn('u1', async () => 'inside'))).toBe('inside');
+  });
+
+  it('forgets a user when nothing is waiting, so memory does not grow', async () => {
+    await inTurn('u1', async () => {});
+    await pause(5);
+    expect(waitingUsers()).toBe(0);
+  });
+});

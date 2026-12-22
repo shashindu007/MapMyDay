@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟢 Low |
-| **Status** | Open |
+| **Status** | Fixed in PR #46 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/middleware/errorHandler.js`, line 23 (`duplicateError`) |
 | **Seen on** | Local server, through the API |
@@ -28,7 +28,11 @@ Both saves add the same slots, and the database refuses the second set. The erro
 
 Fix [BUG-004](BUG-004-mixed-day-saves.md) first. When only one save runs at a time, this error should no longer happen. Then check that the message is also clear for any other way to reach it.
 
+## Fix
+
+The queue from [BUG-004](BUG-004-mixed-day-saves.md) runs the two saves one after the other, so both work. The error handler also knows this kind of error now: it reads the field from the index name and answers "Another slot already starts at this time".
+
 ## Done when
 
-- [ ] Saving the same day twice at once gives two successful answers.
-- [ ] No schedule error shows "This already exists".
+- [x] Saving the same day twice at once gives two successful answers.
+- [x] No schedule error shows "This already exists".

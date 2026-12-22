@@ -18,8 +18,16 @@ const DUPLICATE_MESSAGES = {
   category: 'This category already has a budget for this month',
 };
 
+// insertMany (several documents at once) gives no keyValue, only a text with the index name in it:
+// "... index: user_1_scheduled_date_1_slot_start_time_1 dup key: ...". The name ends with the same
+// last field (BUG-006).
+const fieldFromIndexName = (message = '') => {
+  const index = / index: (\S+) /.exec(message)?.[1] ?? '';
+  return Object.keys(DUPLICATE_MESSAGES).find((field) => index.endsWith(`_${field}_1`));
+};
+
 const duplicateError = (err) => {
-  const field = Object.keys(err.keyValue || err.keyPattern || {}).at(-1);
+  const field = Object.keys(err.keyValue || err.keyPattern || {}).at(-1) ?? fieldFromIndexName(err.message);
   return new AppError(400, DUPLICATE_MESSAGES[field] || 'This already exists');
 };
 

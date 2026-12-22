@@ -9,6 +9,7 @@ const ScheduleTask = require('../models/ScheduleTask');
 const AppError = require('../utils/AppError');
 const { ensureDailyInstances, syncSlotFromItem } = require('../services/routineService');
 const { toMinutes, minutesToTime, padTime } = require('../utils/time');
+const { oneAtATime } = require('../utils/inTurn');
 
 const NOT_FOUND = 'Routine not found';
 
@@ -166,8 +167,9 @@ module.exports = {
   createTemplate,
   updateTemplate,
   activateTemplate,
-  deleteTemplate,
-  getDaily,
-  updateInstanceItem,
-  completeInstanceItem,
+  // These read or change slots or a day's routine copy, so they wait their turn (BUG-004).
+  deleteTemplate: oneAtATime(deleteTemplate),
+  getDaily: oneAtATime(getDaily),
+  updateInstanceItem: oneAtATime(updateInstanceItem),
+  completeInstanceItem: oneAtATime(completeInstanceItem),
 };

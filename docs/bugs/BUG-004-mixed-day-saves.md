@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟡 Medium |
-| **Status** | Open |
+| **Status** | Fixed in PR #46 |
 | **QA date** | 18 December 2026 |
 | **Where** | `server/src/services/scheduleService.js`, lines 92 to 94 (`replaceDay`) |
 | **Seen on** | Local server, through the API |
@@ -34,8 +34,23 @@ Let only one save per user and day run at a time. Two options:
 - **A queue inside the server.** Simple, and works with MongoDB on your PC. It is enough while there is only one server, as on Render's free plan.
 - **A database transaction.** Stronger, but both saves must also change one shared record, or they can still mix. Atlas supports transactions. A normal single MongoDB on a PC does not.
 
+## Fix
+
+A small queue inside the server, `server/src/utils/inTurn.js`: one user's schedule requests run one after another. Other users never wait. It is used by all schedule routes, by the routine routes that touch slots, and when a focus session is saved.
+
+**Also found, with a test for each:**
+
+- Moving two slots into the same free time at once gave two overlapping slots.
+- Reading a day in the middle of a save could show an **empty** day. An editor opened then could have saved it. That is why the reads wait too.
+- Moving a slot while the day was saved could answer 500.
+- Opening a day's routines in the middle of a save could add a routine slot on top of a new one.
+
+**Limits:** the last save still wins, without a warning. The queue works inside one running server, as on Render's free plan. Several servers would need a database transaction.
+
+Tests: the BUG-004 blocks in `server/tests/schedule.test.js` and `server/tests/utils.test.js`.
+
 ## Done when
 
-- [ ] Two different saves at the same moment always leave one complete version.
-- [ ] No day can hold overlapping slots after two saves.
-- [ ] A server test sends both saves together.
+- [x] Two different saves at the same moment always leave one complete version.
+- [x] No day can hold overlapping slots after two saves.
+- [x] A server test sends both saves together.

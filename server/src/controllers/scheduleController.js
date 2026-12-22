@@ -8,6 +8,7 @@ const { replaceDay, overlaps, applyStatus } = require('../services/scheduleServi
 const { syncItemFromSlot } = require('../services/routineService');
 const { userToday, addDays } = require('../utils/dates');
 const { toMinutes, padTime } = require('../utils/time');
+const { oneAtATime } = require('../utils/inTurn');
 
 const NOT_FOUND = 'Slot not found';
 const BY_START = { slot_start_time: 1 };
@@ -109,14 +110,16 @@ const clearDay = async (req, res) => {
   res.json({ success: true, data: { deleted: result.deletedCount } });
 };
 
+// One user's schedule requests run one after another (BUG-004). The reads wait too: in the middle
+// of a save the day is empty for a moment, and an editor opened then could save that empty day.
 module.exports = {
-  getDay,
-  getToday,
-  getTomorrow,
-  getRange,
-  saveDay,
-  updateSlot,
-  updateSlotStatus,
-  deleteSlot,
-  clearDay,
+  getDay: oneAtATime(getDay),
+  getToday: oneAtATime(getToday),
+  getTomorrow: oneAtATime(getTomorrow),
+  getRange: oneAtATime(getRange),
+  saveDay: oneAtATime(saveDay),
+  updateSlot: oneAtATime(updateSlot),
+  updateSlotStatus: oneAtATime(updateSlotStatus),
+  deleteSlot: oneAtATime(deleteSlot),
+  clearDay: oneAtATime(clearDay),
 };

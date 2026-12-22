@@ -244,6 +244,23 @@ describe('errors', () => {
   });
 });
 
+// BUG-006: insertMany gives another kind of duplicate error than save(), with no keyValue in it.
+describe('a duplicate among several slots added at once', () => {
+  it('says that another slot starts at this time, and never shows the value', async () => {
+    const ScheduleTask = model('ScheduleTask');
+    const one = () => ({ user: me.user.id, scheduled_date: '2027-02-01', slot_start_time: '09:00', slot_end_time: '10:00', title: 'Secret plan', duration_minutes: 60 });
+    const err = await ScheduleTask.insertMany([one(), one()]).catch((e) => e);
+    expect(err.code).toBe(11000);
+
+    let status;
+    let body;
+    errorHandler(err, {}, { status(s) { status = s; return this; }, json(b) { body = b; } }, () => {});
+    expect(status).toBe(400);
+    expect(body.message).toBe('Another slot already starts at this time');
+    expect(JSON.stringify(body)).not.toMatch(/Secret|2027-02-01|E11000/);
+  });
+});
+
 describe('settings checked when the server starts (config/env.js)', () => {
   const serverDir = fileURLToPath(new URL('..', import.meta.url));
   // A separate Node process loads env.js with these settings. dotenv never overwrites what is set here.
