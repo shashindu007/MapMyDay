@@ -7,7 +7,7 @@
 | **Checked on** | Windows 11, Chrome, all 11 pages, 1440 px and 360 px wide, light and dark |
 | **Result** | The app works, but it has no look of its own, and it often hides the thing the user needs next. |
 | **New design** | **The Course**: your day is a map, tasks are checkpoints, and finishing one punches your card. See [THEME.md](THEME.md). |
-| **Status** | UI-01 to UI-05 are built on the branch `feature/course-theme` and wait for merge. UI-06 to UI-16 are open. |
+| **Status** | UI-01 to UI-05 are done (PR #49). UI-06 to UI-16 are open. |
 
 Everything in this folder is also in one file, for reading or printing: [MapMyDay-UI-Design.pdf](MapMyDay-UI-Design.pdf). It is a copy made on 25 December 2026. The .md files are the ones to keep up to date.
 
@@ -29,7 +29,7 @@ The same day now:
 
 Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower or less clear. **Low** = small.
 
-"Fixed" means fixed on `feature/course-theme`.
+"Fixed" means fixed in PR #49, if nothing else is written.
 
 | # | Problem | HCI rule it breaks | Level | Task | Status |
 |---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 3 | On Today, a focus form with up to 4 fields was above the tasks | Most important thing first | 🟠 High | UI-05 | Fixed |
 | 4 | A red Delete on every card was louder than "Mark done" | Visual hierarchy, error prevention | 🟠 High | UI-03 | Fixed |
 | 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Open |
-| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Open |
+| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed, waiting for merge |
 | 7 | No brand: standard blue and grey, the system font, and a purple lightning icon that matched nothing | Identity | 🟠 High | UI-01, UI-02 | Fixed |
 | 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. Other pages have the new colours, but still their old layout |
 | 9 | Today had 7 equal blue Complete buttons | Visual hierarchy | 🟡 Medium | UI-05 | Fixed |
@@ -64,11 +64,11 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 
 | Task | What | Status |
 |---|---|---|
-| [UI-01](UI-01-colours-and-fonts.md) | Colours, fonts, no white flash | Built, waiting for merge |
-| [UI-02](UI-02-icons-and-logo.md) | Icons, logo, tab icon | Built, waiting for merge |
-| [UI-03](UI-03-buttons-and-messages.md) | Buttons, inputs, dialogs, messages with Undo | Built, waiting for merge |
-| [UI-04](UI-04-navigation.md) | Navigation, page names, start page | Built, waiting for merge |
-| [UI-05](UI-05-today-as-a-course.md) | Today as a course, with the punch card | Built, waiting for merge |
+| [UI-01](UI-01-colours-and-fonts.md) | Colours, fonts, no white flash | Done in PR #49 |
+| [UI-02](UI-02-icons-and-logo.md) | Icons, logo, tab icon | Done in PR #49 |
+| [UI-03](UI-03-buttons-and-messages.md) | Buttons, inputs, dialogs, messages with Undo | Done in PR #49 |
+| [UI-04](UI-04-navigation.md) | Navigation, page names, start page | Done in PR #49 |
+| [UI-05](UI-05-today-as-a-course.md) | Today as a course, with the punch card | Done in PR #49 |
 | [UI-06](UI-06-login-and-register.md) | Login and Register | Open |
 | [UI-07](UI-07-calendar.md) | Calendar | Open |
 | [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
@@ -85,7 +85,7 @@ When a task is merged, change its status here and in its own file, and add the p
 
 ## Suggested order
 
-1. Merge `feature/course-theme`.
+1. ~~Merge `feature/course-theme`.~~ Done.
 2. **BUG-008**, because it hides the user's own tasks. Then UI-09 on the same page.
 3. **UI-11 and UI-12.** They give people a reason to come back.
 4. UI-08, UI-07, UI-06.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on `feature/course-theme`, waiting for merge |
+| **Status** | Done in PR #49 |
 | **Do first** | UI-02 |
 | **Files** | `client/src/components/common/AppShell.jsx`, `client/src/App.jsx`, `Login.jsx`, `Register.jsx`, `Dashboard.jsx`, `Analytics.jsx` |
 

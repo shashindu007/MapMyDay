@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-140 files today. Folders are listed first.
+142 files today. Folders are listed first.
 
 ```text
 MapMyDay/
@@ -107,6 +107,8 @@ MapMyDay/
 |   |       |-- money.js
 |   |       |-- notificationRules.js
 |   |       |-- storage.js
+|   |       |-- taskLists.js
+|   |       |-- taskLists.test.js
 |   |       `-- walletSummary.js
 |   `-- .env.example
 |-- docs/
@@ -397,7 +399,7 @@ MapMyDay/
 | `RoutineContext.jsx` | Routine templates and daily instances. | 3.4, 3.5 | 3 |
 | `ScheduleContext.jsx` | Cache of slots by date: scheduleByDate['2026-10-26']. | 3.3 | 3 |
 | `ScheduleEditorContext.jsx` | openEditor(date) from any page. | 3.3 | 3 |
-| `TaskContext.jsx` | The task list and the functions that change it. | 2.8 | 2 |
+| `TaskContext.jsx` | The task lists (today's, and the Tasks page's) and the functions that change them. | 2.8 | 2 |
 | `ThemeContext.jsx` | Light and dark theme: sets data-theme on <html> and remembers the choice. | 2.2 | 2 |
 | `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. | 2.9, 5.8 | 2, 5 |
 | `WalletContext.jsx` | One month of expenses, budgets and the summary. | 5.3 | 5 |
@@ -492,6 +494,7 @@ MapMyDay/
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
+| `taskLists.js` | Today's tasks and the Tasks page's tasks, and how a change reaches both. Pure functions. | BUG-008 | - |
 | `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4 | 5 |
 
 ### `client/src/styles/`
@@ -754,6 +757,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
+| `client/src/utils/taskLists.test.js` | You | BUG-008 | Tests for the two task lists: a load fills one, a change reaches both |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |
 | `~/.cache/mongodb-binaries/` (outside the project) | mongodb-memory-server | 5.7, 6.1 | The MongoDB copy the tests download on their first run when no MongoDB is installed. npm install never downloads it |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on `feature/course-theme`, waiting for merge |
+| **Status** | Done in PR #49 |
 | **Do first** | - |
 | **Files** | `client/src/styles/tokens.css`, `client/src/styles/base.css`, `client/public/theme.js`, `client/index.html`, `client/vite.config.js`, `client/src/context/ThemeContext.jsx`, `client/src/components/common/ChartCard.jsx` |
 
