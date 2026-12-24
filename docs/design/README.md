@@ -9,6 +9,8 @@
 | **New design** | **The Course**: your day is a map, tasks are checkpoints, and finishing one punches your card. See [THEME.md](THEME.md). |
 | **Status** | UI-01 to UI-05 are built on the branch `feature/course-theme` and wait for merge. UI-06 to UI-16 are open. |
 
+Everything in this folder is also in one file, for reading or printing: [MapMyDay-UI-Design.pdf](MapMyDay-UI-Design.pdf). It is a copy made on 25 December 2026. The .md files are the ones to keep up to date.
+
 ## Before and after
 
 The Today page before:
