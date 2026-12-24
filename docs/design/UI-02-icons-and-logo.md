@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on `feature/course-theme`, waiting for merge |
+| **Status** | Done in PR #49 |
 | **Do first** | UI-01 |
 | **Files** | `client/src/components/common/Icon.jsx`, `client/public/favicon.svg`, `client/src/components/common/NotificationBell.jsx` |
 

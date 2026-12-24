@@ -1,6 +1,6 @@
 // MapMyDay · client/src/hooks/useTodayItems.js
 // Joins slots, tasks and routine items for today into one list.
-// Step 3.7 · Week 3 · docs/FILE-STRUCTURE.md
+// Step 3.7, BUG-008 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -25,7 +25,7 @@ export default function useTodayItems() {
   const today = todayIn(user.timezone);
   const { scheduleByDate, fetchDay, updateSlotStatus } = useSchedule();
   const { instancesByDate, fetchDaily, setItemStatus } = useRoutines();
-  const { tasks, fetchTasks, updateTaskStatus } = useTasks();
+  const { todayTasks, fetchToday, updateTaskStatus } = useTasks();
 
   const [nowMinutes, setNowMinutes] = useState(() => readNowMinutes(user.timezone));
   const [loading, setLoading] = useState(true);
@@ -37,13 +37,13 @@ export default function useTodayItems() {
     setError('');
     try {
       await fetchDaily(today);
-      await Promise.all([fetchDay(today, { force: true }), fetchTasks({ scheduled_date: today })]);
+      await Promise.all([fetchDay(today, { force: true }), fetchToday(today)]);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [fetchDaily, fetchDay, fetchTasks, today]);
+  }, [fetchDaily, fetchDay, fetchToday, today]);
 
   useEffect(() => {
     setLoading(true);
@@ -59,12 +59,13 @@ export default function useTodayItems() {
   // The join: slots + today's free tasks + routine items that never got a slot, in ONE shape.
   const items = useMemo(() => {
     const slots = (scheduleByDate[today] ?? []).map((slot) => normalizeDayItem('slot', slot));
-    const freeTasks = tasks
+    // The filter: a task added for another day is in the list too, and at midnight today changes.
+    const freeTasks = todayTasks
       .filter((task) => task.scheduled_date === today)
       .map((task) => normalizeDayItem('task', task));
     const routineItems = routineItemsWithoutSlot(instancesByDate[today] ?? []);
     return [...slots, ...freeTasks, ...routineItems];
-  }, [scheduleByDate, instancesByDate, tasks, today]);
+  }, [scheduleByDate, instancesByDate, todayTasks, today]);
 
   const buckets = useMemo(() => bucketDayItems(items, nowMinutes), [items, nowMinutes]);
   const summary = useMemo(() => summarizeDay(items, nowMinutes), [items, nowMinutes]);

@@ -18,7 +18,7 @@
 | [BUG-005](BUG-005-package-updates.md) | 🟢 Low | Some npm packages have security warnings | Fixed in PR #48 |
 | [BUG-006](BUG-006-unclear-double-save-message.md) | 🟢 Low | A double save can show the unclear message "This already exists" | Fixed in PR #46 |
 | [BUG-007](BUG-007-slots-lose-their-id.md) | 🟡 Medium | Saving the day during a focus session leaves its slot open and adds an extra task (found 23 December 2026) | Fixed in PR #47 |
-| [BUG-008](BUG-008-tasks-page-shows-only-today.md) | 🟠 High | Opening or refreshing the Tasks page shows only today's tasks (found 24 December 2026) | Open |
+| [BUG-008](BUG-008-tasks-page-shows-only-today.md) | 🟠 High | Opening or refreshing the Tasks page shows only today's tasks (found 24 December 2026) | Fixed, waiting for merge |
 
 When a bug is fixed, change its status to `Fixed` here and in its own file, and add the pull request number.
 

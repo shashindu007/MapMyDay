@@ -1,19 +1,38 @@
 // MapMyDay · client/src/context/TaskContext.jsx
-// The task list and the functions that change it.
-// Step 2.8 · Week 2 · docs/FILE-STRUCTURE.md
+// The task lists (today's, and the Tasks page's) and the functions that change them.
+// Step 2.8, BUG-008 · Week 2 · docs/FILE-STRUCTURE.md
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from 'react';
 import * as tasksApi from '../api/tasks';
+import { NO_TASKS, taskListsReducer } from '../utils/taskLists';
 
 const TaskContext = createContext(null);
 
-// Holds only the raw list from the server. Filtered lists, groups and counts are not kept here:
-// a page calculates them from this list, so they can never disagree with it.
+// The server sends 100 tasks per page, so keep asking until the last page.
+const loadAll = async (filters) => {
+  const all = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const data = await tasksApi.listTasks({ ...filters, page });
+    all.push(...data.tasks);
+    pages = data.pages;
+    page += 1;
+  } while (page <= pages);
+  return all;
+};
+
+// Holds only the raw lists from the server. Filtered lists, groups and counts are not kept here:
+// a page calculates them from these lists, so they can never disagree with them.
+//   tasks:      what the Tasks page asked for with fetchTasks. loading and error belong to it.
+//   todayTasks: today's tasks, for the Today page and the reminders, loaded with fetchToday.
 export function TaskProvider({ children }) {
-  const [tasks, setTasks] = useState([]);
+  const [lists, dispatch] = useReducer(taskListsReducer, NO_TASKS);
   const [loading, setLoading] = useState(true); // true until the first load ends
   const [error, setError] = useState('');
+  // One counter for each list, so a load of one never cancels a load of the other.
   const latestRequest = useRef(0);
+  const latestToday = useRef(0);
 
   // useCallback: the same function on every render, so a page can list it in a useEffect without a loop.
   const fetchTasks = useCallback(async (filters) => {
@@ -22,18 +41,8 @@ export function TaskProvider({ children }) {
     setLoading(true);
     setError('');
     try {
-      // The server sends 100 tasks per page, so keep asking until the last page.
-      const all = [];
-      let page = 1;
-      let pages = 1;
-      do {
-        const data = await tasksApi.listTasks({ ...filters, page });
-        all.push(...data.tasks);
-        pages = data.pages;
-        page += 1;
-      } while (page <= pages);
-
-      if (request === latestRequest.current) setTasks(all);
+      const all = await loadAll(filters);
+      if (request === latestRequest.current) dispatch({ type: 'loaded', list: 'log', tasks: all });
     } catch (err) {
       if (request === latestRequest.current) setError(err.message);
     } finally {
@@ -41,35 +50,51 @@ export function TaskProvider({ children }) {
     }
   }, []);
 
-  // Each change waits for the server, then copies the server's answer into the list.
-  // On an error the list stays as it was, and the caller gets the error to show.
+  // Today's tasks. An error goes to the caller: useTodayItems shows it with the errors of the day's other parts.
+  const fetchToday = useCallback(async (today) => {
+    const request = ++latestToday.current;
+    const all = await loadAll({ scheduled_date: today });
+    if (request === latestToday.current) dispatch({ type: 'loaded', list: 'today', tasks: all });
+  }, []);
+
+  // Each change waits for the server, then copies the server's answer into both lists.
+  // On an error the lists stay as they were, and the caller gets the error to show.
   const createTask = useCallback(async (fields) => {
     const { task } = await tasksApi.createTask(fields);
-    setTasks((current) => [task, ...current]);
+    dispatch({ type: 'added', task });
     return task;
   }, []);
 
   // A task the server made by itself (Step 4.2: a finished ad-hoc focus session). Put it in the
-  // list, or replace it if it is already there (the same answer can arrive twice).
-  const applyTask = useCallback((task) => {
-    setTasks((current) => [task, ...current.filter((t) => t.id !== task.id)]);
-  }, []);
+  // lists, or replace it if it is already there (the same answer can arrive twice).
+  const applyTask = useCallback((task) => dispatch({ type: 'added', task }), []);
 
   const updateTaskStatus = useCallback(async (id, status) => {
     const { task } = await tasksApi.updateTaskStatus(id, status);
-    setTasks((current) => current.map((t) => (t.id === id ? task : t)));
+    dispatch({ type: 'changed', task });
     return task;
   }, []);
 
   const deleteTask = useCallback(async (id) => {
     await tasksApi.deleteTask(id);
-    setTasks((current) => current.filter((t) => t.id !== id));
+    dispatch({ type: 'deleted', id });
   }, []);
 
   // useMemo: a new value object only when something in it changed, so pages do not re-render for nothing.
   const value = useMemo(
-    () => ({ tasks, loading, error, fetchTasks, createTask, applyTask, updateTaskStatus, deleteTask }),
-    [tasks, loading, error, fetchTasks, createTask, applyTask, updateTaskStatus, deleteTask],
+    () => ({
+      tasks: lists.log,
+      todayTasks: lists.today,
+      loading,
+      error,
+      fetchTasks,
+      fetchToday,
+      createTask,
+      applyTask,
+      updateTaskStatus,
+      deleteTask,
+    }),
+    [lists, loading, error, fetchTasks, fetchToday, createTask, applyTask, updateTaskStatus, deleteTask],
   );
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;
 }

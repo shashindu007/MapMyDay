@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on `feature/course-theme`, waiting for merge |
+| **Status** | Done in PR #49 |
 | **Do first** | UI-04 |
 | **Files** | `client/src/pages/Today.jsx`, `client/src/components/course/`, `client/src/utils/course.js`, `client/src/utils/contours.js`, `client/src/styles/course.css`, `client/src/components/focus/FocusPanel.jsx` |
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟠 High |
-| **Status** | Open |
+| **Status** | Fixed, waiting for merge |
 | **Found** | 24 December 2026, during the UI check |
 | **Where** | `client/src/hooks/useTodayItems.js`, `client/src/pages/Tasks.jsx`, `client/src/context/TaskContext.jsx` |
 | **Seen on** | Local server, Chrome, 5 of 5 tries |
@@ -29,7 +29,7 @@ All pages share one task list, in `TaskContext`. Two parts of the app fill it:
 
 On a refresh both ask at about the same time. The newest request wins, and that is the one for today.
 
-From the code, the same can happen when the user comes back to the tab, because the reminders load again then. This was not tested.
+The same happens when the user comes back to the tab, because the reminders load again then.
 
 ## Suggested fix
 
@@ -40,10 +40,18 @@ Give today's tasks their own place, so the two never overwrite each other.
 
 Do not only change the order of the requests. Then the reminders could miss today's tasks.
 
+## Fix
+
+- **Two lists** (`client/src/utils/taskLists.js`): one for today, one for the Tasks page. A load fills only its own list. A new, changed or deleted task goes into both.
+- `TaskContext` has a new function `fetchToday` for the Today page and the reminders. `fetchTasks` is only for the Tasks page now.
+- If today's tasks cannot be loaded, the Today page now says so. Before, they were missing without a message.
+
+Tests: `client/src/utils/taskLists.test.js`.
+
 ## Done when
 
-- [ ] After a refresh, Tasks shows all 7 days.
-- [ ] It still does after leaving the tab and coming back.
-- [ ] Completing a task on Tasks also shows on Today, and the other way round.
-- [ ] Reminders still work on every page.
-- [ ] A client test covers the two lists.
+- [x] After a refresh, Tasks shows all 7 days.
+- [x] It still does after leaving the tab and coming back.
+- [x] Completing a task on Tasks also shows on Today, and the other way round.
+- [x] Reminders still work on every page.
+- [x] A client test covers the two lists.

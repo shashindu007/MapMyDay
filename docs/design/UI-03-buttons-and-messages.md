@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on `feature/course-theme`, waiting for merge |
+| **Status** | Done in PR #49 |
 | **Do first** | UI-01 |
 | **Files** | `client/src/components/common/Button.jsx`, `client/src/context/ToastContext.jsx`, `client/src/styles/base.css`, `client/src/components/schedule/ScheduleEditor.jsx`, `TaskCard.jsx`, `ExpenseList.jsx`, `Routines.jsx` |
 
