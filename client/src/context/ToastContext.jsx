@@ -1,19 +1,22 @@
 // MapMyDay · client/src/context/ToastContext.jsx
-// pushToast(message, tone) and the toast list on screen.
-// Steps 2.9, 5.8 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
+// pushToast(message, tone, action) and the toast list on screen.
+// Steps 2.9, 5.8, UI-03 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import Icon from '../components/common/Icon';
 
 const ToastContext = createContext(null);
 
 // How long a toast stays. An error stays longer: it is more important and often longer to read.
 const SHOW_MS = { success: 4000, info: 4000, error: 8000 };
+// With a button in it (Undo), long enough to read, decide and reach the button.
+const ACTION_MS = 8000;
 
 // A mark in front of each toast, so its kind shows without seeing the border colour (Step 5.8).
 const MARKS = { success: '✓', error: '!', info: 'i' };
 
 export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([]); // [{ id, message, tone }]
+  const [toasts, setToasts] = useState([]); // [{ id, message, tone, action }]
   // Refs, not state: changing them must not draw the screen again.
   const nextId = useRef(1);
   const timers = useRef(new Map()); // toast id -> its timer
@@ -24,17 +27,28 @@ export function ToastProvider({ children }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  // tone: 'success', 'error' or 'info'. Any page can call this through useToast().
-  const pushToast = useCallback(
-    (message, tone = 'info') => {
-      const id = nextId.current++;
-      setToasts((current) => [...current, { id, message, tone }]);
+  // Start (or start again) the time a toast stays.
+  const startTimer = useCallback(
+    ({ id, tone, action }) => {
+      clearTimeout(timers.current.get(id));
       timers.current.set(
         id,
-        setTimeout(() => removeToast(id), SHOW_MS[tone] ?? SHOW_MS.info),
+        setTimeout(() => removeToast(id), action ? ACTION_MS : (SHOW_MS[tone] ?? SHOW_MS.info)),
       );
     },
     [removeToast],
+  );
+
+  // tone: 'success', 'error' or 'info'. Any page can call this through useToast().
+  // action (optional): { label, onClick }, one button inside the toast, like Undo. It is a shortcut:
+  // the toast leaves by itself, so the same thing must also be possible somewhere on the page.
+  const pushToast = useCallback(
+    (message, tone = 'info', action = null) => {
+      const toast = { id: nextId.current++, message, tone, action };
+      setToasts((current) => [...current, toast]);
+      startTimer(toast);
+    },
+    [startTimer],
   );
 
   // If the provider ever leaves the screen, stop every timer that is still waiting.
@@ -52,7 +66,15 @@ export function ToastProvider({ children }) {
           that was already there. "polite" waits until it has finished its current sentence. */}
       <div className="toast-region" aria-live="polite">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`toast toast-${toast.tone}`}>
+          // A toast waits while the pointer or the keyboard focus is on it, so nobody loses the race for Undo.
+          <div
+            key={toast.id}
+            className={`toast toast-${toast.tone}`}
+            onMouseEnter={() => clearTimeout(timers.current.get(toast.id))}
+            onMouseLeave={() => startTimer(toast)}
+            onFocus={() => clearTimeout(timers.current.get(toast.id))}
+            onBlur={() => startTimer(toast)}
+          >
             {/* Step 5.8: the border colour alone told "done" from "problem". The mark shows it to the
                 eye, the hidden word says it aloud ("Error: Could not save"). */}
             <span className="toast-mark" aria-hidden="true">{MARKS[toast.tone] ?? MARKS.info}</span>
@@ -60,9 +82,21 @@ export function ToastProvider({ children }) {
               {toast.tone === 'error' && <span className="visually-hidden">Error: </span>}
               {toast.message}
             </span>
+            {toast.action && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={() => {
+                  removeToast(toast.id);
+                  toast.action.onClick();
+                }}
+              >
+                {toast.action.label}
+              </button>
+            )}
             {/* A message that leaves by itself must also be closable by hand. */}
             <button type="button" className="toast-close" aria-label="Close message" onClick={() => removeToast(toast.id)}>
-              ×
+              <Icon name="close" size={16} />
             </button>
           </div>
         ))}

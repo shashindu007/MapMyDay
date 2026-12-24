@@ -1,11 +1,11 @@
 // MapMyDay · client/src/components/focus/FocusPanel.jsx
 // Timer controls: duration, start, pause, resume, finish. Shows if a finished session is saved.
-// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2, UI-05 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useState } from 'react';
 import { listCategories } from '../../api/categories';
 import { useFocus } from '../../context/FocusContext';
-import { MAX_MINUTES, MIN_MINUTES, PRESET_MINUTES, formatClock, toMinutes } from '../../utils/focusTimer';
+import { MAX_MINUTES, MIN_MINUTES, PRESET_MINUTES, formatClock, slotMinutes, toMinutes } from '../../utils/focusTimer';
 import Button from '../common/Button';
 import ConfirmDialog from '../common/ConfirmDialog';
 import Input from '../common/Input';
@@ -16,8 +16,7 @@ const DEFAULT_MINUTES = 25;
 // (or null). With one, the user can focus on it ("bound"); otherwise the work is free ("ad-hoc").
 function FocusSetup({ currentSlot, nowMinutes, onStart }) {
   const categoryListId = useId();
-  // Focus on the slot for the time it has left, so the timer does not run past the slot's end.
-  const minutesLeftInSlot = currentSlot ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, currentSlot.endMinutes - nowMinutes)) : null;
+  const minutesLeftInSlot = currentSlot ? slotMinutes(currentSlot, nowMinutes) : null;
   const [categories, setCategories] = useState([]);
   const [mode, setMode] = useState(currentSlot ? 'bound' : 'adhoc');
   const [title, setTitle] = useState('');
@@ -88,62 +87,67 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
         </fieldset>
       )}
 
-      <div className="task-form-grid">
+      <div className="focus-form">
         {!bound && (
           <Input
             label="What will you work on?"
-            className="task-form-wide"
             value={title}
             maxLength={200}
             onChange={(e) => setTitle(e.target.value)}
           />
         )}
-        <Input
-          label="Minutes"
-          type="number"
-          inputMode="numeric"
-          min={MIN_MINUTES}
-          max={MAX_MINUTES}
-          step={1}
-          value={minutes}
-          onChange={(e) => setMinutes(e.target.value)}
-        />
-        <Input
-          label="Category (optional)"
-          list={categoryListId}
-          value={category}
-          maxLength={50}
-          placeholder={bound ? currentSlot.category : ''}
-          onChange={(e) => setCategory(e.target.value)}
-        />
-        <datalist id={categoryListId}>
-          {categories.map((c) => (
-            <option key={c.id} value={c.name} />
-          ))}
-        </datalist>
-        <Input
-          label="Goal (optional)"
-          className="task-form-wide"
-          value={goal}
-          maxLength={200}
-          placeholder="What should be finished when the time is up?"
-          onChange={(e) => setGoal(e.target.value)}
-        />
-      </div>
+        {/* Quick choices. They only fill in the Minutes box beside them. */}
+        <div className="focus-length">
+          <Input
+            label="Minutes"
+            type="number"
+            inputMode="numeric"
+            min={MIN_MINUTES}
+            max={MAX_MINUTES}
+            step={1}
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value)}
+          />
+          <div className="focus-presets" role="group" aria-label="Quick durations">
+            {PRESET_MINUTES.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={Number(minutes) === preset ? 'day-pick on' : 'day-pick'}
+                aria-pressed={Number(minutes) === preset}
+                aria-label={`${preset} minutes`}
+                onClick={() => setMinutes(String(preset))}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      {/* Quick choices. They only fill in the Minutes box above. */}
-      <div className="focus-presets" role="group" aria-label="Quick durations">
-        {PRESET_MINUTES.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            className={Number(minutes) === preset ? 'day-pick on' : 'day-pick'}
-            aria-pressed={Number(minutes) === preset}
-            onClick={() => setMinutes(String(preset))}
-          >
-            {preset} min
-          </button>
-        ))}
+        {/* Not needed to start, so folded away. */}
+        <details className="focus-more">
+          <summary>Add a category or a goal</summary>
+          <Input
+            label="Category (optional)"
+            list={categoryListId}
+            value={category}
+            maxLength={50}
+            placeholder={bound ? currentSlot.category : ''}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+          <datalist id={categoryListId}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.name} />
+            ))}
+          </datalist>
+          <Input
+            label="Goal (optional)"
+            value={goal}
+            maxLength={200}
+            placeholder="What should be finished when the time is up?"
+            onChange={(e) => setGoal(e.target.value)}
+          />
+        </details>
       </div>
 
       <div className="task-form-foot">
@@ -197,8 +201,8 @@ export default function FocusPanel({ currentSlot = null, nowMinutes }) {
   const percent = status === 'idle' ? 0 : Math.round((elapsedMs / timer.durationMs) * 100);
 
   return (
-    <section className="card focus-panel" aria-labelledby={headingId}>
-      <h2 id={headingId} className="task-group-title">
+    <section className={`card focus-panel is-${status}`} aria-labelledby={headingId}>
+      <h2 id={headingId} className="panel-title">
         Focus
       </h2>
 
@@ -230,7 +234,7 @@ export default function FocusPanel({ currentSlot = null, nowMinutes }) {
             <Button variant="secondary" onClick={finish}>
               Finish now
             </Button>
-            <Button variant="secondary" onClick={() => setConfirmDiscard(true)}>
+            <Button variant="quiet" onClick={() => setConfirmDiscard(true)}>
               Discard
             </Button>
           </div>

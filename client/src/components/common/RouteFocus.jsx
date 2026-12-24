@@ -10,13 +10,13 @@ import { useLocation } from 'react-router-dom';
 const TITLES = {
   '/login': 'Log in',
   '/register': 'Create your account',
-  '/dashboard': 'Dashboard',
+  '/dashboard': 'Calendar',
   '/today': 'Today',
   '/week': 'Week',
   '/tasks': 'Tasks',
   '/routines': 'Routines',
   '/wallet': 'Wallet',
-  '/analytics': 'Analytics',
+  '/analytics': 'Insights',
   '/focus-metrics': 'Focus metrics',
   '/settings': 'Settings',
 };

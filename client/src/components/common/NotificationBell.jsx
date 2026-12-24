@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from './Icon';
 import { useNotifications } from '../../context/NotificationContext';
 
 const UPCOMING_SHOWN = 5;
@@ -14,12 +15,15 @@ export default function NotificationBell() {
   const { sent, upcoming, prefs } = useNotifications();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const buttonRef = useRef(null);
 
   // The same closing rules as the user menu: Escape, or a click outside.
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
     };
     const onPointerDown = (e) => {
       if (!ref.current?.contains(e.target)) setOpen(false);
@@ -37,9 +41,9 @@ export default function NotificationBell() {
 
   return (
     <div className="shell-bell" ref={ref}>
-      <button type="button" className="shell-user-button shell-bell-button" aria-expanded={open} aria-controls="bell-panel" aria-label={label} onClick={() => setOpen(!open)}>
+      <button ref={buttonRef} type="button" className="shell-user-button shell-bell-button" aria-expanded={open} aria-controls="bell-panel" aria-label={label} onClick={() => setOpen(!open)}>
         {/* The word is for everyone; the count is a small extra, never the only signal. */}
-        <span aria-hidden="true">🔔</span>
+        <Icon name="bell" />
         {sent.length > 0 && <span className="shell-bell-count" aria-hidden="true">{sent.length}</span>}
       </button>
       {open && (

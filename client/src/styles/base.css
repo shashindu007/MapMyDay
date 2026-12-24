@@ -1,6 +1,6 @@
 /* MapMyDay · client/src/styles/base.css */
 /* Page-wide rules that use the tokens. */
-/* Steps 2.2, 5.8 · Weeks 2, 5 · docs/FILE-STRUCTURE.md */
+/* Steps 2.2, 5.8, UI-01 to UI-03 · Weeks 2, 5 · docs/design/THEME.md */
 
 /* Width and height include padding and border, so sizes add up the way you expect. */
 *,
@@ -12,6 +12,7 @@
 html {
   font-family: var(--font-sans);
   line-height: var(--line-height);
+  accent-color: var(--primary); /* ticks and radio dots */
 }
 
 body {
@@ -26,11 +27,15 @@ h1,
 h2,
 h3 {
   margin: 0 0 var(--space-3);
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 h1 {
   font-size: var(--font-size-xl);
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -39,6 +44,7 @@ h2 {
 
 a {
   color: var(--primary);
+  text-underline-offset: 0.2em;
 }
 
 /* A clear outline for keyboard users. A mouse click does not show it. */
@@ -96,13 +102,20 @@ p[tabindex='-1']:focus {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.5rem;
+  min-height: 2.75rem; /* 44 px: a comfortable touch target */
   padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: var(--radius);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s var(--ease-out);
+}
+
+/* The button goes down a little under the finger, like the punch it stands for. */
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
 }
 
 .btn:disabled {
@@ -126,7 +139,8 @@ p[tabindex='-1']:focus {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--border);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .btn-danger {
@@ -136,6 +150,61 @@ p[tabindex='-1']:focus {
 
 .btn-danger:hover:not(:disabled) {
   background: var(--danger-hover);
+}
+
+/* For actions that should be there but not call for attention: Delete, Edit, Reopen.
+   Red is kept for the last step, inside the confirm dialog. */
+.btn-quiet {
+  padding-inline: var(--space-3);
+  background: var(--surface-sunk);
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* ---------- Icons (components/common/Icon.jsx) ---------- */
+
+.icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+
+.icon .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.logo {
+  flex-shrink: 0;
+}
+
+.logo-paper {
+  fill: var(--now);
+}
+
+.logo-route,
+.logo-finish {
+  fill: none;
+  stroke: #a3157f; /* on yellow in both themes, so it stays the dark magenta */
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.logo-finish {
+  fill: var(--now);
+  stroke-width: 4;
+}
+
+.logo-start {
+  fill: var(--on-now);
 }
 
 /* ---------- Input (components/common/Input.jsx) ---------- */
@@ -152,13 +221,18 @@ p[tabindex='-1']:focus {
 }
 
 .field-input {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
+  transition: border-color 0.15s;
+}
+
+.field-input:hover {
+  border-color: var(--primary);
 }
 
 .field-input::placeholder {
@@ -240,17 +314,28 @@ p[tabindex='-1']:focus {
 }
 
 .spinner {
-  width: 2rem;
-  height: 2rem;
-  border: 3px solid var(--border);
-  border-top-color: var(--primary);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid var(--border-strong);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  background: linear-gradient(var(--primary) 50%, var(--border-strong) 50%) center / 5px 70% no-repeat;
+  animation: seek-north 1.6s ease-in-out infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+/* A compass needle that swings and settles, instead of a plain spinning circle. */
+@keyframes seek-north {
+  0%,
+  100% {
+    transform: rotate(-38deg);
+  }
+  30% {
+    transform: rotate(30deg);
+  }
+  60% {
+    transform: rotate(-14deg);
+  }
+  80% {
+    transform: rotate(8deg);
   }
 }
 
@@ -271,17 +356,43 @@ p[tabindex='-1']:focus {
 
 .toast {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-left-width: 4px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
   pointer-events: auto;
+  animation: toast-in 0.28s var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* "Undo" and friends: a real button inside the message. */
+.toast-action {
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: var(--surface-sunk);
 }
 
 .toast-success {
@@ -322,38 +433,39 @@ p[tabindex='-1']:focus {
 }
 
 .toast-close {
+  display: inline-flex;
   flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
   border-radius: var(--radius);
   background: none;
   color: var(--text-muted);
-  font: inherit;
-  font-size: var(--font-size-lg);
-  line-height: 1;
   cursor: pointer;
 }
 
 .toast-close:hover {
-  background: var(--surface);
+  background: var(--surface-sunk);
   color: var(--text);
 }
 
 /* ---------- Schedule editor (components/schedule/ScheduleEditor.jsx) ---------- */
 
 .editor {
-  width: min(38rem, calc(100vw - 2 * var(--space-4)));
+  width: min(50rem, calc(100vw - 2 * var(--space-4))); /* wide enough to read a slot's title beside its times */
   padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+  animation: sheet-in 0.24s var(--ease-out);
 }
 
 .editor::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(13 25 22 / 0.6);
 }
 
 .editor-title {
@@ -378,7 +490,7 @@ p[tabindex='-1']:focus {
 /* start | end | title (grows) | priority | remove */
 .editor-row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  grid-template-columns: auto auto minmax(8rem, 1fr) auto auto;
   gap: var(--space-2);
   align-items: center;
 }
@@ -391,15 +503,15 @@ p[tabindex='-1']:focus {
 }
 
 .editor-remove {
-  width: 2.5rem;
-  min-height: 2.5rem;
-  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  border: 2px solid transparent;
   border-radius: var(--radius);
-  background: var(--bg);
+  background: none;
   color: var(--text-muted);
-  font: inherit;
-  font-size: var(--font-size-lg);
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -420,20 +532,31 @@ p[tabindex='-1']:focus {
   margin-top: var(--space-3);
 }
 
-/* On a phone each slot becomes three lines: the two times, the title, then priority + remove. */
-@media (max-width: 30rem) {
+/* On a small screen each slot becomes three lines: the two times, the title, then priority + remove.
+   The times share the full width, so AM and PM always fit. */
+@media (max-width: 42rem) {
+  .editor {
+    padding: var(--space-4);
+  }
+
   .editor-row {
-    grid-template-columns: 1fr 1fr 2.5rem;
-    padding-bottom: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    padding-bottom: var(--space-3);
     border-bottom: 1px solid var(--border);
   }
 
-  .editor-slot-title {
-    grid-column: 1 / -1;
+  .editor-row input[type='time'] {
+    flex: 1 1 40%;
+    padding-inline: var(--space-2);
+  }
+
+  .editor-row .editor-slot-title {
+    flex: 1 0 100%;
   }
 
   .editor-row select {
-    grid-column: 1 / 3;
+    flex: 1;
   }
 }
 
@@ -442,16 +565,17 @@ p[tabindex='-1']:focus {
 .confirm {
   width: min(26rem, calc(100vw - 2 * var(--space-4)));
   padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+  animation: sheet-in 0.24s var(--ease-out);
 }
 
 /* The dimmed page behind an open dialog. */
 .confirm::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(13 25 22 / 0.6);
 }
 
 .confirm-title {
@@ -472,9 +596,23 @@ p[tabindex='-1']:focus {
   margin-top: var(--space-5);
 }
 
-/* Some people get dizzy from movement and switch it off in their system settings. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+/* Some people get dizzy from movement and switch it off in their system settings. Then nothing in
+   the app moves: every animation and transition ends at once, on its last frame. */
 @media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 3s;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

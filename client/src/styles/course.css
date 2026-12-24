@@ -1,0 +1,746 @@
+/* MapMyDay · client/src/styles/course.css */
+/* The Today page: the Now panel, the punch card, the route map, any time, focus and spending. */
+/* UI-05 · docs/design/UI-05-today-as-a-course.md */
+
+.panel-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.today-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.today-side {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.today-grid.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.today-grid.is-empty .today-side {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 72rem) {
+  .today-top,
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .today-grid.is-empty .today-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Now ---------- */
+
+.now-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.now-panel p {
+  margin: 0;
+}
+
+.now-what {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.now-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.now-panel .progress {
+  width: 100%;
+  margin: 0 0 var(--space-5);
+}
+
+/* Sun yellow means "now". Its text and buttons are ink in both themes: magenta or pink on yellow
+   would fight, and here the task's name should win. */
+.now-panel.is-now {
+  --text: var(--on-now);
+  --focus: var(--on-now);
+  --primary: var(--on-now);
+  --primary-hover: #33463a;
+  --on-primary: #ffffff;
+  --border-strong: var(--on-now);
+  --surface-sunk: rgb(23 35 28 / 0.1);
+  --border: transparent;
+  --text-muted: var(--on-now);
+  background: var(--now);
+  color: var(--on-now);
+}
+
+.now-panel.is-now .btn-secondary {
+  background: transparent;
+  color: var(--on-now);
+}
+
+.now-panel.is-now .btn-secondary:hover:not(:disabled) {
+  background: rgb(23 35 28 / 0.1);
+}
+
+.now-panel.is-now .progress {
+  height: 0.625rem;
+  background: rgb(23 35 28 / 0.18);
+}
+
+/* ---------- Today's card ---------- */
+
+.punch-card {
+  position: relative;
+  padding: var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.punch-count {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+
+.punch-count strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Boxes that touch, with one line between them, as printed on a card. */
+.punch-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0 1px 1px 0;
+  list-style: none;
+}
+
+.punch-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--border-strong);
+}
+
+.punch-number {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.punch-box.is-now {
+  z-index: 1;
+  background: var(--now);
+}
+
+.punch-box.is-now .punch-number {
+  color: var(--on-now);
+}
+
+.punch-box.is-missed {
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--border-strong) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.punch-pins {
+  display: grid;
+  grid-template-columns: repeat(3, 0.375rem);
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.punch-pins i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+}
+
+.punch-pins i.on {
+  background: var(--success);
+}
+
+.punch-box.is-fresh {
+  animation: punch-press 0.45s var(--ease-punch);
+}
+
+/* A full card gets its stamp. */
+.stamp {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 3px double var(--success);
+  border-radius: var(--radius);
+  color: var(--success);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  transform: rotate(-7deg);
+  animation: stamp-down 0.4s 0.3s var(--ease-punch) backwards;
+}
+
+@keyframes punch-press {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    transform: rotate(-22deg) scale(2.2);
+  }
+}
+
+/* ---------- The route ---------- */
+
+.course-panel {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.course-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2) var(--space-5);
+}
+
+.course-head h2 {
+  margin: 0;
+}
+
+.course-head .btn {
+  margin-left: auto;
+}
+
+.course-review {
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--warning);
+  border-radius: 3px;
+  color: var(--warning);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.course-none {
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+.course {
+  --track: 11rem; /* the column the route bends in */
+  --mark: 3rem;
+  position: relative;
+  padding: 0 var(--space-5) var(--space-5) 0;
+}
+
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contours path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--contour) 26%, transparent);
+  stroke-width: 1.2;
+}
+
+.contours path.thick {
+  stroke: color-mix(in srgb, var(--contour) 44%, transparent);
+  stroke-width: 2;
+}
+
+.course-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-stop,
+.course-end {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--track) minmax(0, 1fr);
+}
+
+.course-stop {
+  min-height: 6.5rem;
+}
+
+.course-end {
+  min-height: 4.5rem;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.course-end p {
+  margin: 0.75rem 0 0;
+}
+
+.course-end.is-finish {
+  min-height: 3.5rem;
+}
+
+/* Marks sit with their middle at half their own height; each leg starts there and ends at the same
+   place in the next row, so the line is unbroken however tall the rows are. */
+.course-track {
+  position: relative;
+  margin: 0 1.5rem;
+}
+
+.course-mark {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: var(--mark);
+  height: var(--mark);
+  transform: translateX(-50%);
+}
+
+.course-end .course-mark {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 4;
+}
+
+.course-leg {
+  position: absolute;
+  top: calc(var(--mark) / 2);
+  left: 0;
+  width: 100%;
+  height: 100%;
+  animation: draw-leg 0.3s calc(var(--i) * 70ms) linear backwards;
+}
+
+.course-leg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.course-leg path {
+  fill: none;
+  stroke: var(--primary);
+  vector-effect: non-scaling-stroke;
+}
+
+.leg-behind {
+  stroke-width: 5;
+}
+
+.leg-ahead {
+  stroke-width: 2.5;
+  stroke-dasharray: 7 7;
+}
+
+@keyframes draw-leg {
+  from {
+    clip-path: inset(0 -1rem 100% -1rem);
+  }
+  to {
+    clip-path: inset(0 -1rem 0 -1rem);
+  }
+}
+
+/* "You are here", with the time */
+.course-here {
+  position: absolute;
+  z-index: 3;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--on-now);
+  border-radius: 999px;
+  background: var(--now);
+  color: var(--on-now);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  transform: translate(-50%, calc(var(--mark) / 2 - 50%));
+}
+
+.course-text {
+  padding: 0.25rem 0 var(--space-5);
+}
+
+/* Words on a printed map have a halo of paper around them, so the lines under them never touch the
+   letters. Same here. */
+.course-text,
+.course-end p,
+.empty-map-text {
+  --halo: 0 0 3px var(--surface);
+  text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
+}
+
+.course .btn,
+.course .item-state.is-now,
+.empty-map .btn {
+  text-shadow: none;
+}
+
+.course-free {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- A checkpoint's mark ---------- */
+
+.checkpoint {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+}
+
+.checkpoint-body {
+  transform-origin: 24px 24px;
+}
+
+.checkpoint-disc {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 4;
+}
+
+.checkpoint text {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.checkpoint-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 3;
+}
+
+.checkpoint.is-done .checkpoint-disc {
+  fill: var(--success);
+  stroke: var(--success);
+}
+
+.checkpoint-pin {
+  fill: var(--surface);
+}
+
+.checkpoint.is-now .checkpoint-disc {
+  fill: var(--now);
+  stroke: var(--on-now);
+}
+
+.checkpoint.is-now .checkpoint-line {
+  stroke: var(--on-now);
+}
+
+.checkpoint-flag {
+  fill: #ffffff;
+  stroke: var(--on-now);
+  stroke-width: 1.5;
+}
+
+.checkpoint-fold {
+  fill: #f2701d;
+}
+
+.checkpoint.is-missed .checkpoint-disc {
+  stroke: var(--text-muted);
+  stroke-width: 3;
+  stroke-dasharray: 5 5;
+}
+
+.checkpoint.is-review .checkpoint-disc {
+  stroke: var(--warning);
+}
+
+.checkpoint.is-review text {
+  fill: var(--warning);
+  font-weight: 800;
+}
+
+/* The punch: the mark is pressed flat, springs back, and a ring runs out from it. */
+.checkpoint.is-fresh .checkpoint-body {
+  animation: punch-press 0.45s var(--ease-punch);
+}
+
+.checkpoint-ring {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 3;
+  opacity: 0;
+  transform-origin: 24px 24px;
+  animation: ring-out 0.6s 0.12s ease-out;
+}
+
+@keyframes ring-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* ---------- The words of one item ---------- */
+
+.item .task-actions {
+  padding: var(--space-1) 0;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.item .task-body {
+  flex: 1 1 11rem;
+}
+
+.item-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.item-title {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.is-done .item-title,
+.is-missed .item-title {
+  color: var(--text-muted);
+}
+
+.item-tags {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.item-state {
+  font-weight: 700;
+}
+
+.item-state.is-done {
+  color: var(--success);
+}
+
+.item-state.is-review {
+  color: var(--warning);
+}
+
+.item-state.is-now {
+  padding: 0 var(--space-2);
+  border-radius: 3px;
+  background: var(--now);
+  color: var(--on-now);
+}
+
+.anytime-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anytime-list li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.anytime-list .checkpoint {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* ---------- Phone: a narrower column for the route ---------- */
+
+@media (max-width: 40rem) {
+  .course {
+    --track: 5.75rem;
+    --mark: 2.5rem;
+    padding-right: var(--space-4);
+  }
+
+  .course .checkpoint {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .course-here {
+    padding: 0 0.3rem;
+    font-size: 0.8125rem;
+  }
+
+  .course-head {
+    padding-left: var(--space-4);
+  }
+
+  .now-panel {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+/* ---------- Focus and spending ---------- */
+
+.focus-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.focus-length {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.focus-length .field {
+  width: 5rem;
+}
+
+.focus-length .focus-presets {
+  gap: var(--space-1);
+}
+
+.focus-length .day-pick {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0 var(--space-1);
+}
+
+.focus-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.focus-more summary::before {
+  width: 1.25rem;
+  content: '+';
+  font-weight: 800;
+}
+
+.focus-more[open] summary::before {
+  content: '–';
+}
+
+.focus-more .field {
+  margin-bottom: var(--space-3);
+}
+
+.focus-panel .task-form-foot {
+  margin-top: var(--space-2);
+}
+
+.focus-panel .progress-fill {
+  background: var(--water);
+}
+
+.focus-panel.is-running,
+.focus-panel.is-paused {
+  box-shadow: inset 0 0 0 3px var(--water);
+}
+
+.spend-line p {
+  margin: 0;
+}
+
+.spend-sum {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- A day with nothing planned ---------- */
+
+.empty-map {
+  position: relative;
+  margin-top: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.empty-map-text {
+  position: relative;
+  max-width: 30rem;
+  padding: clamp(2rem, 6vw, 5rem) var(--space-6);
+}
+
+.empty-map-text h2 {
+  font-size: var(--font-size-xl);
+}
+
+.empty-map-text p {
+  margin: 0 0 var(--space-5);
+  font-size: 1.125rem;
+}

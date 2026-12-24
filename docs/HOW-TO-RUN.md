@@ -9,7 +9,7 @@ MapMyDay has **two programs** that run at the same time, and both need **MongoDB
 
 Open the terminal in VS Code with **Ctrl + backtick** (the key above Tab). You need **two terminals**: click the **+** button in the terminal panel to open the second one.
 
-> **What works today (Step 6.1):** register and log in, then use Dashboard, Today, Week, Tasks, Routines, Wallet, Analytics, Focus Metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked. The whole app works with the keyboard only and at 360 px wide. The code is ready to host: `client/public/_headers` holds the Content-Security-Policy and `_redirects` makes every address load the app (see "Check that it is ready to host" below). It is not online yet: that is Steps 6.2–6.4.
+> **What works today (Step 6.1):** register and log in, then use Today, Calendar, Week, Tasks, Routines, Wallet, Insights, Focus metrics and Settings. Today has the focus timer and today's spending. Reminders show as toasts, in the bell and (if you allow it) as browser notifications. Every line of the security checklist (guide Part 7) is checked. The whole app works with the keyboard only and at 360 px wide. The code is ready to host: `client/public/_headers` holds the Content-Security-Policy and `_redirects` makes every address load the app (see "Check that it is ready to host" below). It is not online yet: that is Steps 6.2–6.4.
 > **Not built yet:** snooze for reminders (Week 6).
 > **Tests:** `npm test` works in both `server` and `client` (see "Other useful commands").
 
@@ -57,7 +57,7 @@ Wait until you see:
 Leave this terminal open too. The website updates by itself when you save a file.
 
 ### Step 5. Open it in the browser
-- **Website:** http://localhost:5173. You see the **Login** page. The first time, click **Create one** (under the form). Registering logs you in and opens the **Dashboard**.
+- **Website:** http://localhost:5173. You see the **Login** page. The first time, click **Create one** (under the form). Registering logs you in and opens **Today**.
 - **Server check:** http://localhost:3010/health. You see `{"ok":true}`. A line like `GET /health 200 4ms` also appears in Terminal 1.
 
 ### Step 6. Stop everything
@@ -70,16 +70,16 @@ Click each terminal and press **Ctrl + C**.
 | Page | Try this |
 |---|---|
 | **Tasks** | Add a task for today. Mark it done. Delete one (it asks first). |
-| **New task** (top bar button) | Plan a time slot for today, for example 14:00–15:00. Try an overlapping slot: it is refused. |
+| **Plan day** (button on every page) | Plan a time slot for today, for example 14:00–15:00. Try an overlapping slot: it is refused. |
 | **Routines** | Make a routine with two items and switch it on. It appears on Today. |
-| **Today** | Slots move from **Up next** to **Happening Now** to **Needs Review** by themselves. Start a **focus** session in the focus panel; the timer badge shows in the top bar. "Spent today" shows what you spent today. |
-| **Dashboard** / **Week** | The live clock, the month calendar, and one row per day of this week. |
-| **Analytics** / **Focus Metrics** | Charts and tables. A new account shows empty states until you finish some tasks and focus sessions. |
+| **Today** | Your day is a route on a map. Slots move from later to **Now** to **Did you finish this?** by themselves. Press **Complete**: the checkpoint and your card are punched, and **Undo** is offered. Press **Focus on this** to start the timer; its badge shows on every page. "Spent today" shows what you spent today. |
+| **Calendar** / **Week** | The live clock, the month calendar, and one row per day of this week. |
+| **Insights** / **Focus metrics** | Charts and tables. A new account shows empty states until you finish some tasks and focus sessions. |
 | **Wallet** | Add a spending category (under Budgets), then an expense such as `1,250.50`. The totals, the budget bar and the chart change at once. Set a budget with "Set budget"; the bar turns orange at 90% and red when over. Use ‹ and › to change the month. In the **spending calendar**, choose a day: the chart, budgets and list show only that day (open F12 → Network: no request is sent). Choose it again for the whole month. |
 | **Settings** | **Profile**: name, email, bio, phone, location, and a photo (any size: it is made 256 px on your device first). **Timezone and currency**: your device's timezone is offered; the currency can only change while the Wallet is empty. **Notifications**: how early to remind you, quiet hours, the morning summary, browser notifications. **Password**: other devices are logged out after a change. |
-| **Bell** (top bar) | Reminders sent today, and the ones coming up. |
-| **Keyboard only** (put the mouse away) | Press **Tab**: the first stop is "Skip to main content"; **Enter** jumps past the top bar. Tab and **Shift + Tab** reach every button, link and box, each with a blue outline. In a calendar (Dashboard, Wallet), Tab stops once and the **arrow keys** move between days (**Home** and **End**: first and last day). **Enter** or **Space** presses a button or ticks a box. **Escape** closes the editors, the dialogs and every menu, and the focus goes back to the button that opened it. After a page change the focus is on the page's heading, and the browser tab says the page's name. |
-| **Phone** (F12 → the phone icon → 360 px wide) | Nothing is cut off or needs sideways scrolling. **Menu** opens the links; Escape closes them. |
+| **Bell** | Reminders sent today, and the ones coming up. |
+| **Keyboard only** (put the mouse away) | Press **Tab**: the first stop is "Skip to main content"; **Enter** jumps past the links. Tab and **Shift + Tab** reach every button, link and box, each with a magenta outline. In a calendar (Calendar, Wallet), Tab stops once and the **arrow keys** move between days (**Home** and **End**: first and last day). **Enter** or **Space** presses a button or ticks a box. **Escape** closes the editors, the dialogs and every menu, and the focus goes back to the button that opened it. After a page change the focus is on the page's heading, and the browser tab says the page's name. |
+| **Phone** (F12 → the phone icon → 360 px wide) | Nothing is cut off or needs sideways scrolling. The bar at the bottom holds Today, Calendar, Plan day, Tasks and **More**; Escape closes the More menu. |
 
 Tip: a reminder comes 10 minutes before a slot starts (you can change this), when it starts, and when it ends. Open two tabs: the reminder still arrives only once.
 

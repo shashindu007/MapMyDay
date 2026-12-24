@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/common/ChartCard.jsx
 // One chart in a card: a title, an empty state, the chart, and the same numbers as a table.
-// Steps 4.5, 5.8 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
+// Steps 4.5, 5.8, UI-01 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
 import { cloneElement, isValidElement } from 'react';
 import {
@@ -18,6 +18,12 @@ import {
 // Chart.js is split into parts, so only what we use ends up in the app. Registered once, here,
 // because every chart is drawn inside a ChartCard.
 ChartJS.register(ArcElement, BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip);
+
+// The page's own font, and a short animation. For someone who switched movement off in their system
+// settings, a chart is there at once: the CSS rule in base.css does not reach what a canvas draws.
+ChartJS.defaults.font.family = "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif";
+ChartJS.defaults.font.size = 13;
+ChartJS.defaults.animation.duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500;
 
 // props:
 //   title      the heading

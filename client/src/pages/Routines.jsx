@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { DAY_NAMES, RECURRENCE_LABELS } from '../api/routines';
 import Button from '../components/common/Button';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import Icon from '../components/common/Icon';
 import Input from '../components/common/Input';
 import Spinner from '../components/common/Spinner';
 import { useRoutines } from '../context/RoutineContext';
@@ -176,7 +177,7 @@ function RoutineForm({ editing, onClose }) {
                   aria-label={`Remove item ${i + 1}`}
                   onClick={() => set('items', form.items.filter((x) => x.key !== item.key))}
                 >
-                  ×
+                  <Icon name="close" size={16} />
                 </button>
               </li>
             ))}
@@ -289,7 +290,7 @@ export default function Routines() {
               <Button variant="secondary" onClick={() => setEditing(routine)}>
                 Edit
               </Button>
-              <Button variant="danger" onClick={() => setToDelete(routine)}>
+              <Button variant="quiet" onClick={() => setToDelete(routine)}>
                 Delete
               </Button>
             </div>

@@ -99,7 +99,7 @@ export default function ExpenseList({ expenses, categories, currency, today, emp
                       <Button variant="secondary" onClick={() => setEditingId(expense.id)} aria-label={`Edit ${formatMoney(expense.amount_cents, currency)}, ${categoryName(expense.category)}`}>
                         Edit
                       </Button>
-                      <Button variant="danger" onClick={() => setToDelete(expense)} aria-label={`Delete ${formatMoney(expense.amount_cents, currency)}, ${categoryName(expense.category)}`}>
+                      <Button variant="quiet" onClick={() => setToDelete(expense)} aria-label={`Delete ${formatMoney(expense.amount_cents, currency)}, ${categoryName(expense.category)}`}>
                         Delete
                       </Button>
                     </div>

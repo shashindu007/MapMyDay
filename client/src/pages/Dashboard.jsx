@@ -1,10 +1,11 @@
 // MapMyDay · client/src/pages/Dashboard.jsx
-// Clock, calendar, selected-day preview, upcoming tasks.
+// The Calendar page: clock, calendar, selected-day preview, upcoming tasks.
 // Steps 3.8, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listTasks, upcomingTasks } from '../api/tasks';
 import Button from '../components/common/Button';
+import Icon from '../components/common/Icon';
 import { useAuth } from '../context/AuthContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
@@ -108,7 +109,7 @@ export default function Dashboard() {
     <section className="page">
       <div className="page-head">
         <div>
-          <h1>Dashboard</h1>
+          <h1>Calendar</h1>
           <p className="page-note">{formatDay(today)}</p>
         </div>
         <Clock timeZone={user.timezone} />
@@ -125,11 +126,11 @@ export default function Dashboard() {
         <div className="card">
           <div className="dash-cal-head">
             <Button variant="secondary" aria-label="Previous month" onClick={() => setMonth(addDays(`${month}-01`, -1).slice(0, 7))}>
-              ‹
+              <Icon name="left" />
             </Button>
             <h2 className="dash-cal-month">{monthWords}</h2>
             <Button variant="secondary" aria-label="Next month" onClick={() => setMonth(addDays(monthRange(month).end, 1).slice(0, 7))}>
-              ›
+              <Icon name="right" />
             </Button>
           </div>
           <p id="dash-cal-help" className="settings-hint">
@@ -200,9 +201,9 @@ export default function Dashboard() {
             </ul>
           )}
           <div className="dash-side-actions">
-            <Button onClick={() => openEditor(selected)}>Edit Schedule</Button>
+            <Button onClick={() => openEditor(selected)}>Plan this day</Button>
             <Button variant="secondary" onClick={() => openEditor(addDays(today, 1))}>
-              Schedule Tomorrow
+              Plan tomorrow
             </Button>
           </div>
 
@@ -213,7 +214,7 @@ export default function Dashboard() {
             <ul className="dash-preview">
               {upcoming.map((task) => (
                 <li key={task.id}>
-                  <span className="task-time">{dayLabel(task.scheduled_date, today)}</span> {task.title}
+                  <strong>{dayLabel(task.scheduled_date, today)}</strong> {task.title}
                 </li>
               ))}
             </ul>

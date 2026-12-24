@@ -1,6 +1,6 @@
 // MapMyDay · client/src/context/ThemeContext.jsx
 // Light and dark theme: sets data-theme on <html> and remembers the choice.
-// Step 2.2 · Week 2 · docs/FILE-STRUCTURE.md
+// Steps 2.2, UI-01 · Week 2 · docs/FILE-STRUCTURE.md
 
 import { createContext, useContext, useEffect, useState } from 'react';
 
@@ -22,9 +22,12 @@ const readStartTheme = () => {
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(readStartTheme);
 
-  // Every colour in tokens.css switches on this one attribute.
+  // Every colour in tokens.css switches on this one attribute. public/theme.js already set it once
+  // before the first paint; from here on React keeps it right. The browser's own bar follows too.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const page = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page);
   }, [theme]);
 
   // Save only a real click, so a user who never chooses keeps following the computer.

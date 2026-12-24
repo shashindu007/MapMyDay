@@ -37,7 +37,7 @@ function PublicOnly({ children }) {
 
   // This runs the moment login succeeds, so it must also go back to the page the user first asked for.
   // ProtectedRoute saved that page in state.from.
-  return <Navigate to={location.state?.from?.pathname || '/dashboard'} replace />;
+  return <Navigate to={location.state?.from?.pathname || '/today'} replace />;
 }
 
 function App() {
@@ -84,7 +84,7 @@ function App() {
       </Route>
 
       {/* Any other address, "/" too. Logged out, ProtectedRoute then sends it on to /login. */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/today" replace />} />
     </Routes>
     </>
   );

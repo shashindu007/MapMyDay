@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import Button from '../components/common/Button';
 import ChartCard, { StatTile } from '../components/common/ChartCard';
+import Icon from '../components/common/Icon';
 import Spinner from '../components/common/Spinner';
 import BudgetList from '../components/wallet/BudgetList';
 import ExpenseForm from '../components/wallet/ExpenseForm';
@@ -27,14 +28,14 @@ function MonthPicker({ month, thisMonth, onChange }) {
   return (
     <div className="wallet-month" role="group" aria-label="Month">
       <Button variant="secondary" onClick={() => onChange(shiftMonth(month, -1))} aria-label={`Previous month, ${monthName(shiftMonth(month, -1))}`}>
-        ‹
+        <Icon name="left" />
       </Button>
       {/* aria-live: a screen reader says the new month after a click on ‹ or ›. */}
       <p className="wallet-month-name" aria-live="polite">
         {monthName(month)}
       </p>
       <Button variant="secondary" onClick={() => onChange(shiftMonth(month, 1))} aria-label={`Next month, ${monthName(shiftMonth(month, 1))}`}>
-        ›
+        <Icon name="right" />
       </Button>
       {month !== thisMonth && (
         <Button variant="secondary" onClick={() => onChange(thisMonth)}>

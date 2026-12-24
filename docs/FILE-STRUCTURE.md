@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-104 files today. Folders are listed first.
+140 files today. Folders are listed first.
 
 ```text
 MapMyDay/
@@ -20,7 +20,9 @@ MapMyDay/
 |-- client/
 |   |-- public/
 |   |   |-- _headers
-|   |   `-- _redirects
+|   |   |-- _redirects
+|   |   |-- favicon.svg
+|   |   `-- theme.js
 |   |-- src/
 |   |   |-- api/
 |   |   |   |-- analytics.js
@@ -37,11 +39,17 @@ MapMyDay/
 |   |   |   |   |-- Button.jsx
 |   |   |   |   |-- ChartCard.jsx
 |   |   |   |   |-- ConfirmDialog.jsx
+|   |   |   |   |-- Icon.jsx
 |   |   |   |   |-- Input.jsx
 |   |   |   |   |-- NotificationBell.jsx
 |   |   |   |   |-- ProtectedRoute.jsx
 |   |   |   |   |-- RouteFocus.jsx
 |   |   |   |   `-- Spinner.jsx
+|   |   |   |-- course/
+|   |   |   |   |-- Checkpoint.jsx
+|   |   |   |   |-- Contours.jsx
+|   |   |   |   |-- CourseMap.jsx
+|   |   |   |   `-- PunchCard.jsx
 |   |   |   |-- focus/
 |   |   |   |   `-- FocusPanel.jsx
 |   |   |   |-- schedule/
@@ -84,8 +92,12 @@ MapMyDay/
 |   |   |   `-- Week.jsx
 |   |   |-- styles/
 |   |   |   |-- base.css
+|   |   |   |-- course.css
 |   |   |   `-- tokens.css
 |   |   `-- utils/
+|   |       |-- contours.js
+|   |       |-- course.js
+|   |       |-- course.test.js
 |   |       |-- dates.js
 |   |       |-- dates.test.js
 |   |       |-- dayItems.js
@@ -359,6 +371,8 @@ MapMyDay/
 |---|---|---|---|
 | `_headers` | Security headers for the live site, including the Content-Security-Policy. Its connect-src must name the real API address. | 6.1 | 6 |
 | `_redirects` | Cloudflare Pages rule that sends every address to index.html. | 6.1 | 6 |
+| `favicon.svg` | The logo in the browser tab. | UI-02 | - |
+| `theme.js` | Sets light or dark before the first paint. | UI-01 | - |
 
 ### `client/src/api/`
 
@@ -422,6 +436,7 @@ MapMyDay/
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
 | `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
+| `Icon.jsx` | Our own icons and the logo. | UI-02 | - |
 | `Input.jsx` | A labelled input that uses only theme variables. | 2.2 | 2 |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
 | `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
@@ -455,6 +470,15 @@ MapMyDay/
 | `ExpenseList.jsx` | The month's expenses by day, with edit in place and delete. | 5.3 | 5 |
 | `SpendingCalendar.jsx` | Month grid with each day's spend. Clicking a day filters the page. | 5.4, 5.8 | 5 |
 
+### `client/src/components/course/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `Checkpoint.jsx` | The mark of one checkpoint: later, now, done, missed or to answer. | UI-05 | - |
+| `Contours.jsx` | The contour lines behind a panel, drawn from a date. | UI-05 | - |
+| `CourseMap.jsx` | The day as a route with "you are here". | UI-05 | - |
+| `PunchCard.jsx` | Today's card: one box for each item, punched when it is done. | UI-05 | - |
+
 ### `client/src/utils/`
 
 | File | What goes in it | Step | Week |
@@ -463,6 +487,8 @@ MapMyDay/
 | `dayItems.js` | normalizeDayItem, routineItemsWithoutSlot, slotForSave, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
+| `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
+| `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
@@ -473,7 +499,8 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `base.css` | Page-wide rules that use the tokens: focus outlines, the skip link, toasts. | 2.2, 5.8 | 2, 5 |
-| `tokens.css` | Colour, spacing and font variables, with a [data-theme=dark] set. | 2.2 | 2 |
+| `course.css` | The Today page. | UI-05 | - |
+| `tokens.css` | Colour, spacing, font and motion variables, with a [data-theme=dark] set. | 2.2, UI-01 | 2 |
 
 ## 4. Files to fill, week by week
 
@@ -725,6 +752,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
+| `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |

@@ -19,6 +19,9 @@ export const MIN_MINUTES = 1;
 export const MAX_MINUTES = 480; // 8 hours: a full working day in one sitting is more than enough
 export const PRESET_MINUTES = [15, 25, 45, 60];
 
+// Focus on a slot for the time it has left, so the timer does not run past the slot's end.
+export const slotMinutes = (slot, nowMinutes) => Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, slot.endMinutes - nowMinutes));
+
 const MINUTE_MS = 60 * 1000;
 const STATUSES = new Set(['idle', 'running', 'paused', 'done']);
 

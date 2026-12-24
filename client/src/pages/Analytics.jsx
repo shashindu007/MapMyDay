@@ -10,7 +10,7 @@ import Button from '../components/common/Button';
 import ChartCard, { StatTile } from '../components/common/ChartCard';
 import Spinner from '../components/common/Spinner';
 import useChartColors, { baseOptions } from '../hooks/useChartColors';
-import { formatMinutes, shortDay } from '../utils/dates';
+import { countWords, formatMinutes, shortDay } from '../utils/dates';
 
 const RANGES = [7, 30, 90];
 const hourLabel = (hour) => `${String(hour).padStart(2, '0')}:00`;
@@ -39,7 +39,7 @@ export default function Analytics() {
   const head = (
     <div className="page-head">
       <div>
-        <h1>Analytics</h1>
+        <h1>Insights</h1>
         <p className="page-note">
           How your plans went. <Link to="/focus-metrics">See your focus metrics</Link>
         </p>
@@ -74,7 +74,7 @@ export default function Analytics() {
       </section>
     );
   }
-  if (!data) return <Spinner label="Loading your analytics…" />;
+  if (!data) return <Spinner label="Loading your insights…" />;
 
   const { summary, trends, time } = data;
   const trendDays = trends.days;
@@ -94,7 +94,7 @@ export default function Analytics() {
         <StatTile label="Completed" value={`${summary.completion_rate}%`} note={`${summary.completed} of ${summary.total} items`} />
         <StatTile label="Planned" value={formatMinutes(summary.scheduled_minutes)} />
         <StatTile label="Spent" value={formatMinutes(summary.spent_minutes)} />
-        <StatTile label="Focus" value={formatMinutes(summary.focus_minutes)} note={`${summary.focus_sessions} sessions`} />
+        <StatTile label="Focus" value={formatMinutes(summary.focus_minutes)} note={countWords(summary.focus_sessions, 'session')} />
       </div>
 
       <h2 className="chart-section">The last {days} days</h2>

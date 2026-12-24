@@ -10,7 +10,7 @@ import Button from '../components/common/Button';
 import ChartCard, { StatTile } from '../components/common/ChartCard';
 import Spinner from '../components/common/Spinner';
 import useChartColors, { baseOptions } from '../hooks/useChartColors';
-import { formatMinutes, shortDay } from '../utils/dates';
+import { countWords, formatMinutes, shortDay } from '../utils/dates';
 
 const RANGES = [7, 14, 30];
 
@@ -39,7 +39,7 @@ export default function FocusMetrics() {
       <div>
         <h1>Focus metrics</h1>
         <p className="page-note">
-          Your focus sessions. <Link to="/analytics">Back to analytics</Link>
+          Your focus sessions. <Link to="/analytics">Back to Insights</Link>
         </p>
       </div>
       <div className="field chart-range">
@@ -86,12 +86,12 @@ export default function FocusMetrics() {
         <StatTile label="Today" value={formatMinutes(data.today_minutes)} />
         <StatTile label={`Daily average (${days} days)`} value={formatMinutes(data.average_minutes)} />
         <StatTile label="Best day" value={best ? formatMinutes(best.minutes) : '—'} note={best ? shortDay(best.date) : 'None yet'} />
-        <StatTile label="Total focus" value={formatMinutes(totals.minutes)} note={`${totals.sessions} sessions`} />
+        <StatTile label="Total focus" value={formatMinutes(totals.minutes)} note={countWords(totals.sessions, 'session')} />
         <StatTile label="Success rate" value={`${totals.success_rate}%`} note="Sessions run to the end" />
       </div>
 
       <section className="card focus-insights">
-        <h2 className="chart-title">Insights</h2>
+        <h2 className="chart-title">What your sessions say</h2>
         <ul>
           {data.insights.map((line) => (
             <li key={line}>{line}</li>

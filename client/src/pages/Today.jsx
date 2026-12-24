@@ -1,22 +1,30 @@
 // MapMyDay · client/src/pages/Today.jsx
-// Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending.
-// Steps 3.7, 4.1, 5.3 · Weeks 3, 4, 5 · docs/FILE-STRUCTURE.md
+// The day as a course: what is on now, today's card, the route, any time, focus and spending.
+// Steps 3.7, 4.1, 5.3, UI-05 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getTodaySpend } from '../api/wallet';
 import Button from '../components/common/Button';
+import Icon from '../components/common/Icon';
 import Spinner from '../components/common/Spinner';
+import Checkpoint from '../components/course/Checkpoint';
+import Contours from '../components/course/Contours';
+import CourseMap from '../components/course/CourseMap';
+import PunchCard from '../components/course/PunchCard';
 import FocusPanel from '../components/focus/FocusPanel';
 import { useAuth } from '../context/AuthContext';
+import { useFocus } from '../context/FocusContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import { useToast } from '../context/ToastContext';
 import useTodayItems from '../hooks/useTodayItems';
-import { formatDay } from '../utils/dates';
+import { buildCourse, minutesLeft, minutesUntil } from '../utils/course';
+import { countWords, formatDay, formatMinutes } from '../utils/dates';
 import { minutesToTime } from '../utils/dayItems';
+import { slotMinutes } from '../utils/focusTimer';
 import { DEFAULT_CURRENCY, formatMoney } from '../utils/money';
+import '../styles/course.css';
 
-// 'HH:MM' in minutes, back as '09:30'; null means "no time".
 // "Spent today: LKR 650.00 in 2 expenses" (feature 2.5: "a short summary of the day and today's
 // spending"). The server adds it up for the user's own today (GET /api/wallet/today), so this page
 // does not have to load the whole month. Asked again when the tab comes back, like the day itself.
@@ -41,17 +49,15 @@ function TodaySpend() {
 
   if (!spend) return null;
   return (
-    <p className="card today-spend">
-      {spend.count === 0 ? (
-        'Nothing spent today.'
-      ) : (
-        <>
-          Spent today: <strong>{formatMoney(spend.spent_cents, user.currency ?? DEFAULT_CURRENCY)}</strong> in {spend.count}{' '}
-          {spend.count === 1 ? 'expense' : 'expenses'}.
-        </>
-      )}{' '}
-      <Link to="/wallet">Open the Wallet</Link>
-    </p>
+    <section className="card spend-line" aria-labelledby="spend-title">
+      <h2 id="spend-title" className="panel-title">
+        Spent today
+      </h2>
+      <p className="spend-sum">{formatMoney(spend.spent_cents, user.currency ?? DEFAULT_CURRENCY)}</p>
+      <p className="page-note">
+        {spend.count === 0 ? 'No expenses yet.' : `${countWords(spend.count, 'expense')}.`} <Link to="/wallet">Open the Wallet</Link>
+      </p>
+    </section>
   );
 }
 
@@ -61,8 +67,18 @@ const timeWords = (item) => {
   return `${minutesToTime(item.startMinutes)}–${minutesToTime(item.endMinutes)}`;
 };
 
-// One item on the Today page. Which buttons it shows depends on its section.
-function DayItemCard({ item, nowMinutes, actions }) {
+const greeting = (nowMinutes) => {
+  if (nowMinutes < 12 * 60) return 'Good morning';
+  if (nowMinutes < 18 * 60) return 'Good afternoon';
+  return 'Good evening';
+};
+
+// Each item's heading has this id, so the focus can go back to it after its button is gone.
+const headingId = (item) => `item-${item.key}`;
+
+// The buttons of one item. actions: [[label, action, variant], ...]. While one runs, all are off,
+// so a double click cannot send it twice.
+function ItemActions({ item, actions, children }) {
   const [busy, setBusy] = useState(false);
   const run = (action) => async () => {
     setBusy(true);
@@ -72,80 +88,161 @@ function DayItemCard({ item, nowMinutes, actions }) {
       setBusy(false);
     }
   };
-
-  // For "Happening Now": how far into the slot are we?
-  const running = item.startMinutes !== null && item.endMinutes !== null && item.startMinutes <= nowMinutes && nowMinutes < item.endMinutes;
-  const progress = running ? Math.round(((nowMinutes - item.startMinutes) / (item.endMinutes - item.startMinutes)) * 100) : null;
-
   return (
-    <li className={item.status === 'completed' ? 'task-card done' : 'task-card'}>
-      <div className="task-body">
-        <h3 className="task-title">{item.title}</h3>
-        <p className="task-meta">
-          <span className="task-time">{timeWords(item)}</span>
-          {item.category && <span className="badge">{item.category}</span>}
-          {item.fromRoutine && <span className="badge">Routine</span>}
-          {(item.status === 'missed' || item.status === 'skipped' || item.status === 'cancelled') && (
-            <span className="badge badge-missed">{item.status === 'skipped' ? 'Skipped' : 'Missed'}</span>
-          )}
-        </p>
-        {progress !== null && (
-          <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${item.title} progress`}>
-            <div className="progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-        )}
-      </div>
-      <div className="task-actions">
-        {actions.map(([label, action, variant]) => (
-          <Button key={label} variant={variant ?? 'secondary'} disabled={busy} onClick={run(action)}>
-            {label}
-          </Button>
-        ))}
-      </div>
-    </li>
+    <div className="task-actions">
+      {actions.map(([label, action, variant]) => (
+        <Button key={label} variant={variant} disabled={busy} onClick={run(action)}>
+          {/* The name of the item is read aloud: "Complete" alone, eight times, would not say which. */}
+          {label}
+          <span className="visually-hidden">: {item.title}</span>
+        </Button>
+      ))}
+      {children}
+    </div>
   );
 }
 
-function Section({ title, note, items, nowMinutes, actions }) {
-  if (items.length === 0) return null;
+// One press to focus on the slot that is on now, for the time it has left. Its own component: it
+// reads the timer, which changes every second, so only this button draws again.
+function FocusOnThis({ item, nowMinutes }) {
+  const { status, start } = useFocus();
+  if (status !== 'idle' || item.kind !== 'slot') return null;
   return (
-    <section className="task-group">
-      <h2 className="task-group-title">
-        {title} <span className="task-group-date">{note}</span>
+    <Button
+      variant="secondary"
+      onClick={() => start({ mode: 'bound', slotId: item.id, title: item.title, category: item.category, goal: '', minutes: slotMinutes(item, nowMinutes) })}
+    >
+      <Icon name="focus" /> Focus on this
+    </Button>
+  );
+}
+
+// The one thing to look at first: what is on now, or what comes next, or that the day is done.
+function NowPanel({ current, next, reviewCount, openAnytime, nowMinutes, actions }) {
+  if (current) {
+    const length = current.endMinutes - current.startMinutes;
+    const percent = Math.min(100, Math.round(((nowMinutes - current.startMinutes) / length) * 100));
+    return (
+      <section className="now-panel is-now" aria-labelledby="now-title">
+        <h2 id="now-title" className="panel-title">
+          Now
+        </h2>
+        <p className="now-what">{current.title}</p>
+        <p className="now-when">
+          <span className="task-time">{timeWords(current)}</span>
+          <strong>{formatMinutes(minutesLeft(current, nowMinutes))} left</strong>
+        </p>
+        <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`Time gone in ${current.title}`}>
+          <div className="progress-fill" style={{ width: `${percent}%` }} />
+        </div>
+        <ItemActions key={current.key} item={current} actions={[actions.complete, actions.didnt]}>
+          <FocusOnThis item={current} nowMinutes={nowMinutes} />
+        </ItemActions>
+      </section>
+    );
+  }
+  if (next) {
+    return (
+      <section className="now-panel" aria-labelledby="now-title">
+        <h2 id="now-title" className="panel-title">
+          Next
+        </h2>
+        <p className="now-what">{next.title}</p>
+        <p className="now-when">
+          <span className="task-time">{timeWords(next)}</span>
+          <strong>in {formatMinutes(minutesUntil(next, nowMinutes))}</strong>
+        </p>
+        <p className="page-note">Until then the time is yours.</p>
+      </section>
+    );
+  }
+  const open = reviewCount + openAnytime;
+  return (
+    <section className="now-panel" aria-labelledby="now-title">
+      <h2 id="now-title" className="panel-title">
+        {open > 0 ? 'Nothing more at a set time' : 'Finished'}
       </h2>
-      <ul className="task-list">
-        {items.map((item) => (
-          <DayItemCard key={item.key} item={item} nowMinutes={nowMinutes} actions={actions} />
-        ))}
-      </ul>
+      <p className="now-what">{open > 0 ? `${countWords(open, 'item')} still open` : 'That is everything for today'}</p>
+      <p className="page-note">{open > 0 ? 'Finish them below, or leave them.' : 'See how the week went, or plan tomorrow.'}</p>
+      {open === 0 && (
+        <p className="now-links">
+          <Link to="/week">Open Week</Link>
+        </p>
+      )}
     </section>
   );
 }
 
+// A day with nothing in it: an unmarked map, and one clear thing to do.
+function EmptyDay({ today, onPlan }) {
+  return (
+    <section className="empty-map">
+      <Contours seed={today} />
+      <div className="empty-map-text">
+        <h2>No route for today yet</h2>
+        <p>Add what you want to do and when. Each one becomes a checkpoint on today&apos;s map.</p>
+        <Button onClick={onPlan}>
+          <Icon name="plus" /> Plan today
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+const STATE_WORDS = { done: 'Done', now: 'Now', review: 'Did you finish this?' };
+
 export default function Today() {
+  const { user } = useAuth();
   const { openEditor } = useScheduleEditor();
   const { pushToast } = useToast();
   const { today, nowMinutes, loading, error, refresh, buckets, summary, setStatus } = useTodayItems();
+  const { stops, anytime } = useMemo(() => buildCourse(buckets), [buckets]);
+  const [freshKey, setFreshKey] = useState(null); // the item finished a moment ago: its punch is played
 
   // Every button goes through here, so a failure always becomes a toast and nothing crashes.
-  const act = (status, word) => async (item) => {
+  const change = async (item, status, toast) => {
     try {
       await setStatus(item, status);
-      pushToast(`${word}: ${item.title}`, status === 'completed' ? 'success' : 'info');
+      setFreshKey(status === 'completed' ? item.key : null);
+      pushToast(...toast);
+      // The button that was pressed is often gone now. Keep a keyboard user at the same item.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.getElementById(headingId(item))?.focus({ preventScroll: true });
+      });
     } catch (err) {
       pushToast(err.message, 'error');
     }
   };
-  const complete = ['Complete', act('completed', 'Completed'), 'primary'];
-  const didntDoIt = ["Didn't do it", act('missed', 'Marked as missed')];
-  const reopen = ['Reopen', act('pending', 'Reopened')];
+  const act = (status, word, tone) => (item) =>
+    change(item, status, [`${word}: ${item.title}`, tone, { label: 'Undo', onClick: () => change(item, item.status, [`Undone: ${item.title}`]) }]);
+  const reopen = ['Reopen', (item) => change(item, 'pending', [`Reopened: ${item.title}`]), 'quiet'];
+  const complete = act('completed', 'Completed', 'success');
+  const didnt = ["Didn't do it", act('missed', 'Marked as missed', 'info'), 'quiet'];
 
-  if (loading) return <Spinner label="Loading your day…" />;
+  const head = (
+    <div className="page-head">
+      <div>
+        <h1>Today</h1>
+        <p className="page-note">
+          {greeting(nowMinutes)}, {user.name}. It is {formatDay(today)}.
+        </p>
+      </div>
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <section className="page">
+        {head}
+        <Spinner label="Loading your day…" />
+      </section>
+    );
+  }
 
   if (error) {
     return (
       <section className="page">
-        <h1>Today</h1>
+        {head}
         <div className="card tasks-empty">
           <p className="form-error" role="alert">
             {error}
@@ -158,66 +255,105 @@ export default function Today() {
     );
   }
 
-  const doneItems = [...buckets.completed, ...buckets.incomplete];
-  const empty = summary.total === 0;
+  const current = buckets.current.find((item) => item.endMinutes !== null) ?? null;
   // The focus timer can be tied to a schedule slot that is happening right now (not a free task).
   const currentSlot = buckets.current.find((item) => item.kind === 'slot') ?? null;
+  const reviewCount = buckets.needsReview.length;
+  const openAnytime = buckets.anytime.length;
+
+  // Which buttons an item has. The item in the Now panel has its buttons there, not twice.
+  const actionsFor = (state, item) => {
+    if (item === current) return [];
+    if (state === 'done' || state === 'missed') return [reopen];
+    if (state === 'later') return [['Complete', complete, 'quiet']];
+    return [['Complete', complete, 'secondary'], didnt];
+  };
+
+  // The words of one item, the same on the route and in the Any time list.
+  const renderItem = ({ item, state }) => {
+    const actions = actionsFor(state, item);
+    const missedWord = item.status === 'skipped' ? 'Skipped' : 'Missed';
+    const word = state === 'missed' ? missedWord : STATE_WORDS[state];
+    return (
+      <div className="item">
+        <div className="task-body">
+          <p className="item-when">
+            {item.startMinutes !== null && <span className="task-time">{timeWords(item)}</span>}
+            {word && <span className={`item-state is-${state}`}>{word}</span>}
+          </p>
+          <h3 id={headingId(item)} className="item-title" tabIndex={-1}>
+            {item.title}
+          </h3>
+          {(item.category || item.fromRoutine) && (
+            <p className="item-tags">{[item.category, item.fromRoutine && 'Routine'].filter(Boolean).join(' · ')}</p>
+          )}
+        </div>
+        {actions.length > 0 && <ItemActions key={state} item={item} actions={actions} />}
+      </div>
+    );
+  };
+
+  const planToday = () => openEditor(today);
 
   return (
     <section className="page">
-      <div className="page-head">
-        <div>
-          <h1>Today</h1>
-          <p className="page-note">{formatDay(today)}</p>
-        </div>
-        <Button onClick={() => openEditor(today)}>Plan today</Button>
-      </div>
+      {head}
 
-      {empty ? (
-        <div className="card tasks-empty">
-          <p>Nothing planned today. Press "Plan today" to lay out your day in time slots.</p>
-        </div>
+      {summary.total === 0 ? (
+        <EmptyDay today={today} onPlan={planToday} />
       ) : (
-        // aria-live: a screen reader hears "4 of 8 done" change without hunting for it.
-        <div className="card today-summary" aria-live="polite">
-          <p className="today-summary-line">
-            <strong>
-              {summary.done} of {summary.total} done
-            </strong>
-            {summary.nextAt && <span className="task-group-date"> · Next at {summary.nextAt}</span>}
-          </p>
-          <div className="progress" role="progressbar" aria-valuenow={summary.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Day progress">
-            <div className="progress-fill" style={{ width: `${summary.percent}%` }} />
-          </div>
+        <div className="today-top">
+          <NowPanel
+            current={current}
+            next={buckets.upcoming[0]}
+            reviewCount={reviewCount}
+            openAnytime={openAnytime}
+            nowMinutes={nowMinutes}
+            actions={{ complete: ['Complete', complete, 'primary'], didnt: ["Didn't do it", didnt[1], 'quiet'] }}
+          />
+          <PunchCard stops={[...stops, ...anytime]} done={summary.done} freshKey={freshKey} />
         </div>
       )}
 
-      <TodaySpend />
+      <div className={summary.total === 0 ? 'today-grid is-empty' : 'today-grid'}>
+        {summary.total > 0 && (
+          <section className="course-panel" aria-labelledby="course-title">
+            <div className="course-head">
+              <h2 id="course-title">Your route</h2>
+              {reviewCount > 0 && <p className="course-review">{countWords(reviewCount, 'item')} to answer</p>}
+              <Button variant="quiet" onClick={planToday}>
+                Change the plan
+              </Button>
+            </div>
+            {stops.length > 0 ? (
+              <CourseMap stops={stops} seed={today} nowMinutes={nowMinutes} freshKey={freshKey} renderStop={renderItem} />
+            ) : (
+              <p className="page-note course-none">Nothing has a time yet. Add a time to see it on the route.</p>
+            )}
+          </section>
+        )}
 
-      {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
-      <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} />
-
-      {!empty && (
-        <>
-          <Section title="Happening Now" note="the clock is inside this slot" items={buckets.current} nowMinutes={nowMinutes} actions={[complete, didntDoIt]} />
-          <Section title="Needs Review" note="the time passed and you did not answer" items={buckets.needsReview} nowMinutes={nowMinutes} actions={[complete, didntDoIt]} />
-          <Section title="Up next" note="later today" items={buckets.upcoming} nowMinutes={nowMinutes} actions={[complete]} />
-          <Section title="Any time" note="no fixed time" items={buckets.anytime} nowMinutes={nowMinutes} actions={[complete]} />
-
-          {doneItems.length > 0 && (
-            <details className="today-done">
-              <summary className="task-group-title">
-                Done today <span className="task-group-date">{buckets.completed.length} completed · {buckets.incomplete.length} missed</span>
-              </summary>
-              <ul className="task-list">
-                {doneItems.map((item) => (
-                  <DayItemCard key={item.key} item={item} nowMinutes={nowMinutes} actions={[reopen]} />
+        <div className="today-side">
+          {anytime.length > 0 && (
+            <section className="card" aria-labelledby="anytime-title">
+              <h2 id="anytime-title" className="panel-title">
+                Any time
+              </h2>
+              <ul className="anytime-list">
+                {anytime.map((stop, i) => (
+                  <li key={stop.item.key}>
+                    <Checkpoint state={stop.state} number={stops.length + i + 1} fresh={stop.item.key === freshKey} />
+                    {renderItem(stop)}
+                  </li>
                 ))}
               </ul>
-            </details>
+            </section>
           )}
-        </>
-      )}
+          {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
+          <FocusPanel currentSlot={currentSlot} nowMinutes={nowMinutes} />
+          <TodaySpend />
+        </div>
+      </div>
     </section>
   );
 }

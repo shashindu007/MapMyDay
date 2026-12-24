@@ -61,7 +61,7 @@ export default function TaskCard({ task, timeZone, onMarkDone, onDelete }) {
         )}
         {/* Not through run(): Delete only opens the confirm dialog. The button must stay enabled,
             because the dialog gives the focus back to it when the user cancels. */}
-        <Button variant="danger" disabled={busy} onClick={() => onDelete(task)}>
+        <Button variant="quiet" disabled={busy} onClick={() => onDelete(task)}>
           Delete
         </Button>
         {/* A disabled button gives no reason by itself, so the reason is written next to it. */}
