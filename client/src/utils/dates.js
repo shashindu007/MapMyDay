@@ -90,6 +90,9 @@ export const dayParts = (day) => {
 export const shortDay = (day) =>
   new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
+// (1, 'session') -> '1 session', (3, 'session') -> '3 sessions'.
+export const countWords = (count, word) => `${count} ${count === 1 ? word : `${word}s`}`;
+
 // 95 -> '1 h 35 min'. A length of time, for numbers on the analytics pages.
 export const formatMinutes = (minutes) => {
   const h = Math.floor(minutes / 60);

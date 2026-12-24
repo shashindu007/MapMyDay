@@ -1,59 +1,68 @@
-/* The app shell (components/common/AppShell.jsx) and the page area. Uses only tokens. */
+/* The app frame (components/common/AppShell.jsx) and the pages. Uses only tokens. */
+/* The Today page has its own file: styles/course.css. */
 
-/* ---------- Top bar ---------- */
+/* ---------- The frame (UI-04) ----------
+   Wide screen: a rail on the left, like the key at the side of a map. Small screen: a short bar on
+   top and the five main places in a bar at the bottom, where the thumb is. */
 
-.shell-header {
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.shell-rail {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100vh;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-right: 2px solid var(--border);
   background: var(--surface);
 }
 
-/* Step 5.8: when Tab moves to something lower on the page, the browser scrolls it into view, but
-   a sticky top bar can then cover it (WCAG 2.4.11 "focus not obscured"). The bar is about 5.5rem
-   tall on a wide screen, so the browser keeps this much room above whatever it scrolls to. */
-html {
-  scroll-padding-top: 6.5rem;
-}
-
-/* On a small screen the bar wraps to two or three rows (a fifth of a phone's screen), so there it
-   scrolls away with the page instead of covering it. */
-@media (max-width: 56rem) {
-  .shell-header {
-    position: static;
-  }
-
-  html {
-    scroll-padding-top: 0;
-  }
-}
-
-.shell-bar {
+.shell-brand {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: var(--space-2) var(--space-4);
-}
-
-.shell-brand {
+  gap: var(--space-3);
   color: var(--text);
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
+/* On a low window only the links scroll: Plan day and the menus stay in reach. */
 .shell-nav {
-  display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  gap: var(--space-1);
+  min-height: 0;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  overflow-y: auto;
+}
+
+.shell-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-group + .shell-group {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 2px dotted var(--border);
 }
 
 .shell-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
   color: var(--text-muted);
@@ -62,66 +71,83 @@ html {
 }
 
 .shell-link:hover {
-  background: var(--border);
+  background: var(--surface-sunk);
   color: var(--text);
 }
 
-/* NavLink adds "active" to the link of the open page (and aria-current="page" for screen readers).
-   Step 5.8: underlined as well, so the open page shows without seeing colour. */
+/* "You are here" is sun yellow everywhere in the app. The magenta bar and the heavier letters say it
+   without colour. NavLink also sets aria-current="page" for screen readers. */
 .shell-link.active {
-  background: var(--primary);
-  color: var(--on-primary);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  background: var(--now);
+  color: var(--on-now);
+  font-weight: 800;
 }
 
-.shell-menu-button,
+.shell-link.active::before {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: #a3157f; /* on yellow in both themes */
+  content: '';
+}
+
+.shell-tools {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
 .shell-user-button {
-  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* Hidden on a wide screen: the links are already in the bar. */
-.shell-menu-button {
-  display: none;
+.shell-user-button:hover {
+  border-color: var(--border-strong);
 }
 
-/* The main action sits at the right edge, pushing itself and the user menu over. */
-.shell-new {
-  margin-left: auto;
-}
-
-.shell-user {
-  position: relative;
-}
-
-.shell-user-button {
-  max-width: 12rem;
+.shell-user-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.shell-user,
+.shell-bell {
+  position: relative;
+  min-width: 0;
+}
+
+/* The buttons are at the bottom of the rail, so their menus open upward. */
 .shell-user-menu {
   position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 20;
   display: flex;
   flex-direction: column;
-  min-width: 14rem;
+  min-width: 15rem;
   padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
   box-shadow: var(--shadow);
+  animation: sheet-in 0.18s var(--ease-out);
 }
 
 .shell-user-email {
@@ -134,6 +160,10 @@ html {
 }
 
 .shell-user-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius);
@@ -146,32 +176,161 @@ html {
 }
 
 .shell-user-item:hover {
-  background: var(--surface);
+  background: var(--surface-sunk);
 }
 
-.shell-greeting {
+/* ---------- The bottom bar of a small screen ---------- */
+
+.shell-tabs {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .shell {
+    display: block;
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); /* the page ends above the bottom bar */
+  }
+
+  .shell-rail {
+    position: static; /* it scrolls away: the bottom bar is the one that stays */
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    height: auto;
+    padding: var(--space-2) var(--space-4);
+    border-right: 0;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .shell-brand {
+    gap: var(--space-2);
+    font-size: 1.25rem;
+  }
+
+  .shell-rail .shell-nav,
+  .shell-rail .shell-plan {
+    display: none;
+  }
+
+  .shell-tools {
+    display: flex;
+    min-width: 0;
+  }
+
+  .shell-user-button {
+    max-width: 9rem;
+  }
+
+  .shell-user-menu {
+    top: calc(100% + var(--space-2));
+    right: 0;
+    bottom: auto;
+    left: auto;
+  }
+
+  .shell-tabs {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0 var(--space-1) env(safe-area-inset-bottom);
+    border-top: 2px solid var(--border);
+    background: var(--surface);
+  }
+
+  /* Tab moves the page so that what it reaches is not under the bottom bar (WCAG 2.4.11). */
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+
+  .toast-region {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.shell-tab {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 var(--space-4) var(--space-2);
-  font-size: var(--font-size-sm);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 4.25rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-top: 4px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
   font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.shell-date {
-  color: var(--text-muted);
-  font-weight: 400;
+.shell-tab:focus-visible {
+  outline-offset: -4px; /* the ring stays inside the bar, at the edge of the screen */
+}
+
+.shell-tab.active {
+  border-top-color: var(--primary);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.shell-tab.active .icon {
+  border-radius: var(--radius);
+  background: var(--now);
+  color: var(--on-now);
+  box-shadow: 0 0 0 3px var(--now);
+}
+
+/* The main action, in the middle, standing out of the bar like a flag on the course. */
+.shell-tab-plan {
+  color: var(--text);
+}
+
+.shell-tab-disc {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: -1.5rem;
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.shell-more {
+  position: absolute;
+  right: var(--space-2);
+  bottom: calc(100% + var(--space-2));
+  width: 14rem;
+  padding: var(--space-2);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: sheet-in 0.18s var(--ease-out);
 }
 
 /* ---------- Page area ---------- */
 
 .shell-main {
-  max-width: 72rem;
+  width: 100%;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-7);
+}
+
+@media (max-width: 60rem) {
+  .shell-main {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
 }
 
 .page-note {
@@ -191,18 +350,18 @@ html {
 }
 
 .card {
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
 .badge {
   padding: 0 var(--space-2);
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 3px;
   color: var(--text-muted);
   font-size: var(--font-size-sm);
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -311,8 +470,7 @@ textarea.field-input {
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
@@ -348,6 +506,7 @@ textarea.field-input {
 }
 
 .task-time {
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 
@@ -369,9 +528,10 @@ textarea.field-input {
 
 .dash-clock {
   margin: 0;
+  font-family: var(--font-mono);
   font-size: var(--font-size-xl);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums; /* the digits keep their width, so the clock does not wobble */
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 .dash-grid {
@@ -490,8 +650,8 @@ textarea.field-input {
 
 .week-cell {
   padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 2px solid transparent;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   text-align: center;
 }
@@ -524,7 +684,8 @@ textarea.field-input {
 /* A routine item still to come. Step 5.8: a dashed border instead of opacity 0.7, which made the
    text too faint to read (3.5:1 against the 4.5:1 that small text needs). The badge says "Planned". */
 .week-row.planned {
-  border-style: dashed;
+  border: 2px dashed var(--border-strong);
+  background: transparent;
 }
 
 @media (max-width: 36rem) {
@@ -563,23 +724,7 @@ textarea.field-input {
   transition: width 0.6s ease;
 }
 
-.today-done {
-  margin-top: var(--space-5);
-}
-
-.today-done summary {
-  cursor: pointer;
-}
-
-.today-done .task-list {
-  margin-top: var(--space-2);
-}
-
 /* ---------- Focus timer (components/focus/FocusPanel.jsx, the badge in AppShell.jsx) ---------- */
-
-.focus-panel {
-  margin-top: var(--space-4);
-}
 
 .focus-modes {
   display: flex;
@@ -598,12 +743,11 @@ textarea.field-input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 
 /* The presets are real buttons, so they need the button look taken away. */
 button.day-pick {
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--font-size-sm);
@@ -624,30 +768,30 @@ button.day-pick.on {
 /* Big, and every digit the same width, so the numbers do not jump as they change. */
 .focus-clock {
   margin: var(--space-3) 0 0;
-  font-size: 3rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  color: var(--water);
+  font-family: var(--font-mono);
+  font-size: 3.25rem;
+  font-weight: 600;
   line-height: 1.1;
 }
 
-/* The badge in the top bar takes the free space, so it sits next to "New task". */
 .shell-focus {
   display: inline-flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.5rem;
-  margin-left: auto;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--primary);
-  border-radius: 999px;
-  color: var(--primary);
-  font-weight: 600;
+  border: 2px solid var(--water);
+  border-radius: var(--radius);
+  background: var(--water-soft);
+  color: var(--text);
+  font-weight: 700;
   text-decoration: none;
 }
 
 .shell-focus.paused {
-  border-color: var(--warning);
-  color: var(--warning);
+  border-style: dashed;
 }
 
 .shell-focus.done {
@@ -656,7 +800,7 @@ button.day-pick.on {
 }
 
 .shell-focus-time {
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
 }
 
 /* Step 4.2: under a finished session. */
@@ -669,10 +813,6 @@ button.day-pick.on {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-.shell-focus + .shell-new {
-  margin-left: 0;
 }
 
 /* ---------- Routines page (pages/Routines.jsx) ---------- */
@@ -714,18 +854,20 @@ button.day-pick.on {
 .day-pick {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
   font-size: var(--font-size-sm);
+  font-weight: 600;
   cursor: pointer;
 }
 
 .day-pick.on {
   border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
   color: var(--primary);
-  font-weight: 600;
 }
 
 .routine-items-title {
@@ -734,40 +876,21 @@ button.day-pick.on {
 
 /* title (grows) | start | end | remove */
 .routine-item-row {
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: minmax(8rem, 1fr) auto auto auto;
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 42rem) {
   .routine-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .routine-item-row {
-    grid-template-columns: 1fr 1fr 2.5rem;
-  }
-
+  /* the title, then the two times and remove */
   .routine-item-row .editor-slot-title {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------- Small screens: the links fold away behind the Menu button ---------- */
-
-@media (max-width: 56rem) {
-  .shell-menu-button {
-    display: block;
-    order: 3; /* after the user button, at the right edge */
+    flex: 1 1 100%;
   }
 
-  .shell-nav {
-    display: none;
-    order: 4; /* on its own row, under the bar */
-    flex: 0 0 100%;
-    flex-direction: column;
-  }
-
-  .shell-nav.open {
-    display: flex;
+  .routine-item-row .editor-remove {
+    margin-left: auto;
   }
 }
 
@@ -797,8 +920,10 @@ button.day-pick.on {
 }
 
 .stat-value {
-  font-size: var(--font-size-xl);
+  font-family: var(--font-display);
+  font-size: 1.875rem;
   font-weight: 700;
+  line-height: 1.2;
   overflow-wrap: anywhere; /* a very long number wraps instead of being cut off */
 }
 
@@ -882,26 +1007,30 @@ button.day-pick.on {
 }
 
 .shell-bell-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  position: relative;
+  width: 2.75rem;
+  padding: 0;
+  justify-content: center;
 }
 
 .shell-bell-count {
-  min-width: 1.25rem;
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  min-width: 1.375rem;
   padding: 0 var(--space-1);
   border-radius: 999px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: var(--font-size-sm);
+  font-size: 0.8125rem;
   text-align: center;
 }
 
 .shell-bell-panel {
   width: min(22rem, calc(100vw - 2rem));
   max-height: 70vh;
+  padding: var(--space-3) var(--space-4);
   overflow-y: auto;
-  z-index: 10;
 }
 
 .bell-title {
@@ -937,9 +1066,10 @@ button.day-pick.on {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--radius);
 }
 
@@ -1275,15 +1405,10 @@ button.day-pick.on {
 .settings-notice {
   margin: 0;
   padding: var(--space-3);
-  border-left: 4px solid var(--primary);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--water-soft);
 }
 
-/* Today's spending on the Today page (Step 5.5, the part of feature 2.5 that Step 5.3 left out). */
-.today-spend {
-  margin: var(--space-3) 0 0;
-}
 
 /* A button placed straight in a settings card (the Notifications card) keeps its own width,
    instead of stretching across the card like everything else in the column. */

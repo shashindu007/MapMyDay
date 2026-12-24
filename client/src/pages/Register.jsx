@@ -26,7 +26,7 @@ export default function Register() {
     setFieldErrors({});
     try {
       await register(form); // the new account is logged in straight away
-      navigate('/dashboard', { replace: true });
+      navigate('/today', { replace: true });
     } catch (err) {
       setError(err.message);
       setFieldErrors(err.fields || {});

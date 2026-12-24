@@ -1,9 +1,10 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
-// Top bar: links, date, New task (opens the schedule editor), bell, user menu, mobile menu.
-// Steps 2.5, 3.3, 4.1, 4.7, 5.8 · Weeks 2, 3, 4, 5 · docs/FILE-STRUCTURE.md
+// The frame of every private page: side rail on a wide screen, top bar and bottom bar on a small one.
+// Plan day (opens the schedule editor), focus badge, bell, user menu.
+// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
 
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useFocus } from '../../context/FocusContext';
 import { useScheduleEditor } from '../../context/ScheduleEditorContext';
@@ -12,42 +13,46 @@ import { todayIn } from '../../utils/dates';
 import { formatClock } from '../../utils/focusTimer';
 import ScheduleEditor from '../schedule/ScheduleEditor';
 import Button from './Button';
+import Icon, { Logo } from './Icon';
 import NotificationBell from './NotificationBell';
 
-const LINKS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/today', label: 'Today' },
-  { to: '/week', label: 'Week' },
-  { to: '/tasks', label: 'Tasks' },
-  { to: '/routines', label: 'Routines' },
-  { to: '/wallet', label: 'Wallet' },
-  { to: '/analytics', label: 'Analytics' },
+// Three groups: the days, the things to do, the look back. `also`: another address that belongs to
+// the same place, so the link stays marked there.
+const LINK_GROUPS = [
+  [
+    { to: '/today', label: 'Today', icon: 'today' },
+    { to: '/dashboard', label: 'Calendar', icon: 'calendar' },
+    { to: '/week', label: 'Week', icon: 'week' },
+  ],
+  [
+    { to: '/tasks', label: 'Tasks', icon: 'tasks' },
+    { to: '/routines', label: 'Routines', icon: 'routines' },
+  ],
+  [
+    { to: '/wallet', label: 'Wallet', icon: 'wallet' },
+    { to: '/analytics', label: 'Insights', icon: 'insights', also: '/focus-metrics' },
+  ],
 ];
+const ALL_LINKS = LINK_GROUPS.flat();
 
-const DATE_FORMAT = { weekday: 'long', day: 'numeric', month: 'long' };
+// The bottom bar on a phone has room for five places. The rest is behind More.
+const TAB_LINKS = ALL_LINKS.filter((link) => ['/today', '/dashboard', '/tasks'].includes(link.to));
+const MORE_LINKS = [...ALL_LINKS.filter((link) => !TAB_LINKS.includes(link)), { to: '/settings', label: 'Settings', icon: 'settings' }];
 
-// The hour and the date in the user's own timezone, so "today" here matches "today" on the server.
-const readNow = (timeZone) => {
-  const now = new Date();
-  try {
-    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(now));
-    const date = new Intl.DateTimeFormat(undefined, { ...DATE_FORMAT, timeZone }).format(now);
-    return { hour, date };
-  } catch {
-    // A timezone this browser does not know: use the computer's own time.
-    return { hour: now.getHours(), date: now.toLocaleDateString(undefined, DATE_FORMAT) };
-  }
-};
+function NavItem({ link, className, onClick }) {
+  const { pathname } = useLocation();
+  // NavLink adds "active" and aria-current="page" by itself on its own address.
+  return (
+    <NavLink to={link.to} className={({ isActive }) => `${className} ${isActive || pathname === link.also ? 'active' : ''}`} onClick={onClick}>
+      <Icon name={link.icon} size={22} />
+      {link.label}
+    </NavLink>
+  );
+}
 
-const greetingFor = (hour) => {
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-};
-
-// A small link in the top bar while a focus timer runs, so it is never forgotten on another page.
+// A small link in the frame while a focus timer runs, so it is never forgotten on another page.
 // Its own component on purpose: it reads the timer, which changes every second, so only this
-// little link draws again each second, not the whole top bar.
+// little link draws again each second, not the whole frame.
 function FocusBadge() {
   const { status, remainingMs } = useFocus();
   if (status === 'idle') return null;
@@ -55,43 +60,24 @@ function FocusBadge() {
   const label = status === 'done' ? 'Focus session finished. Open Today' : `${words}, ${formatClock(remainingMs)} left. Open Today`;
   return (
     <Link to="/today" className={`shell-focus ${status}`} aria-label={label}>
+      <Icon name="focus" />
       {words}
       {status !== 'done' && <span className="shell-focus-time">{formatClock(remainingMs)}</span>}
     </Link>
   );
 }
 
-// The frame around every private page: the top bar, then the page itself where <Outlet /> is.
-export default function AppShell() {
-  const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
-  const { openEditor } = useScheduleEditor();
-  const [navOpen, setNavOpen] = useState(false); // the links, on a small screen
-  const [userOpen, setUserOpen] = useState(false); // the menu under the user's name
-  const userMenuRef = useRef(null);
-  const menuButtonRef = useRef(null);
-
-  // Step 5.8: on a small screen, Escape closes the open links too, and the focus goes back to
-  // the Menu button (it may have been on one of the links that are now hidden).
+// Closes an open menu on Escape (and gives the focus back to its button) or on a click outside it.
+function useMenuClose(open, close, boxRef, buttonRef) {
   useEffect(() => {
-    if (!navOpen) return undefined;
+    if (!open) return undefined;
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
-      setNavOpen(false);
-      menuButtonRef.current?.focus();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [navOpen]);
-
-  // While the user menu is open: Escape closes it, and so does a click anywhere outside it.
-  useEffect(() => {
-    if (!userOpen) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setUserOpen(false);
+      close();
+      buttonRef.current?.focus(); // it may have been on a link that is now gone
     };
     const onPointerDown = (e) => {
-      if (!userMenuRef.current?.contains(e.target)) setUserOpen(false);
+      if (!boxRef.current?.contains(e.target)) close();
     };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown);
@@ -100,14 +86,102 @@ export default function AppShell() {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [userOpen]);
+  }, [open, close, boxRef, buttonRef]);
+}
 
-  const { hour, date } = readNow(user.timezone);
+function UserMenu() {
+  const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const boxRef = useRef(null);
+  const buttonRef = useRef(null);
+  useMenuClose(open, close, boxRef, buttonRef);
+
+  return (
+    <div className="shell-user" ref={boxRef}>
+      <button ref={buttonRef} type="button" className="shell-user-button" aria-expanded={open} aria-controls="user-menu" onClick={() => setOpen(!open)}>
+        {/* The first name is enough here, and it fits a phone. The menu has the rest. */}
+        <span className="shell-user-name">{user.name.trim().split(/\s+/)[0]}</span>
+        <Icon name="up" size={14} />
+      </button>
+      {open && (
+        <div id="user-menu" className="shell-user-menu">
+          <p className="shell-user-email">
+            <strong>{user.name}</strong>
+            <br />
+            {user.email}
+          </p>
+          <Link to="/settings" className="shell-user-item" onClick={close}>
+            <Icon name="settings" /> Settings
+          </Link>
+          <button type="button" className="shell-user-item" onClick={toggleTheme}>
+            <Icon name={theme === 'dark' ? 'sun' : 'night'} /> Switch to {theme === 'dark' ? 'light' : 'dark'} mode
+          </button>
+          <button type="button" className="shell-user-item" onClick={logout}>
+            <Icon name="logout" /> Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The bottom bar of a small screen: the places used most, within reach of a thumb.
+function TabBar({ onPlan }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const boxRef = useRef(null);
+  const buttonRef = useRef(null);
+  useMenuClose(open, close, boxRef, buttonRef);
+  const inMore = MORE_LINKS.some((link) => link.to === pathname || link.also === pathname);
+
+  return (
+    <nav className="shell-tabs" aria-label="Main" ref={boxRef}>
+      <NavItem link={TAB_LINKS[0]} className="shell-tab" onClick={close} />
+      <NavItem link={TAB_LINKS[1]} className="shell-tab" onClick={close} />
+      <button type="button" className="shell-tab shell-tab-plan" onClick={onPlan}>
+        <span className="shell-tab-disc">
+          <Icon name="plus" size={24} />
+        </span>
+        Plan day
+      </button>
+      <NavItem link={TAB_LINKS[2]} className="shell-tab" onClick={close} />
+      <button
+        ref={buttonRef}
+        type="button"
+        className={inMore ? 'shell-tab active' : 'shell-tab'}
+        aria-expanded={open}
+        aria-controls="more-menu"
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="more" size={22} />
+        More
+      </button>
+      {open && (
+        <div id="more-menu" className="shell-more">
+          {MORE_LINKS.map((link) => (
+            <NavItem key={link.to} link={link} className="shell-link" onClick={close} />
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}
+
+// The frame around every private page. The router puts the page for the current address where
+// <Outlet /> is. The rail's links and the bottom bar are never shown together (App.css): the hidden
+// one is display: none, so the keyboard and a screen reader only meet one of them.
+export default function AppShell() {
+  const { user } = useAuth();
+  const { openEditor } = useScheduleEditor();
+  const planToday = () => openEditor(todayIn(user.timezone));
 
   return (
     <div className="shell">
       {/* Step 5.8: the first Tab stop on every page. Without it, a keyboard user passes about a
-          dozen top-bar controls on every page before reaching the page itself. Hidden until focused. */}
+          dozen controls on every page before reaching the page itself. Hidden until focused. */}
       <a
         href="#main"
         className="skip-link"
@@ -118,83 +192,44 @@ export default function AppShell() {
       >
         Skip to main content
       </a>
-      <header className="shell-header">
-        <div className="shell-bar">
-          <Link to="/dashboard" className="shell-brand">
-            MapMyDay
-          </Link>
 
-          {/* Only shown on a small screen (see App.css). aria-expanded tells a screen reader if the links are open. */}
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="shell-menu-button"
-            aria-expanded={navOpen}
-            aria-controls="main-nav"
-            onClick={() => setNavOpen(!navOpen)}
-          >
-            Menu
-          </button>
+      <header className="shell-rail">
+        <Link to="/today" className="shell-brand">
+          <Logo />
+          MapMyDay
+        </Link>
 
-          <nav id="main-nav" className={navOpen ? 'shell-nav open' : 'shell-nav'} aria-label="Main">
-            {LINKS.map((link) => (
-              // NavLink adds the class "active" by itself when its page is open.
-              <NavLink key={link.to} to={link.to} className="shell-link" onClick={() => setNavOpen(false)}>
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
+        {/* The guide's check for Step 3.3: this button opens the schedule editor from EVERY page. */}
+        <Button className="shell-plan" onClick={planToday}>
+          <Icon name="plus" /> Plan day
+        </Button>
 
+        <nav className="shell-nav" aria-label="Main">
+          {LINK_GROUPS.map((group) => (
+            <ul key={group[0].to} className="shell-group">
+              {group.map((link) => (
+                <li key={link.to}>
+                  <NavItem link={link} className="shell-link" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </nav>
+
+        <div className="shell-tools">
           <FocusBadge />
-
-          {/* The guide's check for Step 3.3: this button opens the schedule editor from EVERY page. */}
-          <Button className="shell-new" onClick={() => openEditor(todayIn(user.timezone))}>
-            New task
-          </Button>
-
           <NotificationBell />
-
-          <div className="shell-user" ref={userMenuRef}>
-            <button
-              type="button"
-              className="shell-user-button"
-              aria-expanded={userOpen}
-              aria-controls="user-menu"
-              onClick={() => setUserOpen(!userOpen)}
-            >
-              {user.name}
-            </button>
-            {userOpen && (
-              <div id="user-menu" className="shell-user-menu">
-                <p className="shell-user-email">{user.email}</p>
-                <Link to="/settings" className="shell-user-item" onClick={() => setUserOpen(false)}>
-                  Settings
-                </Link>
-                <button type="button" className="shell-user-item" onClick={toggleTheme}>
-                  Switch to {theme === 'dark' ? 'light' : 'dark'} mode
-                </button>
-                <button type="button" className="shell-user-item" onClick={logout}>
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
+          <UserMenu />
         </div>
-
-        <p className="shell-greeting">
-          <span>
-            {greetingFor(hour)}, {user.name}
-          </span>
-          <span className="shell-date">{date}</span>
-        </p>
       </header>
 
-      {/* The router puts the page for the current address here. */}
       {/* id="main": where the skip link goes. tabIndex -1: the focus can be put here by the link
           (and by RouteFocus), but Tab never stops on it. */}
       <main id="main" className="shell-main" tabIndex={-1}>
         <Outlet />
       </main>
+
+      <TabBar onPlan={planToday} />
 
       {/* The one schedule editor. It stays closed until some page calls openEditor(date). */}
       <ScheduleEditor />

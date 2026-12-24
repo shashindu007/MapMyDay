@@ -10,7 +10,7 @@ import Spinner from '../components/common/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
-import { addDays, dayLabel, formatDay, formatMinutes, todayIn, weekRange } from '../utils/dates';
+import { addDays, countWords, dayLabel, formatDay, formatMinutes, todayIn, weekRange } from '../utils/dates';
 
 const DONE = 'completed';
 const GONE = ['missed', 'cancelled', 'skipped'];
@@ -121,7 +121,7 @@ export default function Week() {
             </p>
             {focus && (
               <p className="page-note">
-                Focus: {formatMinutes(focus.focus_minutes)} in {focus.focus_sessions} sessions · {focus.focus_success_rate}% run to the end
+                Focus: {formatMinutes(focus.focus_minutes)} in {countWords(focus.focus_sessions, 'session')} · {focus.focus_success_rate}% run to the end
               </p>
             )}
             <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Week progress">
