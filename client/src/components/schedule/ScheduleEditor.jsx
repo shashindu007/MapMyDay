@@ -11,6 +11,7 @@ import { useToast } from '../../context/ToastContext';
 import { dayLabel, formatDay, todayIn, wallTime } from '../../utils/dates';
 import { slotForSave } from '../../utils/dayItems';
 import Button from '../common/Button';
+import Icon from '../common/Icon';
 import Spinner from '../common/Spinner';
 
 // type="time" inputs always give padded 'HH:MM', so times can be compared as plain text.
@@ -190,7 +191,7 @@ export default function ScheduleEditor() {
                   aria-label={`Remove slot ${i + 1}`}
                   onClick={() => removeRow(row.key)}
                 >
-                  ×
+                  <Icon name="close" size={16} />
                 </button>
               </li>
             ))}
