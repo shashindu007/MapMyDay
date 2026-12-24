@@ -102,10 +102,10 @@ Every feature here exists in the old DayMap code. MapMyDay keeps all of them.
 
 ### 2.7 Tasks page
 
-- A log of the last 7 days.
-- Search by title or description. Filter by status and by day.
-- Tasks grouped by day ("Today", "Yesterday", "3 days ago").
-- "Mark done" (blocked when the task has not started, or is older than 24 hours).
+- Three tabs with numbers: **To do** (late, today, later days, no day), **Done** (finished in the last 7 days) and **All**.
+- Search by title, description or category. In All, a Filter button for status and day.
+- The circle beside a task completes it, with Undo. A finished task can be reopened.
+- A late task has a "Move to today" button, with Undo.
 - Delete, with a confirm dialog.
 
 ### 2.8 Routines
@@ -465,7 +465,7 @@ Status codes to use: `200` OK, `201` created, `400` bad input, `401` not logged 
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/` | List. Filters: `status`, `priority`, `category`, `scheduled_date`, `date_from` + `date_to` |
+| GET | `/` | List. Filters: `status`, `priority`, `category`, `scheduled_date`, `date_from` + `date_to`, `completed_from` |
 | GET | `/today`, `/week`, `/upcoming` | Ready-made date ranges |
 | GET | `/:id` | One task |
 | POST | `/` | Create |

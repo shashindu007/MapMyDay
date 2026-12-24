@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-142 files today. Folders are listed first.
+145 files today. Folders are listed first.
 
 ```text
 MapMyDay/
@@ -107,6 +107,8 @@ MapMyDay/
 |   |       |-- money.js
 |   |       |-- notificationRules.js
 |   |       |-- storage.js
+|   |       |-- taskGroups.js
+|   |       |-- taskGroups.test.js
 |   |       |-- taskLists.js
 |   |       |-- taskLists.test.js
 |   |       `-- walletSummary.js
@@ -179,6 +181,7 @@ MapMyDay/
 |   |   |-- ownership.test.js
 |   |   |-- schedule.test.js
 |   |   |-- security.test.js
+|   |   |-- tasks.test.js
 |   |   |-- utils.test.js
 |   |   |-- wallet.test.js
 |   |   `-- README.md
@@ -278,6 +281,7 @@ MapMyDay/
 | `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
 | `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
 | `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. | BUG-001 | – |
+| `tasks.test.js` | The task lists the Tasks page asks for: open tasks of any day, finished tasks by finishing day. | UI-09 | – |
 | `utils.test.js` | The small helpers with no database: dates, times, overlaps, routine days, budget states, photo check, statuses. | 5.7 | 5 |
 
 ### `server/src/`
@@ -425,7 +429,7 @@ MapMyDay/
 | `Register.jsx` | Register form. | 2.4 | 2 |
 | `Routines.jsx` | List and edit routine templates. | 3.4, 5.8 | 3, 5 |
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
-| `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
+| `Tasks.jsx` | The To do, Done and All tabs: search, filters, complete and move to today with Undo, delete (confirm dialog, then a toast). | 2.8, 2.9, UI-09 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
 | `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
 | `Week.jsx` | This week: totals, focus totals, daily strip, one row per day. | 3.8, 4.5 | 3, 4 |
@@ -494,6 +498,7 @@ MapMyDay/
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
+| `taskGroups.js` | The three tabs of the Tasks page and the groups inside each. Pure functions. | UI-09 | - |
 | `taskLists.js` | Today's tasks and the Tasks page's tasks, and how a change reaches both. Pure functions. | BUG-008 | - |
 | `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4 | 5 |
 
@@ -757,8 +762,10 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
+| `client/src/utils/taskGroups.test.js` | You | UI-09 | Tests for the tabs and groups of the Tasks page |
 | `client/src/utils/taskLists.test.js` | You | BUG-008 | Tests for the two task lists: a load fills one, a change reaches both |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
+| `server/tests/tasks.test.js` | You | UI-09 | Tests for the lists the Tasks page asks for |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |
 | `~/.cache/mongodb-binaries/` (outside the project) | mongodb-memory-server | 5.7, 6.1 | The MongoDB copy the tests download on their first run when no MongoDB is installed. npm install never downloads it |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |
