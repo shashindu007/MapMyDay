@@ -911,6 +911,11 @@ button.day-pick.on {
   margin-bottom: var(--space-4);
 }
 
+/* Tiles straight under the title (Focus metrics, Wallet) need room above them. */
+.page-head + .stat-grid {
+  margin-top: var(--space-4);
+}
+
 .stat-tile {
   padding: var(--space-3) var(--space-4);
 }
