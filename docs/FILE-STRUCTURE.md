@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-104 files today. Folders are listed first.
+140 files today. Folders are listed first.
 
 ```text
 MapMyDay/
