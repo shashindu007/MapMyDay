@@ -1,0 +1,117 @@
+# MapMyDay: UI report and redesign plan
+
+| | |
+|---|---|
+| **Date** | 24 and 25 December 2026 |
+| **Version checked** | `main` at commit `dc68f1d` (PR #47) |
+| **Checked on** | Windows 11, Chrome, all 11 pages, 1440 px and 360 px wide, light and dark |
+| **Result** | The app works, but it has no look of its own, and it often hides the thing the user needs next. |
+| **New design** | **The Course**: your day is a map, tasks are checkpoints, and finishing one punches your card. See [THEME.md](THEME.md). |
+| **Status** | UI-01 to UI-05 are built on the branch `feature/course-theme` and wait for merge. UI-06 to UI-16 are open. |
+
+## Before and after
+
+The Today page before:
+
+![The old Today page: blue buttons, grey cards, and the focus form above the tasks](images/today-before.png)
+
+The same day now:
+
+![The new Today page: what is on now in yellow, a punch card, and the day as a route on a map](images/today-day.png)
+
+![The same page at night: dark green paper with a pink route](images/today-night.png)
+
+![Today on a phone, day and night, with the bar at the bottom](images/today-phone.png)
+
+## Problems found
+
+Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower or less clear. **Low** = small.
+
+"Fixed" means fixed on `feature/course-theme`.
+
+| # | Problem | HCI rule it breaks | Level | Task | Status |
+|---|---|---|---|---|---|
+| 1 | "New task" did two different things: the top button opened the day planner, the Tasks page button opened a task form | Consistency | 🟠 High | UI-04 | Fixed |
+| 2 | Login opened Dashboard, which does not say what to do now. Today does | Match the user's goal | 🟠 High | UI-04 | Fixed |
+| 3 | On Today, a focus form with up to 4 fields was above the tasks | Most important thing first | 🟠 High | UI-05 | Fixed |
+| 4 | A red Delete on every card was louder than "Mark done" | Visual hierarchy, error prevention | 🟠 High | UI-03 | Fixed |
+| 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Open |
+| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Open |
+| 7 | No brand: standard blue and grey, the system font, and a purple lightning icon that matched nothing | Identity | 🟠 High | UI-01, UI-02 | Fixed |
+| 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. Other pages have the new colours, but still their old layout |
+| 9 | Today had 7 equal blue Complete buttons | Visual hierarchy | 🟡 Medium | UI-05 | Fixed |
+| 10 | Seven equal links, and on phones all of them were behind "Menu" | Recognise, do not remember | 🟡 Medium | UI-04 | Fixed |
+| 11 | Focus metrics can only be reached from a link on Insights | Recognise, do not remember | 🟡 Medium | UI-14 | Open |
+| 12 | Finishing a task had no Undo, and Reopen was inside a closed section | User control | 🟡 Medium | UI-03, UI-05 | Fixed |
+| 13 | No icon set: an emoji bell and the text marks ‹ › × | Consistency | 🟡 Medium | UI-02 | Fixed |
+| 14 | While loading, the whole page is replaced by a spinner, title too. Empty pages are only text | Feedback | 🟡 Medium | UI-15 | Fixed on Today. Open on Week, Insights and Focus metrics |
+| 15 | Dark mode users could see a white flash when the page loads | Comfort | 🟡 Medium | UI-01 | Fixed |
+| 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Open |
+| 17 | Calendar says "9 planned" and shows 3, with no "6 more". The 3 are the first of the day, even if they are over | Show the state of the system | 🟡 Medium | UI-07 | Open |
+| 18 | The same day is counted differently: 10 items on Today, 9 on Calendar. A routine step without a time is left out | Consistency | 🟡 Medium | UI-07 | Open |
+| 19 | "Completion per day" draws a day with nothing planned as 0%, which looks like failure | Honest charts | 🟡 Medium | UI-14 | Open |
+| 20 | Wallet shows Spent 4,670, Budget 2,200 and Left 50 side by side. The numbers are right, but they do not seem to add up | Clear meaning | 🟡 Medium | UI-13 | Open |
+| 21 | Focus offers the minutes left in the slot, even if only 3 are left | Useful defaults | 🟢 Low | UI-11 | Open |
+| 22 | Different words for one action ("Edit Schedule", "Plan today"), and "1 sessions" | Consistency | 🟢 Low | UI-04 | Fixed |
+| 23 | New routines and categories still get the old blue as their colour | Consistency | 🟢 Low | UI-10 | Open |
+| 24 | On Focus metrics the text under the title touched the tiles | Spacing | 🟢 Low | UI-01 | Fixed |
+
+**Already good, and kept:** the skip link, keyboard calendars, messages for screen readers, the focus moving to the page title, the confirm dialog before a delete, and a table for every chart.
+
+## Tasks
+
+| Task | What | Status |
+|---|---|---|
+| [UI-01](UI-01-colours-and-fonts.md) | Colours, fonts, no white flash | Built, waiting for merge |
+| [UI-02](UI-02-icons-and-logo.md) | Icons, logo, tab icon | Built, waiting for merge |
+| [UI-03](UI-03-buttons-and-messages.md) | Buttons, inputs, dialogs, messages with Undo | Built, waiting for merge |
+| [UI-04](UI-04-navigation.md) | Navigation, page names, start page | Built, waiting for merge |
+| [UI-05](UI-05-today-as-a-course.md) | Today as a course, with the punch card | Built, waiting for merge |
+| [UI-06](UI-06-login-and-register.md) | Login and Register | Open |
+| [UI-07](UI-07-calendar.md) | Calendar | Open |
+| [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
+| [UI-09](UI-09-tasks.md) | Tasks, with later days | Open |
+| [UI-10](UI-10-routines-and-planner.md) | Routines and the day planner | Open |
+| [UI-11](UI-11-focus-scene.md) | Full-screen focus scene | Open |
+| [UI-12](UI-12-streaks-and-stamps.md) | Kind streaks and stamps | Open |
+| [UI-13](UI-13-wallet.md) | Wallet | Open |
+| [UI-14](UI-14-insights.md) | Insights and Focus metrics | Open |
+| [UI-15](UI-15-settings-and-states.md) | Settings; loading, empty and error states | Open |
+| [UI-16](UI-16-final-check.md) | Final check of every page | Open, always last |
+
+When a task is merged, change its status here and in its own file, and add the pull request number.
+
+## Suggested order
+
+1. Merge `feature/course-theme`.
+2. **BUG-008**, because it hides the user's own tasks. Then UI-09 on the same page.
+3. **UI-11 and UI-12.** They give people a reason to come back.
+4. UI-08, UI-07, UI-06.
+5. UI-10, UI-13, UI-14, UI-15 in any order.
+6. UI-16.
+
+Use one branch and one pull request for each task.
+
+## What was tested on the new design
+
+| Area | Result |
+|---|---|
+| Client tests | ✅ 125 of 125 (14 are new) |
+| Lint and build | ✅ No errors (warnings only) |
+| Accessibility (axe), 11 pages, 3 widths, light and dark | ✅ No problems found |
+| Sideways scroll at 360, 768 and 1440 px | ✅ None |
+| A full walk in Chrome: login, complete, Undo, reload, focus, planner, dark mode, phone bar | ✅ 28 of 28 |
+| Empty day, finished day, and 16 items with long names | ✅ Nothing breaks |
+| Reduced motion | ✅ No animation runs |
+| Built site with its security headers | ✅ Nothing blocked |
+| Size | Main script 419 kB (was 410), styles 42 kB (was 24), fonts about 90 kB |
+
+All pictures and tests used invented data in a separate local database.
+
+## Not tested
+
+- Safari, Firefox and real phones.
+- A focus session in the new panel that runs to its natural end.
+- The whole app with only the keyboard. Single parts were tested.
+- Text on top of the map lines: axe cannot measure it, so it was checked by eye.
+- The server tests were not run again, because no server code changed.
