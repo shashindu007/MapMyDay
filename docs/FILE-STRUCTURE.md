@@ -342,7 +342,7 @@ MapMyDay/
 | `security.test.js` | The guide Part 7 checklist: body size, CORS, helmet, input rules, list limits, clean errors, start-up settings. | 5.7 | 5 |
 | `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
 | `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
-| `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. | BUG-001 | – |
+| `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. Routine steps without a time, and whole weeks of focus. | BUG-001, UI-12, UI-14 | – |
 | `tasks.test.js` | The task lists the Tasks page asks for: open tasks of any day, finished tasks by finishing day. | UI-09 | – |
 | `utils.test.js` | The small helpers with no database: dates, times, overlaps, routine days, budget states, photo check, statuses. | 5.7 | 5 |
 
