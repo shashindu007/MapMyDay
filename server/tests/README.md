@@ -36,6 +36,7 @@ A full run takes about a minute. To run one file: `npx vitest run tests/schedule
 | `security.test.js` | The checklist in guide Part 7: body size, CORS, helmet, input rules, list limits, clean errors, the settings checked at start. |
 | `limits.test.js` | The rate limits really count: 300 per 15 minutes on /api, 10 sign-ups per hour, 10 failed logins per 15 minutes. Behind several machines, each visitor still has their own counter. |
 | `wallet.test.js` | Exact month totals in cents and budget states, category and budget rules, a focus session counted once even when sent three times at once. |
+| `tasks.test.js` | The task lists the Tasks page asks for: open tasks of any day or no day, and finished tasks by the day they were finished. |
 | `utils.test.js` | The small helpers that need no database: dates, times, overlaps, routine days, budget states, the photo check, statuses. |
 | `helpers.js` | Not a test: the settings, the memory database, supertest and `makeUser()` that every file shares. |
 

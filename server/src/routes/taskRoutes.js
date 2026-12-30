@@ -92,6 +92,7 @@ const listRules = [
   dateQueryRule('scheduled_date'),
   dateQueryRule('date_from'),
   dateQueryRule('date_to'),
+  dateQueryRule('completed_from'),
   pageRule(),
   validate,
 ];

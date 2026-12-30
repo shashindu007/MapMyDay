@@ -1,6 +1,6 @@
 // MapMyDay · server/src/controllers/taskController.js
 // Task CRUD, status changes, filters, bulk delete.
-// Step 2.7 · Week 2 · docs/FILE-STRUCTURE.md
+// Step 2.7, UI-09 · Week 2 · docs/FILE-STRUCTURE.md
 
 const Task = require('../models/Task');
 const AppError = require('../utils/AppError');
@@ -43,7 +43,7 @@ const NEWEST_DAY_FIRST = { scheduled_date: -1, scheduled_time: 1, createdAt: -1 
 const OLDEST_DAY_FIRST = { scheduled_date: 1, scheduled_time: 1, createdAt: 1 };
 
 const listTasks = (req, res) => {
-  const { status, priority, category, scheduled_date, date_from, date_to } = req.query;
+  const { status, priority, category, scheduled_date, date_from, date_to, completed_from } = req.query;
   const filter = {};
   if (status) filter.status = status;
   if (priority) filter.priority = priority;
@@ -55,6 +55,8 @@ const listTasks = (req, res) => {
   } else if (date_from || date_to) {
     filter.scheduled_date = { ...(date_from && { $gte: date_from }), ...(date_to && { $lte: date_to }) };
   }
+  // By the moment it was FINISHED, not the day it was planned for (UI-09). The day begins at 00:00 UTC.
+  if (completed_from) filter.completed_at = { $gte: new Date(`${completed_from}T00:00:00Z`) };
   return sendTasks(req, res, filter, NEWEST_DAY_FIRST);
 };
 

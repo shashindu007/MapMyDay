@@ -37,8 +37,8 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 2 | Login opened Dashboard, which does not say what to do now. Today does | Match the user's goal | 🟠 High | UI-04 | Fixed |
 | 3 | On Today, a focus form with up to 4 fields was above the tasks | Most important thing first | 🟠 High | UI-05 | Fixed |
 | 4 | A red Delete on every card was louder than "Mark done" | Visual hierarchy, error prevention | 🟠 High | UI-03 | Fixed |
-| 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Open |
-| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed, waiting for merge |
+| 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Built, waiting for merge |
+| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed in PR #51 |
 | 7 | No brand: standard blue and grey, the system font, and a purple lightning icon that matched nothing | Identity | 🟠 High | UI-01, UI-02 | Fixed |
 | 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. Other pages have the new colours, but still their old layout |
 | 9 | Today had 7 equal blue Complete buttons | Visual hierarchy | 🟡 Medium | UI-05 | Fixed |
@@ -80,7 +80,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | [UI-06](UI-06-login-and-register.md) | Login and Register | Done in PR #57 |
 | [UI-07](UI-07-calendar.md) | Calendar | Done in PR #56 |
 | [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
-| [UI-09](UI-09-tasks.md) | Tasks, with later days | Open |
+| [UI-09](UI-09-tasks.md) | Tasks, with later days | Built, waiting for merge |
 | [UI-10](UI-10-routines-and-planner.md) | Routines and the day planner | Open |
 | [UI-11](UI-11-focus-scene.md) | Full-screen focus scene | Done in PR #53 |
 | [UI-12](UI-12-streaks-and-stamps.md) | Kind streaks and stamps | Done in PR #54 |
@@ -94,7 +94,7 @@ When a task is merged, change its status here and in its own file, and add the p
 ## Suggested order
 
 1. ~~Merge `feature/course-theme`.~~ Done.
-2. **BUG-008**, because it hides the user's own tasks. Then UI-09 on the same page.
+2. ~~BUG-008, then UI-09 on the same page.~~ Built.
 3. **UI-11 and UI-12.** They give people a reason to come back.
 4. UI-08, UI-07, UI-06.
 5. UI-10, UI-13, UI-14, UI-15 in any order.

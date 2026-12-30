@@ -61,6 +61,13 @@ const SHAPES = {
     </>
   ),
   plus: <path d="M12 4v16M4 12h16" />,
+  search: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M15 15l6 6" />
+    </>
+  ),
+  trash: <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" />,
   close: <path d="M5 5l14 14M19 5L5 19" />,
   check: <path d="M4 13l5 5L20 6" />,
   left: <path d="M15 4l-8 8 8 8" />,

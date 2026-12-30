@@ -69,7 +69,7 @@ Click each terminal and press **Ctrl + C**.
 
 | Page | Try this |
 |---|---|
-| **Tasks** | Add a task for today. Mark it done. Delete one (it asks first). |
+| **Tasks** | Add a task for next week and one without a day: both are in **To do**. Press the circle to complete one, then Undo. Delete one (it asks first). |
 | **Plan day** (button on every page) | Plan a time slot for today, for example 14:00–15:00. Try an overlapping slot: it is refused. |
 | **Routines** | Make a routine with two steps. Its card shows them, and it appears on Today. If you change it later, today keeps its old steps. |
 | **Today** | Your day is a route on a map. Slots move from later to **Now** to **Did you finish this?** by themselves. Press **Complete**: the checkpoint and your card are punched, and **Undo** is offered. Press **Focus on this** to start the timer on the whole screen. **Escape** leaves that screen and the timer goes on; its badge shows on every page and opens the screen again. At the end you can take a 5-minute break. "Spent today" shows what you spent today. |
