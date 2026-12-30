@@ -39,6 +39,7 @@ MapMyDay/
 |   |   |   |   |-- Button.jsx
 |   |   |   |   |-- ChartCard.jsx
 |   |   |   |   |-- ConfirmDialog.jsx
+|   |   |   |   |-- EditorDialog.jsx
 |   |   |   |   |-- Icon.jsx
 |   |   |   |   |-- Input.jsx
 |   |   |   |   |-- NotificationBell.jsx
@@ -62,7 +63,12 @@ MapMyDay/
 |   |   |   |   |-- FocusPanel.jsx
 |   |   |   |   |-- FocusScene.jsx
 |   |   |   |   `-- SaveLine.jsx
+|   |   |   |-- routines/
+|   |   |   |   |-- RoutineCard.jsx
+|   |   |   |   |-- RoutineForm.jsx
+|   |   |   |   `-- RoutineLoop.jsx
 |   |   |   |-- schedule/
+|   |   |   |   |-- PlanRoute.jsx
 |   |   |   |   `-- ScheduleEditor.jsx
 |   |   |   |-- tasks/
 |   |   |   |   `-- TaskCard.jsx
@@ -119,8 +125,12 @@ MapMyDay/
 |   |       |-- image.test.js
 |   |       |-- money.js
 |   |       |-- notificationRules.js
+|   |       |-- planner.js
+|   |       |-- planner.test.js
 |   |       |-- recap.js
 |   |       |-- recap.test.js
+|   |       |-- routines.js
+|   |       |-- routines.test.js
 |   |       |-- streak.js
 |   |       |-- streak.test.js
 |   |       |-- storage.js
@@ -180,6 +190,7 @@ MapMyDay/
 |   |   |-- utils/
 |   |   |   |-- AppError.js
 |   |   |   |-- dates.js
+|   |   |   |-- colors.js
 |   |   |   |-- inTurn.js
 |   |   |   |-- photo.js
 |   |   |   |-- status.js
@@ -232,7 +243,8 @@ MapMyDay/
 | `client/src/components/` | Reusable pieces of the screen. |
 | `client/src/components/common/` | Pieces used on many pages. |
 | `client/src/components/tasks/` | Task and slot cards. |
-| `client/src/components/schedule/` | The schedule editor. |
+| `client/src/components/routines/` | The cards and the form of the Routines page. |
+| `client/src/components/schedule/` | The day planner. |
 | `client/src/components/focus/` | The focus timer: the panel on Today and the full-screen page. |
 | `client/src/components/wallet/` | Wallet-only pieces. |
 | `client/src/utils/` | Pure functions with no React and no network. Easy to test. |
@@ -290,7 +302,7 @@ MapMyDay/
 | `helpers.js` | Shared by every test file: test settings, a throwaway MongoDB in memory, supertest, makeUser(). | 5.7, 6.1 | 5, 6 |
 | `auth.test.js` | Register, login, the login guard (token type, secret, expiry, tokenVersion), change password, logout, profile, photo. | 5.7 | 5 |
 | `ownership.test.js` | User B gets 404 on every one of user A's items, sees none of A's data, and the owner always comes from the token. | 5.7 | 5 |
-| `schedule.test.js` | Saving a whole day; a bad save never erases the day; moving one slot; ranges; routines and slots stay in step. | 5.7 | 5 |
+| `schedule.test.js` | Saving a whole day; a bad save never erases the day; moving one slot; ranges; routines and slots stay in step; colours and lengths of routine steps. | 5.7, UI-10 | 5 |
 | `security.test.js` | The guide Part 7 checklist: body size, CORS, helmet, input rules, list limits, clean errors, start-up settings. | 5.7 | 5 |
 | `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
 | `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
@@ -372,6 +384,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `AppError.js` | An Error with an HTTP status, so any code can throw a clean 4xx. | 1.5 | 1 |
+| `colors.js` | What a colour must look like, and the colour a new routine or category gets. | UI-10 | – |
 | `photo.js` | photoProblem: a profile photo must be a JPEG or PNG data URL under 200 KB whose first bytes really are that image. | 5.5 | 5 |
 | `dates.js` | userToday(timeZone), isRealDate, addDays, monthRange. | 3.1 | 3 |
 | `inTurn.js` | inTurn, oneAtATime: one user's schedule requests run one after another, never mixed. | BUG-004 | – |
@@ -442,7 +455,7 @@ MapMyDay/
 | `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
 | `Login.jsx` | Login form. | 2.4, UI-06 | 2 |
 | `Register.jsx` | Register form. | 2.4, UI-06 | 2 |
-| `Routines.jsx` | List and edit routine templates. | 3.4, 5.8 | 3, 5 |
+| `Routines.jsx` | The list of routines: on, off, edit, delete. | 3.4, 5.8, UI-10 | 3, 5 |
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
@@ -457,6 +470,7 @@ MapMyDay/
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
 | `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
+| `EditorDialog.jsx` | The panel of the day planner and the routine form. Asks before typed work is thrown away. | UI-10 | - |
 | `Icon.jsx` | Our own icons and the logo. | UI-02 | - |
 | `Input.jsx` | A labelled input that uses only theme variables. It can have a button at its end. | 2.2, UI-06 | 2 |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
@@ -471,11 +485,20 @@ MapMyDay/
 |---|---|---|---|
 | `TaskCard.jsx` | One task or slot card with its buttons. | 2.8, 3.7 | 2, 3 |
 
+### `client/src/components/routines/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `RoutineCard.jsx` | One routine: its loop, the days it runs, and all its steps. | UI-10 | - |
+| `RoutineForm.jsx` | Create or edit a routine: name, colour, days and steps. | 3.4, UI-10 | 3 |
+| `RoutineLoop.jsx` | A routine as a round route with a checkpoint for each step. | UI-10 | - |
+
 ### `client/src/components/schedule/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `ScheduleEditor.jsx` | Edit a day's slots. Checks overlap in the browser for a fast message. Opens with the focus on its title. | 3.3, 5.8 | 3, 5 |
+| `PlanRoute.jsx` | The day while it is being planned, as a route or (on phones) a strip. | UI-10 | - |
+| `ScheduleEditor.jsx` | The day planner. Marks what cannot be saved while the user types. Opens with the focus on its title. | 3.3, 5.8, UI-10 | 3, 5 |
 
 ### `client/src/components/focus/`
 
@@ -520,6 +543,8 @@ MapMyDay/
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
 | `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
+| `planner.js` | The rules of the day planner: which rows cannot be saved, the free time, where a new row starts. Pure functions. | UI-10 | - |
+| `routines.js` | How a routine is shown: its colour, its days in words, its round route. Pure functions. | UI-10 | - |
 | `recap.js` | The rules of the weekly recap: which week, the best day, the sentence. Pure functions. | UI-08 | - |
 | `streak.js` | The rules of the streak, its words, and which days get a stamp. Pure functions. | UI-12 | - |
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
@@ -788,6 +813,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/focusTimer.test.js` | You | UI-11 | Tests for the timer rules: pause, sleep, finish, breaks, damaged saved data |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
+| `client/src/utils/planner.test.js`, `routines.test.js` | You | UI-10 | Tests for the day planner, and for how a routine is shown |
 | `client/src/utils/recap.test.js` | You | UI-08 | Tests for the weekly recap: the week, the numbers, the best day, the words |
 | `client/src/utils/streak.test.js` | You | UI-12 | Tests for the streak rules, the words and the stamps |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |

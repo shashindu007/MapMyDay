@@ -325,7 +325,7 @@ Index: `{ user: 1, scheduled_date: 1 }`.
 |---|---|---|
 | user | ObjectId | owner |
 | name | String | max 100 |
-| color | String | hex colour such as `#3B82F6` |
+| color | String | hex colour such as `#A3157F` |
 | icon | String | |
 | kind | String | `task` or `spend` |
 

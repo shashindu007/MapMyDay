@@ -5,7 +5,7 @@
 // Pure functions: no React, no network, no clock of their own. The caller hands in the items
 // and "now", and the same input always gives the same answer. That makes them easy to test.
 
-const toMin = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+export const toMin = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 export const minutesToTime = (minutes) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;

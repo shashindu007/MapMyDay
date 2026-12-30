@@ -7,7 +7,7 @@
 | **Checked on** | Windows 11, Chrome, all 11 pages, 1440 px and 360 px wide, light and dark |
 | **Result** | The app works, but it has no look of its own, and it often hides the thing the user needs next. |
 | **New design** | **The Course**: your day is a map, tasks are checkpoints, and finishing one punches your card. See [THEME.md](THEME.md). |
-| **Status** | UI-01 to UI-05 (PR #49), UI-07 (PR #56), UI-08 (PR #55), UI-11 (PR #53) and UI-12 (PR #54) are done. See the list of tasks for the others. |
+| **Status** | UI-01 to UI-05 (PR #49), UI-06 (PR #57), UI-07 (PR #56), UI-08 (PR #55), UI-11 (PR #53) and UI-12 (PR #54) are done. See the list of tasks for the others. |
 
 Everything in this folder is also in one file, for reading or printing: [MapMyDay-UI-Design.pdf](MapMyDay-UI-Design.pdf). It is a copy made on 25 December 2026. The .md files are the ones to keep up to date.
 
@@ -55,12 +55,14 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 20 | Wallet shows Spent 4,670, Budget 2,200 and Left 50 side by side. The numbers are right, but they do not seem to add up | Clear meaning | 🟡 Medium | UI-13 | Open |
 | 21 | Focus offers the minutes left in the slot, even if only 3 are left | Useful defaults | 🟢 Low | UI-11 | Fixed in PR #53 |
 | 22 | Different words for one action ("Edit Schedule", "Plan today"), and "1 sessions" | Consistency | 🟢 Low | UI-04 | Fixed |
-| 23 | New routines and categories still get the old blue as their colour | Consistency | 🟢 Low | UI-10 | Open |
+| 23 | New routines and categories still get the old blue as their colour | Consistency | 🟢 Low | UI-10 | Built, waiting for merge |
 | 24 | On Focus metrics the text under the title touched the tiles | Spacing | 🟢 Low | UI-01 | Fixed |
 | 25 | On a phone, a running focus timer made every page too wide and covered the bell (found 30 December 2026) | Nothing in the way | 🟡 Medium | UI-11 | Fixed in PR #53 |
 | 26 | When the focus time was up in a hidden tab, nothing told the user (found 30 December 2026) | Feedback | 🟡 Medium | UI-11 | Fixed in PR #53 |
 | 27 | The focus form kept old minutes, and "Focus on this" was gone after a session (found 30 December 2026) | Show the state of the system | 🟡 Medium | UI-11 | Fixed in PR #53 |
-| 28 | After a wrong password the keyboard focus was lost, and the typed email was gone on Register (found 30 December 2026) | Do not make people repeat work | 🟡 Medium | UI-06 | Built, waiting for merge |
+| 28 | After a wrong password the keyboard focus was lost, and the typed email was gone on Register (found 30 December 2026) | Do not make people repeat work | 🟡 Medium | UI-06 | Fixed in PR #57 |
+| 29 | When a day could not be loaded, the planner showed the rows of another day, and Save wrote them over the wrong day (found 30 December 2026) | Error prevention | 🟠 High | UI-10 | Built, waiting for merge |
+| 30 | Escape threw away a typed plan or routine without asking (found 30 December 2026) | User control | 🟡 Medium | UI-10 | Built, waiting for merge |
 
 **Already good, and kept:** the skip link, keyboard calendars, messages for screen readers, the focus moving to the page title, the confirm dialog before a delete, and a table for every chart.
 
@@ -73,7 +75,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | [UI-03](UI-03-buttons-and-messages.md) | Buttons, inputs, dialogs, messages with Undo | Done in PR #49 |
 | [UI-04](UI-04-navigation.md) | Navigation, page names, start page | Done in PR #49 |
 | [UI-05](UI-05-today-as-a-course.md) | Today as a course, with the punch card | Done in PR #49 |
-| [UI-06](UI-06-login-and-register.md) | Login and Register | Built, waiting for merge |
+| [UI-06](UI-06-login-and-register.md) | Login and Register | Done in PR #57 |
 | [UI-07](UI-07-calendar.md) | Calendar | Done in PR #56 |
 | [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
 | [UI-09](UI-09-tasks.md) | Tasks, with later days | Open |

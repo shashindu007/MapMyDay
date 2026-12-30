@@ -3,16 +3,16 @@
 // Step 2.6 · Week 2 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
+const { HEX_COLOR, DEFAULT_COLOR, COLOR_MESSAGE } = require('../utils/colors');
 
 const KINDS = ['task', 'spend'];
-const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 const categorySchema = new mongoose.Schema(
   {
     // The owner. Every query in the controller includes it.
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     name: { type: String, required: true, trim: true, minlength: 1, maxlength: 100 },
-    color: { type: String, default: '#3B82F6', match: [HEX_COLOR, 'Colour must look like #3B82F6'] },
+    color: { type: String, default: DEFAULT_COLOR, match: [HEX_COLOR, COLOR_MESSAGE] },
     icon: { type: String, trim: true, maxlength: 50, default: '' },
     // immutable: Mongoose drops any try to change it after the category is created.
     kind: { type: String, enum: KINDS, default: 'task', immutable: true },
@@ -38,4 +38,3 @@ const Category = mongoose.model('Category', categorySchema);
 
 module.exports = Category;
 module.exports.KINDS = KINDS;
-module.exports.HEX_COLOR = HEX_COLOR;

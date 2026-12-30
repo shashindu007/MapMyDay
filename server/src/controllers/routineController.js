@@ -36,7 +36,8 @@ const normalizeItems = (items = []) =>
       id: item.id || crypto.randomUUID(),
       title: item.title,
       notes: item.notes ?? '',
-      duration_minutes: item.duration_minutes ?? (start && end ? toMinutes(end) - toMinutes(start) : null),
+      // With both times the length is always worked out, so it can never disagree with them (UI-10).
+      duration_minutes: start && end ? toMinutes(end) - toMinutes(start) : (item.duration_minutes ?? null),
       start_time: start,
       end_time: end,
       order: i,

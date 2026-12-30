@@ -165,6 +165,32 @@ describe('routines and the schedule stay in step', () => {
   });
 });
 
+// docs/design/UI-10-routines-and-planner.md
+describe('routines keep what the user chose (UI-10)', () => {
+  const step = (fields) => ({ title: 'Run', start_time: '06:30', end_time: '07:00', ...fields });
+  const make = async (fields) => (await me.as.post('/api/routines').send({ name: 'R', items: [step()], ...fields })).body.data.routine;
+  const change = async (id, fields) => (await me.as.put(`/api/routines/${id}`).send(fields)).body.data.routine;
+
+  it('a new routine and a new category do not get the old blue; a chosen colour stays', async () => {
+    expect((await make()).color).toBe('#A3157F');
+    expect((await me.as.post('/api/categories').send({ name: 'Colour test', kind: 'spend' })).body.data.category.color).toBe('#A3157F');
+    const old = await make({ color: '#3B82F6' });
+    expect((await change(old.id, { name: 'Renamed' })).color).toBe('#3B82F6');
+  });
+
+  it('new times give a new length, also when the old length is sent along', async () => {
+    const { id, items } = await make();
+    expect(items[0].duration_minutes).toBe(30);
+    const [longer] = (await change(id, { items: [{ ...items[0], end_time: '08:30' }] })).items;
+    expect(longer).toMatchObject({ id: items[0].id, end_time: '08:30', duration_minutes: 120 });
+  });
+
+  it('a start with a length still gets its end, and a start alone stays alone', async () => {
+    const { items } = await make({ items: [step({ end_time: null, duration_minutes: 45 }), step({ end_time: null, duration_minutes: null })] });
+    expect(items.map((item) => item.end_time)).toEqual(['07:15', null]);
+  });
+});
+
 // docs/bugs/BUG-003-deleted-routine-slot-returns.md
 describe('a deleted routine slot stays deleted for that day (BUG-003)', () => {
   const date = '2026-12-15';

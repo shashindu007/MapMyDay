@@ -18,7 +18,8 @@ const {
 const { ITEM_STATUSES } = require('../models/RoutineInstance');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { RECURRENCE_TYPES, HEX_COLOR } = require('../models/RoutineTemplate');
+const { RECURRENCE_TYPES } = require('../models/RoutineTemplate');
+const { HEX_COLOR, COLOR_MESSAGE } = require('../utils/colors');
 const { YEARS_TEXT, isRealDate } = require('../utils/dates');
 
 const MAX_ITEMS = 30;
@@ -64,7 +65,7 @@ const itemRules = [
 const templateRules = (isUpdate) => [
   textRule('name', 'Name', 100, { min: 1, optional: isUpdate }),
   textRule('description', 'Description', 500),
-  body('color').optional().isString().bail().trim().matches(HEX_COLOR).withMessage('Colour must look like #3B82F6'),
+  body('color').optional().isString().bail().trim().matches(HEX_COLOR).withMessage(COLOR_MESSAGE),
   textRule('icon', 'Icon', 50),
   body('is_active').optional().isBoolean().withMessage('is_active must be true or false').toBoolean(),
   ...recurrenceRules,
