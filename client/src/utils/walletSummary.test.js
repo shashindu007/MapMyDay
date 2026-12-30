@@ -3,7 +3,7 @@
 // Step 5.3 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { describe, expect, it } from 'vitest';
-import { budgetState, groupByDay, inMonth, percentOf, shiftMonth, spendLevel, summarizeMonth, totalsByDay } from './walletSummary';
+import { budgetState, groupByDay, inMonth, monthBar, percentOf, shiftMonth, spendLevel, summarizeMonth, totalsByDay } from './walletSummary';
 
 const categories = [
   { id: 'food', name: 'Food' },
@@ -26,19 +26,18 @@ const october = {
 };
 
 describe('budgetState', () => {
-  it('none, under, near from 90%, over above 100%', () => {
+  it('none, under, near from 80%, over above 100%', () => {
     expect(budgetState(500, null)).toBe('none');
-    expect(budgetState(899, 1000)).toBe('under');
-    expect(budgetState(900, 1000)).toBe('near');
+    expect(budgetState(799, 1000)).toBe('under');
+    expect(budgetState(800, 1000)).toBe('near');
     expect(budgetState(1000, 1000)).toBe('near'); // exactly the budget is not over
     expect(budgetState(1001, 1000)).toBe('over');
   });
 
   it('is exact where dividing would not be', () => {
-    // 0.9 * 10 is 9, but 9 / 10 * 10 can be 8.999999999. Whole numbers never are.
-    expect(budgetState(9, 10)).toBe('near');
-    expect(budgetState(26999999, 30000000)).toBe('under');
-    expect(budgetState(27000000, 30000000)).toBe('near');
+    expect(budgetState(8, 10)).toBe('near');
+    expect(budgetState(23999999, 30000000)).toBe('under');
+    expect(budgetState(24000000, 30000000)).toBe('near');
   });
 });
 
@@ -56,7 +55,15 @@ describe('summarizeMonth', () => {
   const row = (name) => rows.find((r) => r.name === name);
 
   it('totals: the same numbers as the server', () => {
-    expect(totals).toEqual({ spent_cents: 12700, budget_cents: 17000, remaining_cents: 5000, over_count: 1, expense_count: 4 });
+    expect(totals).toEqual({ spent_cents: 12700, in_budget_cents: 12000, outside_cents: 700, budget_cents: 17000, remaining_cents: 5000, over_count: 1, expense_count: 4 });
+  });
+
+  it('the two parts of the spending always add up to the total (UI-13)', () => {
+    const months = [october, { ...october, budgets: [] }, { ...october, expenses: [] }, { categories: [], budgets: [], expenses: [spend(250, 'gone')] }];
+    for (const month of months) {
+      const t = summarizeMonth(month).totals;
+      expect(t.in_budget_cents + t.outside_cents).toBe(t.spent_cents);
+    }
   });
 
   it('one row per category, even with nothing spent, biggest spending first', () => {
@@ -91,8 +98,24 @@ describe('summarizeMonth', () => {
 
   it('an empty month is all zeros', () => {
     expect(summarizeMonth({ categories: [], budgets: [], expenses: [] }).totals).toEqual({
-      spent_cents: 0, budget_cents: 0, remaining_cents: 0, over_count: 0, expense_count: 0,
+      spent_cents: 0, in_budget_cents: 0, outside_cents: 0, budget_cents: 0, remaining_cents: 0, over_count: 0, expense_count: 0,
     });
+  });
+});
+
+describe('monthBar', () => {
+  const bar = (in_budget_cents, budget_cents, outside_cents) => monthBar({ in_budget_cents, budget_cents, outside_cents });
+
+  it('used, left and outside fill the bar', () => {
+    expect(bar(100, 200, 200)).toEqual({ used: 25, over: 0, left: 25, outside: 50 });
+  });
+
+  it('more than all budgets: the rest is over, and nothing is left', () => {
+    expect(bar(300, 200, 100)).toEqual({ used: 50, over: 25, left: 0, outside: 25 });
+  });
+
+  it('nothing spent and no budgets: an empty bar, not a division by 0', () => {
+    expect(bar(0, 0, 0)).toEqual({ used: 0, over: 0, left: 0, outside: 0 });
   });
 });
 

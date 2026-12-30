@@ -1,44 +1,52 @@
 // MapMyDay · client/src/pages/Wallet.jsx
-// Month totals, budget bars, doughnut chart, expense list.
-// Steps 5.3, 5.4 · Week 5 · docs/FILE-STRUCTURE.md
+// The month in one sentence, quick add, the calendar, where it went, budgets and expenses.
+// Steps 5.3, 5.4, UI-13 · Week 5 · docs/FILE-STRUCTURE.md
 
-import { useMemo, useState } from 'react';
-import { Doughnut } from 'react-chartjs-2';
+import { useMemo, useRef, useState } from 'react';
 import Button from '../components/common/Button';
-import ChartCard, { StatTile } from '../components/common/ChartCard';
 import Icon from '../components/common/Icon';
 import Spinner from '../components/common/Spinner';
 import BudgetList from '../components/wallet/BudgetList';
 import ExpenseForm from '../components/wallet/ExpenseForm';
 import ExpenseList from '../components/wallet/ExpenseList';
+import MonthTotal from '../components/wallet/MonthTotal';
+import SpendBars from '../components/wallet/SpendBars';
 import SpendingCalendar from '../components/wallet/SpendingCalendar';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { WalletProvider, useWallet } from '../context/WalletContext';
-import useChartColors, { baseOptions } from '../hooks/useChartColors';
-import { formatDay, todayIn } from '../utils/dates';
+import { countWords, formatDay, todayIn } from '../utils/dates';
 import { DEFAULT_CURRENCY, formatMoney } from '../utils/money';
-import { NO_CATEGORY, inMonth, percentOf, shiftMonth, summarizeMonth, totalsByDay } from '../utils/walletSummary';
+import { NO_CATEGORY, inMonth, shiftMonth, summarizeMonth, totalsByDay } from '../utils/walletSummary';
 
 // '2026-11' -> 'November 2026', in the language of the browser.
 const monthName = (month) =>
   new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
 
+const CHART_COLORS = 6; // --chart-1 to --chart-6 in tokens.css
+
 function MonthPicker({ month, thisMonth, onChange }) {
+  const nameRef = useRef(null);
   return (
     <div className="wallet-month" role="group" aria-label="Month">
       <Button variant="secondary" onClick={() => onChange(shiftMonth(month, -1))} aria-label={`Previous month, ${monthName(shiftMonth(month, -1))}`}>
         <Icon name="left" />
       </Button>
       {/* aria-live: a screen reader says the new month after a click on ‹ or ›. */}
-      <p className="wallet-month-name" aria-live="polite">
+      <p className="wallet-month-name" aria-live="polite" tabIndex={-1} ref={nameRef}>
         {monthName(month)}
       </p>
       <Button variant="secondary" onClick={() => onChange(shiftMonth(month, 1))} aria-label={`Next month, ${monthName(shiftMonth(month, 1))}`}>
         <Icon name="right" />
       </Button>
       {month !== thisMonth && (
-        <Button variant="secondary" onClick={() => onChange(thisMonth)}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            onChange(thisMonth);
+            nameRef.current.focus(); // this button goes away
+          }}
+        >
           This month
         </Button>
       )}
@@ -50,7 +58,10 @@ function WalletView({ today, currency }) {
   const wallet = useWallet();
   const { month, setMonth, expenses, budgets, categories, loading, error, reload, addExpense } = wallet;
   const { pushToast } = useToast();
-  const colors = useChartColors();
+  const calendarRef = useRef(null);
+  // The first load is over, so the lists of categories can be offered in the form.
+  const [isReady, setIsReady] = useState(false);
+  if (!isReady && !loading && !error) setIsReady(true);
   const thisMonth = today.slice(0, 7);
   const money = (cents) => formatMoney(cents, currency);
 
@@ -65,7 +76,7 @@ function WalletView({ today, currency }) {
   const { rows, totals } = useMemo(() => summarizeMonth({ expenses, budgets, categories }), [expenses, budgets, categories]);
   const dailyTotals = useMemo(() => totalsByDay(expenses), [expenses]);
   const dayExpenses = useMemo(() => (day ? expenses.filter((e) => e.date === day) : expenses), [expenses, day]);
-  // The chart: the day's categories, or the month's.
+  // Where it went: the day's categories, or the month's.
   const view = useMemo(
     () => (day ? summarizeMonth({ expenses: dayExpenses, budgets, categories }) : { rows, totals }),
     [day, dayExpenses, budgets, categories, rows, totals],
@@ -84,10 +95,9 @@ function WalletView({ today, currency }) {
   // "Uncategorised" and a deleted category are grey.
   const colorOf = useMemo(() => {
     const index = new Map(categories.map((c, i) => [c.id, i]));
-    return (row) => (row.key === NO_CATEGORY || !index.has(row.key) ? colors.muted : colors.series[index.get(row.key) % colors.series.length]);
-  }, [categories, colors]);
+    return (row) => (row.key === NO_CATEGORY || !index.has(row.key) ? 'var(--text-muted)' : `var(--chart-${(index.get(row.key) % CHART_COLORS) + 1})`);
+  }, [categories]);
 
-  const spentRows = view.rows.filter((row) => row.spent_cents > 0);
   const viewSpent = view.totals.spent_cents;
   // 'Tuesday, 3 November' or 'November 2026': what the chart, budgets and list are showing.
   const shown = day ? formatDay(day) : monthName(month);
@@ -111,103 +121,75 @@ function WalletView({ today, currency }) {
     </div>
   );
 
-  if (error) {
+  // The form is above the parts that load, and stays: an amount that is typed already must not be lost
+  // when the user looks at another month.
+  const form = isReady && (
+    <ExpenseForm categories={categories} currency={currency} defaultDate={defaultDate} today={today} onSubmit={addExpense} onDone={handleAdded} />
+  );
+
+  if (error || loading) {
     return (
       <section className="page">
         {head}
-        <div className="card tasks-empty">
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-          <Button variant="secondary" onClick={reload}>
-            Try again
-          </Button>
-        </div>
-      </section>
-    );
-  }
-  if (loading) {
-    return (
-      <section className="page">
-        {head}
-        <Spinner label={`Loading ${monthName(month)}…`} />
+        {form}
+        {error ? (
+          <div className="card tasks-empty">
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+            <Button variant="secondary" onClick={reload}>
+              Try again
+            </Button>
+          </div>
+        ) : (
+          <Spinner label={`Loading ${monthName(month)}…`} />
+        )}
       </section>
     );
   }
 
-  const left = totals.remaining_cents;
   return (
     <section className="page">
       {head}
+      {form}
 
-      <div className="stat-grid wallet-stats">
-        <StatTile label="Spent" value={money(totals.spent_cents)} note={`${totals.expense_count} ${totals.expense_count === 1 ? 'expense' : 'expenses'}`} />
-        <StatTile label="Budget" value={money(totals.budget_cents)} note={totals.budget_cents === 0 ? 'No budgets set' : null} />
-        <StatTile label={left < 0 ? 'Over in total' : 'Left'} value={money(Math.abs(left))} note="Of the categories with a budget" />
-        <StatTile label="Categories over budget" value={totals.over_count} />
-      </div>
-
-      <ExpenseForm categories={categories} currency={currency} defaultDate={defaultDate} onSubmit={addExpense} onDone={handleAdded} />
+      <MonthTotal totals={totals} rows={rows} currency={currency} />
 
       {/* aria-live: after a click on a day, a screen reader says what the page now shows. */}
       <div className="wallet-filter" aria-live="polite">
         {day ? (
           <>
             <p>
-              Showing <strong>{shown}</strong>: {money(viewSpent)} in {view.totals.expense_count}{' '}
-              {view.totals.expense_count === 1 ? 'expense' : 'expenses'}.
+              Showing <strong>{shown}</strong>: {money(viewSpent)} in {countWords(view.totals.expense_count, 'expense')}.
             </p>
-            <Button variant="secondary" onClick={() => setSelectedDay(null)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSelectedDay(null);
+                calendarRef.current?.querySelector('button[tabindex="0"]')?.focus(); // this button goes away
+              }}
+            >
               Show the whole month
             </Button>
           </>
         ) : (
-          <p>Showing the whole of {shown}.</p>
+          <p className="visually-hidden">Showing the whole of {shown}.</p>
         )}
       </div>
 
-      <div className="chart-grid wallet-grid">
+      <div className="wallet-grid" ref={calendarRef}>
         <SpendingCalendar month={month} today={today} totals={dailyTotals} selectedDay={day} onSelect={setSelectedDay} currency={currency} />
 
-        <ChartCard
+        <SpendBars
           title={day ? `Where it went on ${shown}` : 'Where it went'}
-          empty={spentRows.length === 0}
+          rows={view.rows}
+          total={viewSpent}
+          colorOf={colorOf}
+          currency={currency}
           emptyText={day ? `Nothing spent on ${shown}.` : `Nothing spent in ${shown} yet.`}
-          summary={`Doughnut chart of ${money(viewSpent)} by category. ${spentRows
-            .slice(0, 3)
-            .map((r) => `${r.name} ${percentOf(r.spent_cents, viewSpent)}%`)
-            .join(', ')}.`}
-          columns={['Category', 'Spent', 'Share']}
-          rows={spentRows.map((r) => [r.name, money(r.spent_cents), `${percentOf(r.spent_cents, viewSpent)}%`])}
-        >
-          <Doughnut
-            data={{
-              labels: spentRows.map((r) => r.name),
-              datasets: [
-                {
-                  data: spentRows.map((r) => r.spent_cents),
-                  backgroundColor: spentRows.map(colorOf),
-                  borderColor: colors.surface, // a thin gap between the slices, in the card's colour
-                  borderWidth: 2,
-                },
-              ],
-            }}
-            options={{
-              ...baseOptions(colors, { scales: false }),
-              plugins: {
-                legend: { position: 'bottom', labels: { color: colors.muted } },
-                tooltip: {
-                  // "Food: LKR 9,000.00 (71%)", not the raw cents.
-                  callbacks: { label: (item) => `${item.label}: ${money(item.raw)} (${percentOf(item.raw, viewSpent)}%)` },
-                },
-              },
-            }}
-          />
-        </ChartCard>
-      </div>
+        />
 
-      <div className="chart-grid wallet-grid">
-        <BudgetList rows={budgetRows} colorOf={colorOf} currency={currency} day={day} />
+        <BudgetList rows={budgetRows} colorOf={colorOf} currency={currency} month={month} day={day} />
         <ExpenseList
           expenses={dayExpenses}
           categories={categories}

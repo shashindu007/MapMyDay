@@ -14,6 +14,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js';
+import ChartTable from './ChartTable';
 
 // Chart.js is split into parts, so only what we use ends up in the app. Registered once, here,
 // because every chart is drawn inside a ChartCard.
@@ -46,27 +47,7 @@ export default function ChartCard({ title, empty, emptyText = 'No data yet.', su
               element passed in). Before, the box said "image" and the canvas inside was an image
               with no name at all. */}
           <div className="chart-box">{isValidElement(children) ? cloneElement(children, { 'aria-label': summary }) : children}</div>
-          <details className="chart-table">
-            <summary>Show as a table</summary>
-            <table>
-              <thead>
-                <tr>
-                  {columns.map((c) => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row[0]}>
-                    {row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
+          <ChartTable columns={columns} rows={rows} />
         </>
       )}
     </section>

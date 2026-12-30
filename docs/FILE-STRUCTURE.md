@@ -38,6 +38,7 @@ MapMyDay/
 |   |   |   |   |-- AppShell.jsx
 |   |   |   |   |-- Button.jsx
 |   |   |   |   |-- ChartCard.jsx
+|   |   |   |   |-- ChartTable.jsx
 |   |   |   |   |-- ConfirmDialog.jsx
 |   |   |   |   |-- EditorDialog.jsx
 |   |   |   |   |-- Icon.jsx
@@ -76,6 +77,8 @@ MapMyDay/
 |   |   |       |-- BudgetList.jsx
 |   |   |       |-- ExpenseForm.jsx
 |   |   |       |-- ExpenseList.jsx
+|   |   |       |-- MonthTotal.jsx
+|   |   |       |-- SpendBars.jsx
 |   |   |       `-- SpendingCalendar.jsx
 |   |   |-- context/
 |   |   |   |-- AuthContext.jsx
@@ -95,7 +98,8 @@ MapMyDay/
 |   |   |   |-- useFocusEngine.js
 |   |   |   |-- useNotificationEngine.js
 |   |   |   |-- useStreak.js
-|   |   |   `-- useTodayItems.js
+|   |   |   |-- useTodayItems.js
+|   |   |   `-- useUndo.js
 |   |   |-- pages/
 |   |   |   |-- Analytics.jsx
 |   |   |   |-- Dashboard.jsx
@@ -445,6 +449,7 @@ MapMyDay/
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
 | `useStreak.js` | Loads the last year of days for the streak and the stamps, and the switch that hides both. | UI-12 | - |
 | `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. Also useNowMinutes. | 3.7, UI-07 | 3 |
+| `useUndo.js` | A message with an Undo button, which offers to try again if the Undo fails. | UI-13 | - |
 
 ### `client/src/pages/`
 
@@ -459,7 +464,7 @@ MapMyDay/
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
-| `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
+| `Wallet.jsx` | The month in one sentence, quick add, spending calendar, where it went, budgets, expenses. | 5.3, 5.4, UI-13 | 5 |
 | `Week.jsx` | The weekly recap, the seven days with one open, and the stamp book. | 3.8, 4.5, UI-08, UI-12 | 3, 4 |
 
 ### `client/src/components/common/`
@@ -469,6 +474,7 @@ MapMyDay/
 | `AppShell.jsx` | Top bar: skip link, links, date, New task (opens the schedule editor), bell, user menu, mobile menu (Escape closes it). | 2.5, 3.3, 4.7, 5.8 | 2, 3, 4, 5 |
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
 | `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
+| `ChartTable.jsx` | The numbers of a chart as a table, closed until asked for. Without Chart.js, so the Wallet can use it too. | UI-13 | - |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `EditorDialog.jsx` | The panel of the day planner and the routine form. Asks before typed work is thrown away. | UI-10 | - |
 | `Icon.jsx` | Our own icons and the logo. | UI-02 | - |
@@ -512,9 +518,11 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `BudgetList.jsx` | One row per spend category: spent, budget, a bar by state; the budget set inline; add and delete spend categories. | 5.3 | 5 |
-| `ExpenseForm.jsx` | The form to add or edit one expense (the amount read with parseMoney). | 5.3 | 5 |
-| `ExpenseList.jsx` | The month's expenses by day, with edit in place and delete. | 5.3 | 5 |
+| `BudgetList.jsx` | One row per spend category: spent, budget, a bar by state; the budget set inline; add and delete spend categories. | 5.3, UI-13 | 5 |
+| `ExpenseForm.jsx` | Quick add in one line, with day and note behind "More"; or the form to edit one expense. | 5.3, UI-13 | 5 |
+| `ExpenseList.jsx` | The month's expenses by day, with edit in place, and delete with Undo. | 5.3, UI-13 | 5 |
+| `MonthTotal.jsx` | The month in one sentence and one bar, with numbers that add up. | UI-13 | - |
+| `SpendBars.jsx` | Where it went: one bar for each category, the biggest first, and a table. | UI-13 | - |
 | `SpendingCalendar.jsx` | Month grid with each day's spend. Clicking a day filters the page. | 5.4, 5.8 | 5 |
 
 ### `client/src/components/course/`
@@ -551,7 +559,7 @@ MapMyDay/
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
 | `taskLists.js` | Today's tasks and the Tasks page's tasks, and how a change reaches both. Pure functions. | BUG-008 | - |
-| `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4 | 5 |
+| `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), monthBar, groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4, UI-13 | 5 |
 
 ### `client/src/styles/`
 

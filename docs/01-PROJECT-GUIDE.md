@@ -150,7 +150,7 @@ Every feature here exists in the old DayMap code. MapMyDay keeps all of them.
 - A monthly budget per category.
 - Month selector.
 - Totals: spent, budget, remaining, number of categories over budget.
-- A bar per category: under, near (90% or more) or over budget.
+- A bar per category: under, near (80% or more) or over budget.
 - A doughnut chart "Where it went" with amount and percent for each category.
 - A spending calendar. Click a day to filter the budgets, the chart and the list to that day.
 
@@ -1258,7 +1258,7 @@ Install Vitest in the client (`npm install -D vitest`) and add `"test": "vitest 
 
 **Goal:** totals, budget bars, the doughnut chart and the expense list.
 
-**Your task:** `WalletContext` that loads one month. Month selector. Add, edit, delete expense. Set a budget inline. Bar colour by state: under, near (90% or more), over.
+**Your task:** `WalletContext` that loads one month. Month selector. Add, edit, delete expense. Set a budget inline. Bar colour by state: under, near (80% or more), over.
 
 **Check:** add an expense; the total, the bar and the chart all change without a page reload.
 

@@ -1283,7 +1283,190 @@ button.day-pick.on {
 }
 
 .expense-form {
+  margin: var(--space-4) 0;
+}
+
+/* Amount, category and Add in one line. On a phone the two boxes share a line, the buttons are below. */
+.quick-add {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.quick-add .field {
+  flex: 1 1 9.5rem; /* the word "Uncategorised" and the arrow */
+  min-width: 0;
+  max-width: 20rem;
+}
+
+.quick-add .field:first-child {
+  flex-basis: 6.5rem;
+}
+
+.quick-add .field-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* As far down as the boxes: under the line of the labels, also when a message makes a field taller. */
+.quick-add-buttons {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: 1.625rem;
+}
+
+.expense-more {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.expense-more[hidden] {
+  display: none;
+}
+
+.expense-form > .settings-hint,
+.expense-form > .form-error {
+  margin: var(--space-3) 0 0;
+}
+
+@media (max-width: 40rem) {
+  .quick-add .field {
+    max-width: none;
+  }
+
+  .quick-add-buttons {
+    flex: 1 0 100%;
+    padding-top: 0;
+  }
+
+  .quick-add-buttons .btn-primary {
+    flex: 1;
+  }
+
+  .expense-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.month-total {
   margin-bottom: var(--space-4);
+}
+
+.month-total p {
+  margin: 0;
+}
+
+.month-spent strong {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* One bar for the whole month: used and left inside the budgets, then what has no budget. */
+.month-bar {
+  display: flex;
+  gap: 3px;
+  height: 1.25rem;
+  margin: var(--space-3) 0;
+}
+
+.month-bar i {
+  flex: 0 1 0;
+  min-width: 3px;
+  box-sizing: border-box;
+  border-radius: 2px;
+}
+
+.month-bar .is-left {
+  border: 2px solid var(--border-strong);
+}
+
+.is-used {
+  background: var(--primary);
+}
+
+.month-bar .is-over {
+  background: var(--danger);
+}
+
+/* A pattern, so it is not only another colour. */
+.is-outside {
+  background: repeating-linear-gradient(45deg, var(--text-muted) 0 3px, transparent 3px 7px);
+  outline: 1px solid var(--text-muted);
+  outline-offset: -1px;
+}
+
+/* Each sentence stays together with its small square. */
+.month-words span {
+  display: inline-block;
+}
+
+.month-key {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: var(--space-1);
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.month-over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.month-total .month-over {
+  margin-top: var(--space-1);
+}
+
+.spend-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* name | amount, and the bar under both */
+.spend-bars li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.spend-bar-name {
+  overflow-wrap: anywhere;
+}
+
+.spend-bar-money {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.spend-bar-money strong {
+  color: var(--text);
+  font-size: var(--font-size-md);
+}
+
+.spend-bar-track {
+  flex: 0 0 100%;
+  margin-top: var(--space-1);
+}
+
+.spend-bar-track i {
+  display: block;
+  min-width: 4px;
+  height: 1rem;
+  border-radius: 2px;
 }
 
 /* Editing in place, inside a row of the list: no second card around it. */
@@ -1296,8 +1479,36 @@ button.day-pick.on {
   font-variant-numeric: tabular-nums; /* digits of the same width, so amounts line up */
 }
 
+/* On a phone one below the other: calendar, where it went, budgets, expenses. */
 .wallet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
+  gap: var(--space-4);
+}
+
+/* On a wide screen the expenses start right under "Where it went", next to the calendar, so there is
+   no empty place. The calendar and the expenses each use two rows; the last row takes what is left. */
+@media (min-width: 64rem) {
+  .wallet-grid {
+    grid-template: 'calendar bars' auto 'calendar list' auto 'budgets list' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .wallet-grid .spend-cal-card {
+    grid-area: calendar;
+  }
+
+  .wallet-grid .spend-bars-card {
+    grid-area: bars;
+  }
+
+  .wallet-grid .budget-card {
+    grid-area: budgets;
+  }
+
+  .wallet-grid .expense-section {
+    grid-area: list;
+  }
 }
 
 .budget-list {
@@ -1376,6 +1587,7 @@ button.day-pick.on {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--space-3);
+  margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
 }
@@ -1388,12 +1600,6 @@ button.day-pick.on {
   margin-top: var(--space-5);
 }
 
-/* Money is longer than a percent: each tile needs more room. On a phone that is one tile per row. */
-.wallet-stats {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  margin-top: var(--space-4);
-}
-
 /* ---------- Spending calendar and day filter (Step 5.4, components/wallet/SpendingCalendar.jsx) ---------- */
 
 .wallet-filter {
@@ -1401,7 +1607,10 @@ button.day-pick.on {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  margin: 0 0 var(--space-4);
+}
+
+.wallet-filter:has(.btn) {
+  margin-bottom: var(--space-4);
 }
 
 .wallet-filter p {
@@ -1409,10 +1618,6 @@ button.day-pick.on {
 }
 
 /* Budgets and the expense list side by side: the list needs no extra space above it there. */
-.wallet-grid + .wallet-grid {
-  margin-top: var(--space-4);
-}
-
 .wallet-grid .expense-section {
   margin-top: 0;
 }
@@ -1469,21 +1674,35 @@ button.day-pick.on {
   white-space: nowrap;
 }
 
-/* The more spent, the stronger the blue. The amount is also written in the cell, so the colour
-   is never the only way to tell. color-mix keeps the theme's own blue in light and dark. */
+/* The more spent, the stronger the colour. The amount is also written in the cell, so the colour
+   is never the only way to tell. color-mix keeps the theme's own colour in light and dark. */
 .spend-level-1 { background: color-mix(in srgb, var(--primary) 10%, var(--bg)); }
 .spend-level-2 { background: color-mix(in srgb, var(--primary) 20%, var(--bg)); }
 .spend-level-3 { background: color-mix(in srgb, var(--primary) 32%, var(--bg)); }
 .spend-level-4 { background: color-mix(in srgb, var(--primary) 45%, var(--bg)); }
 
-.spend-cal-day.today {
-  border: 2px solid var(--primary);
+/* Today is the yellow number and the chosen day has a border, the same as in the Calendar. */
+/* '9.95M' needs the whole width of a day on a phone. */
+@media (max-width: 40rem) {
+  .spend-cal-day {
+    padding-inline: 0;
+  }
+
+  .spend-cal-amount {
+    font-size: 0.65rem;
+  }
+}
+
+.spend-cal-day.today .spend-cal-date {
+  min-width: 1.75rem;
+  border-radius: var(--radius);
+  background: var(--now);
+  color: var(--on-now);
 }
 
 .spend-cal-day.selected {
   border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
 }
 
 .budget-day {

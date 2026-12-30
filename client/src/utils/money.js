@@ -89,6 +89,10 @@ export const amountExample = (currency) => {
 // parseMoney never multiplies by 100, and gives null (not 0) for anything that is not money.
 export const readAmount = (text, currency) => {
   const cents = parseMoney(text, currency);
+  // '12,50' is how much of Europe writes 12.50. We do not guess, but we can say what to type (UI-13).
+  if (cents === null && currencyDecimals(currency) > 0 && /^\d+,\d{1,2}$/.test(text.trim())) {
+    return { error: `Use a point before the cents: ${text.trim().replace(',', '.')}` };
+  }
   if (cents === null) return { error: `Enter an amount like ${amountExample(currency)}` };
   if (cents < 1) return { error: 'The amount must be more than 0' };
   return { cents };
