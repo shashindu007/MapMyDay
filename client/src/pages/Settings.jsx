@@ -1,6 +1,6 @@
 // MapMyDay · client/src/pages/Settings.jsx
-// Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password.
-// Steps 4.7, 5.5 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
+// Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password, streak.
+// Steps 4.7, 5.5, UI-12 · Weeks 4, 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useMemo, useState } from 'react';
 import * as authApi from '../api/auth';
@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
 import { mergePrefs } from '../hooks/useNotificationEngine';
+import { useStreakShown } from '../hooks/useStreak';
 import { deviceTimezone, timezoneList, wallTime } from '../utils/dates';
 import { formatKb, shrinkPhoto } from '../utils/image';
 import { CURRENCIES, DEFAULT_CURRENCY, currencyName } from '../utils/money';
@@ -462,16 +463,35 @@ function NotificationSettings() {
   );
 }
 
+// ---------- Streak and stamps (UI-12) ----------
+
+// Some people do not like to be counted. One switch, and it is gone from every page.
+function StreakSettings() {
+  const [shown, setShown] = useStreakShown();
+  return (
+    <section className="card settings-card" aria-labelledby="streak-title">
+      <h2 id="streak-title">Streak and stamps</h2>
+      <Toggle
+        label="Show my days on course and my stamp book"
+        checked={shown}
+        onChange={setShown}
+        hint="This changes at once, in this browser only. Nothing is deleted when it is off."
+      />
+    </section>
+  );
+}
+
 export default function Settings() {
   return (
     <section className="page">
       <h1>Settings</h1>
-      <p className="page-note">Each part has its own Save button and saves only that part.</p>
+      <p className="page-note">Each part is saved on its own.</p>
       <div className="settings-grid">
         <ProfileSettings />
         <RegionSettings />
         <NotificationSettings />
         <PasswordSettings />
+        <StreakSettings />
       </div>
     </section>
   );

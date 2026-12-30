@@ -1,6 +1,6 @@
 // MapMyDay · server/tests/analytics.test.js
 // BUG-001: one request with a far year froze the whole server. Now it is a quick 400, and the server keeps answering.
-// BUG-001 fix · docs/bugs/BUG-001-server-freeze.md
+// BUG-001 fix, UI-12 · docs/bugs/BUG-001-server-freeze.md
 
 // If this bug ever comes back, this file HANGS instead of failing: an endless loop also stops
 // Vitest's own timer. The guards in utils/dates.js and statsService.fillDays are what prevent it.
@@ -59,6 +59,44 @@ describe('the edges of the allowed years still work', () => {
     const last = await as.get('/api/analytics/monthly?month=2100-12');
     expect(last.status).toBe(200);
     expect(last.body.data.days).toHaveLength(31);
+  });
+});
+
+// UI-12: the streak needs the routine steps that are on the Today page but not in the schedule.
+describe('routine steps without a slot', () => {
+  const day = async (me, date) => (await me.as.get(`/api/analytics/daily/${date}`)).body.data;
+
+  it('are counted in fields of their own, and leave the other numbers as they were', async () => {
+    const me = await makeUser();
+    const date = new Date().toISOString().slice(0, 10); // a new user's days follow UTC
+    await me.as.post('/api/routines').send({
+      name: 'Morning',
+      items: [{ title: 'Water the plants' }, { title: 'Read' }, { title: 'Run', start_time: '06:00', end_time: '06:30' }],
+    });
+    expect(await day(me, date)).toMatchObject({ total: 0, routine_total: 0, routine_completed: 0 }); // the day was not opened yet
+
+    const instance = (await me.as.get(`/api/routines/daily/${date}`)).body.data.instances[0];
+    // Run has a slot, so it is in total, and not counted twice.
+    expect(await day(me, date)).toMatchObject({ total: 1, completed: 0, routine_total: 2, routine_completed: 0 });
+
+    const water = instance.items.find((item) => item.title === 'Water the plants');
+    await me.as.patch(`/api/routines/instances/${instance.id}/items/${water.id}/complete`).send({ status: 'completed' });
+    expect(await day(me, date)).toMatchObject({ total: 1, completed: 0, routine_total: 2, routine_completed: 1 });
+  });
+
+  it('do not count when the user deleted their slot, and never for another user', async () => {
+    const me = await makeUser();
+    const date = '2026-12-30';
+    await me.as.post('/api/routines').send({ name: 'Morning', items: [{ title: 'Run', start_time: '06:00', end_time: '06:30' }] });
+    await me.as.get(`/api/routines/daily/${date}`);
+    await me.as.put(`/api/schedules/${date}`).send({ slots: [] });
+    await me.as.get(`/api/routines/daily/${date}`);
+    expect(await day(me, date)).toMatchObject({ total: 0, routine_total: 0 });
+
+    await me.as.post('/api/routines').send({ name: 'Home', items: [{ title: 'Read' }] });
+    await me.as.get(`/api/routines/daily/${date}`);
+    expect(await day(me, date)).toMatchObject({ routine_total: 1 });
+    expect(await day(await makeUser(), date)).toMatchObject({ routine_total: 0 });
   });
 });
 

@@ -1,16 +1,19 @@
 // MapMyDay · client/src/pages/Week.jsx
-// This week: totals, daily strip, one row per day.
-// Step 3.8 · Week 3 · docs/FILE-STRUCTURE.md
+// This week: totals, daily strip, the stamp book, one row per day.
+// Step 3.8, UI-12 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useState } from 'react';
 import { getWeekly } from '../api/analytics';
 import { listTasks } from '../api/tasks';
 import Button from '../components/common/Button';
 import Spinner from '../components/common/Spinner';
+import StampBook from '../components/course/StampBook';
 import { useAuth } from '../context/AuthContext';
 import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
+import useStreak from '../hooks/useStreak';
 import { addDays, countWords, dayLabel, formatDay, formatMinutes, todayIn, weekRange } from '../utils/dates';
+import '../styles/course.css';
 
 const DONE = 'completed';
 const GONE = ['missed', 'cancelled', 'skipped'];
@@ -35,6 +38,7 @@ export default function Week() {
   const { start, end } = weekRange(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
+  const course = useStreak(today); // the streak and the stamps; null while loading or switched off
   const [weekTasks, setWeekTasks] = useState([]);
   const [focus, setFocus] = useState(null); // this week's focus totals (Step 4.5)
   const [loading, setLoading] = useState(true);
@@ -148,6 +152,8 @@ export default function Week() {
               );
             })}
           </div>
+
+          {course && <StampBook streak={course.streak} stamps={course.stamps} />}
 
           {days.map((d) => (
             <section key={d} className="task-group">
