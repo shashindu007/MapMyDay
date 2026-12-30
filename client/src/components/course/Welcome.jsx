@@ -1,7 +1,9 @@
 // MapMyDay · client/src/components/course/Welcome.jsx
 // Around Login and Register: a map that says what the app does, and the form beside or below it.
-// UI-06 · docs/design/UI-06-login-and-register.md
+// UI-06, UI-15 · docs/design/UI-06-login-and-register.md
 
+import { useEffect } from 'react';
+import { wakeServer } from '../../api/client';
 import { legPath } from '../../utils/course';
 import { Logo } from '../common/Icon';
 import Checkpoint from './Checkpoint';
@@ -19,6 +21,10 @@ const STEPS = [
 // One <main> for both pages, so the map stays and is drawn only once when the user goes from one
 // form to the other. children: the form.
 export default function Welcome({ children }) {
+  useEffect(() => {
+    wakeServer();
+  }, []);
+
   return (
     <main className="welcome">
       <div className="welcome-map">

@@ -24,31 +24,32 @@ const loadAll = async (filters) => {
 
 // Holds only the raw lists from the server. Filtered lists, groups and counts are not kept here:
 // a page calculates them from these lists, so they can never disagree with them.
-//   tasks:      what the Tasks page asked for with fetchTasks. loading and error belong to it.
+//   tasks:      what the Tasks page asked for with fetchTasks. isLoaded and error belong to it.
 //   todayTasks: today's tasks, for the Today page and the reminders, loaded with fetchToday.
 export function TaskProvider({ children }) {
   const [lists, dispatch] = useReducer(taskListsReducer, NO_TASKS);
-  const [loading, setLoading] = useState(true); // true until the first load ends
   const [error, setError] = useState('');
+  const [isLoaded, setIsLoaded] = useState(false); // a load has worked: only then does an empty list mean "no tasks"
   // One counter for each list, so a load of one never cancels a load of the other.
   const latestRequest = useRef(0);
   const latestToday = useRef(0);
 
   // queries: a list of filters. The answers are put together, and a task that is in two of them stays once.
   // useCallback: the same function on every render, so a page can list it in a useEffect without a loop.
-  const fetchTasks = useCallback(async (queries) => {
+  // isRetry: after "Try again" the error stays until the load works, so its card does not come and go.
+  const fetchTasks = useCallback(async (queries, { isRetry = false } = {}) => {
     // Two loads can overlap (StrictMode runs effects twice in development). Only the newest may set state.
     const request = ++latestRequest.current;
-    setLoading(true);
-    setError('');
+    if (!isRetry) setError('');
     try {
       const answers = await Promise.all(queries.map(loadAll));
+      if (request !== latestRequest.current) return;
       const all = [...new Map(answers.flat().map((task) => [task.id, task])).values()];
-      if (request === latestRequest.current) dispatch({ type: 'loaded', list: 'log', tasks: all });
+      dispatch({ type: 'loaded', list: 'log', tasks: all });
+      setIsLoaded(true);
+      setError('');
     } catch (err) {
       if (request === latestRequest.current) setError(err.message);
-    } finally {
-      if (request === latestRequest.current) setLoading(false);
     }
   }, []);
 
@@ -94,7 +95,7 @@ export function TaskProvider({ children }) {
     () => ({
       tasks: lists.log,
       todayTasks: lists.today,
-      loading,
+      isLoaded,
       error,
       fetchTasks,
       fetchToday,
@@ -104,7 +105,7 @@ export function TaskProvider({ children }) {
       updateTask,
       deleteTask,
     }),
-    [lists, loading, error, fetchTasks, fetchToday, createTask, applyTask, updateTaskStatus, updateTask, deleteTask],
+    [lists, isLoaded, error, fetchTasks, fetchToday, createTask, applyTask, updateTaskStatus, updateTask, deleteTask],
   );
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>;
 }

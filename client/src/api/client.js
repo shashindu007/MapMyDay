@@ -1,8 +1,9 @@
 // MapMyDay · client/src/api/client.js
-// The one axios instance: baseURL, 70 s timeout, adds the token, handles 401. Later: "Waking the server" /health check (Part 8.6).
-// Steps 2.3, 6.5 · Weeks 2, 6 · docs/FILE-STRUCTURE.md
+// The one axios instance: baseURL, 70 s timeout, adds the token, handles 401, wakes the sleeping server.
+// Steps 2.3, 6.5, UI-15 · Weeks 2, 6 · docs/FILE-STRUCTURE.md
 
 import axios from 'axios';
+import { slowWatch } from './slowServer';
 
 export const TOKEN_KEY = 'token';
 export const USER_KEY = 'user';
@@ -51,14 +52,18 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = readToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  config.watchId = slowWatch.start(); // after 5 seconds the page says why it takes so long
   return config;
 });
 
 const toApiError = (error) => {
-  // The server answered with an error status: use its own message.
   if (error.response) {
     const { status, data } = error.response;
-    return new ApiError(status, data?.message || `Request failed (${status})`, data?.errors);
+    // 500 and more is the server's own mistake. Its words ("Server error") do not help the user, and a
+    // server that is just starting answers with a web page and no words at all. Never show a code.
+    if (status >= 500) return new ApiError(status, 'Something went wrong on the server. Please try again in a minute.');
+    // Any other error status: the server says what is wrong.
+    return new ApiError(status, data?.message || 'This did not work. Please try again.', data?.errors);
   }
   if (error.code === 'ECONNABORTED') {
     return new ApiError(0, 'The server took too long to answer. Please try again.');
@@ -68,8 +73,12 @@ const toApiError = (error) => {
 
 api.interceptors.response.use(
   // Pages get the server's JSON body ({ success, data }) instead of axios's wrapper.
-  (response) => response.data,
+  (response) => {
+    slowWatch.end(response.config.watchId, true);
+    return response.data;
+  },
   (error) => {
+    slowWatch.end(error.config?.watchId, Boolean(error.response));
     const apiError = toApiError(error);
 
     // Only 401 means "session ended". Every other error stays on the page for it to show.
@@ -85,5 +94,15 @@ api.interceptors.response.use(
     return Promise.reject(apiError);
   },
 );
+
+// Login and Register call this when they open. A sleeping server then starts while the user is still
+// typing, and not only after the press on "Log in". The answer does not matter.
+export const wakeServer = async () => {
+  try {
+    await api.get(new URL('/health', import.meta.env.VITE_API_URL).href);
+  } catch {
+    // The form shows its own message when it is sent.
+  }
+};
 
 export default api;

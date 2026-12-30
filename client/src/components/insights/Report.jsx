@@ -1,10 +1,32 @@
 // MapMyDay · client/src/components/insights/Report.jsx
 // Loads the numbers of one Insights tab, and shows them with the number of days they really are for.
-// UI-14 · docs/design/UI-14-insights.md
+// UI-14, UI-15 · docs/design/UI-14-insights.md
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Button from '../common/Button';
-import Spinner from '../common/Spinner';
+import { useLocation } from 'react-router-dom';
+import LoadError from '../common/LoadError';
+import Spinner, { Blank } from '../common/Spinner';
+
+// The frame of the open tab while its charts or its numbers are on their way.
+export function ReportFrame({ days }) {
+  const isPlans = useLocation().pathname === '/analytics';
+  return (
+    <Spinner label="Loading your numbers…">
+      <h2 className="chart-section">{isPlans ? 'All time' : `The last ${days} days`}</h2>
+      <div className="stat-grid">
+        {(isPlans ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]).map((n) => (
+          <Blank key={n} rem={6.5} />
+        ))}
+      </div>
+      {isPlans && <h2 className="chart-section">The last {days} days</h2>}
+      <div className="chart-grid">
+        <Blank rem={25} className="chart-wide" />
+        <Blank rem={25} />
+        <Blank rem={25} />
+      </div>
+    </Spinner>
+  );
+}
 
 // props:
 //   load      (days) => a promise of the numbers. It must be the same function on every render
@@ -16,7 +38,6 @@ export default function Report({ load, days, children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const latest = useRef(0);
-  const retried = useRef(false);
 
   // Only the newest request may change the page: a slow answer for 90 days must not come in later and
   // take the place of the 7 days that were chosen after it.
@@ -42,36 +63,12 @@ export default function Report({ load, days, children }) {
     };
   }, [run]);
 
-  // "Try again" worked, so the button is gone. The focus goes to the open tab, just above the numbers.
-  useEffect(() => {
-    if (!retried.current || error || loading) return;
-    retried.current = false;
-    document.querySelector('.page-tab[aria-current]')?.focus();
-  }, [error, loading]);
-
-  if (error) {
-    return (
-      <div className="card tasks-empty">
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-        <Button
-          variant="secondary"
-          aria-disabled={loading}
-          onClick={() => {
-            if (loading) return;
-            retried.current = true;
-            run();
-          }}
-        >
-          {loading ? 'Trying…' : 'Try again'}
-        </Button>
-      </div>
-    );
-  }
-  if (!shown) return <Spinner label="Loading your numbers…" />;
+  const problem = error && <LoadError what={`The last ${days} days`} error={error} onRetry={run} />;
+  if (!shown) return problem || <ReportFrame days={days} />;
+  // Numbers that are there already stay, under the error: their own title says for how many days they are.
   return (
     <>
+      {problem}
       <p className="visually-hidden" role="status">
         {loading ? `Loading the last ${days} days…` : `Showing the last ${shown.days} days`}
       </p>

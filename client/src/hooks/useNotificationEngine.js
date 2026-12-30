@@ -55,7 +55,7 @@ export const notifyIfHidden = (message, tag, wanted) => {
 export default function useNotificationEngine() {
   const { user } = useAuth();
   const { pushToast } = useToast();
-  const { items, nowMinutes, loading, refresh } = useTodayItems();
+  const { items, nowMinutes, isLoaded, refresh } = useTodayItems();
   const prefs = useMemo(() => mergePrefs(user.notification_preferences), [user.notification_preferences]);
 
   const tz = user.timezone;
@@ -70,7 +70,8 @@ export default function useNotificationEngine() {
   const tick = useRef(() => {});
   useEffect(() => {
     tick.current = () => {
-      if (loading || !prefs.enabled) return; // nothing to read yet, or switched off
+      // Not loaded, or it failed: then "no items" is not a free day, and the morning summary must not say so.
+      if (!isLoaded || !prefs.enabled) return;
       if (!tryLead(leaderKey, tabId, Date.now(), LEAD_TTL_MS)) return; // another tab sends
 
       const now = readNowMinutes(tz);
@@ -120,8 +121,8 @@ export default function useNotificationEngine() {
 
   // Run once as soon as the day's items have loaded, so a reminder due right now is not 30 s late.
   useEffect(() => {
-    if (!loading) tick.current();
-  }, [loading]);
+    if (isLoaded) tick.current();
+  }, [isLoaded]);
 
   // Another tab sent something: show it in this tab's bell too.
   useEffect(() => {

@@ -1,6 +1,6 @@
 // MapMyDay · client/src/hooks/useTodayItems.js
 // Joins slots, tasks and routine items for today into one list.
-// Step 3.7, BUG-008, UI-07 · Week 3 · docs/FILE-STRUCTURE.md
+// Step 3.7, BUG-008, UI-07, UI-15 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -40,14 +40,17 @@ export default function useTodayItems() {
   const nowMinutes = useNowMinutes(user.timezone); // the buckets below are calculated from it
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [loadedDay, setLoadedDay] = useState(null);
 
   // Load the day. ORDER MATTERS: the daily-routines call first, because the server creates
   // today's routine copies and their slots in it; only then is the schedule worth reading.
+  // The error stays until a load works, so the page never shows a day without its plan meanwhile.
   const refresh = useCallback(async () => {
-    setError('');
     try {
       await fetchDaily(today);
       await Promise.all([fetchDay(today, { force: true }), fetchToday(today)]);
+      setLoadedDay(today);
+      setError('');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -81,5 +84,7 @@ export default function useTodayItems() {
     [updateSlotStatus, updateTaskStatus, setItemStatus, today],
   );
 
-  return { today, nowMinutes, loading, error, refresh, items, buckets, summary, setStatus };
+  // isLoaded: the items are really today's. After a load that failed, "no items" does not mean a free day.
+  const isLoaded = loadedDay === today;
+  return { today, nowMinutes, loading, isLoaded, error, refresh, items, buckets, summary, setStatus };
 }

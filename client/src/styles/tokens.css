@@ -64,7 +64,7 @@
   /* Fonts. Signs on a trail for headings, a very readable face for text, its mono for times. */
   --font-display: 'National Park Variable', system-ui, sans-serif;
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Consolas, monospace;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', 'Times Wait Narrow', 'Times Wait', ui-monospace, monospace;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.375rem;

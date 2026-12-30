@@ -1,13 +1,14 @@
 // MapMyDay · client/src/pages/Week.jsx
 // The weekly recap, this week as seven legs with one day open below, and the stamp book.
-// Steps 3.8, UI-07, UI-08, UI-12 · Week 3 · docs/design/UI-08-week-and-recap.md
+// Steps 3.8, UI-07, UI-08, UI-12, UI-15 · Week 3 · docs/design/UI-08-week-and-recap.md
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getWeekly } from '../api/analytics';
 import { listAllTasks } from '../api/tasks';
 import Button from '../components/common/Button';
-import Spinner from '../components/common/Spinner';
+import LoadError from '../components/common/LoadError';
+import Spinner, { Blank } from '../components/common/Spinner';
 import DayPlan from '../components/course/DayPlan';
 import StampBook from '../components/course/StampBook';
 import WeekLegs from '../components/course/WeekLegs';
@@ -32,17 +33,17 @@ export default function Week() {
   const { start, end } = weekRange(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
-  const course = useStreak(today); // the streak and the stamps; null while loading or switched off
+  const course = useStreak(today); // the streak and the stamps; nothing while loading or switched off
   const [weekTasks, setWeekTasks] = useState([]);
   const [reports, setReports] = useState({ thisWeek: null, lastWeek: null }); // the numbers of each day
   const [chosen, setChosen] = useState(null); // the day the user pressed
-  const [loading, setLoading] = useState(true);
+  const [loadedWeek, setLoadedWeek] = useState(null); // the first day of the week that is loaded
   const [error, setError] = useState('');
 
   // A plain function: both effects below re-register when the day changes, so there is
   // no need to memoize it (today is plain text like '2026-11-08').
+  // The error stays until a load works, so the page never calls a day it could not load a rest day.
   const load = async () => {
-    setError('');
     try {
       // Today's routines first: this makes their steps and slots, so the week below has them, like
       // the Today page. NEVER for another day: it would put steps on a rest day that is over.
@@ -58,10 +59,10 @@ export default function Week() {
       ]);
       setWeekTasks(tasks);
       setReports({ thisWeek, lastWeek });
+      setLoadedWeek(start);
+      setError('');
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -98,7 +99,7 @@ export default function Week() {
   const open = days.includes(chosen) ? chosen : today; // a new week starts on its own today again
   const plan = plans.find((day) => day.date === open);
 
-  if (loading) return <Spinner label="Loading your week…" />;
+  const isLoaded = loadedWeek === start;
 
   return (
     <section className="page">
@@ -107,16 +108,17 @@ export default function Week() {
         {formatDay(start)} to {formatDay(end)}
       </p>
 
-      {error ? (
-        <div className="card tasks-empty">
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-          <Button variant="secondary" onClick={load}>
-            Try again
-          </Button>
-        </div>
-      ) : (
+      {error && <LoadError what="Your week" error={error} isOld={isLoaded} onRetry={load} />}
+
+      {!isLoaded && !error && (
+        <Spinner label="Loading your week…">
+          <Blank rem={10} />
+          <Blank rem={30} className="week-card" />
+          <Blank rem={10} className="stamp-book" />
+        </Spinner>
+      )}
+
+      {isLoaded && (
         <>
           {reports.thisWeek && <WeekRecap {...pickRecap(today, reports.thisWeek.days, reports.lastWeek?.days)} />}
 
@@ -131,8 +133,9 @@ export default function Week() {
                 <h3>
                   {dayLabel(open, today)} <span className="task-group-date">{formatDay(open)}</span>
                 </h3>
-                {open === today && <Link to="/today">Open Today</Link>}
-                {open > today && (
+                {/* A day without a plan has one next step, today too. */}
+                {open === today && plan.total > 0 && <Link to="/today">Open Today</Link>}
+                {(open > today || (open === today && plan.total === 0)) && (
                   <Button variant="secondary" onClick={() => openEditor(open)}>
                     Plan this day
                   </Button>

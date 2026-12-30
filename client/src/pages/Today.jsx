@@ -1,15 +1,16 @@
 // MapMyDay · client/src/pages/Today.jsx
 // The day as a course: what is on now, today's card, the route, any time, focus and spending.
-// Steps 3.7, 4.1, 5.3, UI-05, UI-11, UI-12 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
+// Steps 3.7, 4.1, 5.3, UI-05, UI-11, UI-12, UI-15 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTodaySpend } from '../api/wallet';
 import Button from '../components/common/Button';
+import EmptyState from '../components/common/EmptyState';
 import Icon from '../components/common/Icon';
-import Spinner from '../components/common/Spinner';
+import LoadError from '../components/common/LoadError';
+import Spinner, { Blank } from '../components/common/Spinner';
 import Checkpoint from '../components/course/Checkpoint';
-import Contours from '../components/course/Contours';
 import CourseMap from '../components/course/CourseMap';
 import PunchCard from '../components/course/PunchCard';
 import StreakLine from '../components/course/StreakLine';
@@ -186,29 +187,13 @@ function NowPanel({ current, next, reviewCount, openAnytime, nowMinutes, actions
   );
 }
 
-// A day with nothing in it: an unmarked map, and one clear thing to do.
-function EmptyDay({ today, onPlan }) {
-  return (
-    <section className="empty-map">
-      <Contours seed={today} />
-      <div className="empty-map-text">
-        <h2>No route for today yet</h2>
-        <p>Add what you want to do and when. Each one becomes a checkpoint on today&apos;s map.</p>
-        <Button onClick={onPlan}>
-          <Icon name="plus" /> Plan today
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 const STATE_WORDS = { done: 'Done', now: 'Now', review: 'Did you finish this?' };
 
 export default function Today() {
   const { user } = useAuth();
   const { openEditor } = useScheduleEditor();
   const { pushToast } = useToast();
-  const { today, nowMinutes, loading, error, refresh, buckets, summary, setStatus } = useTodayItems();
+  const { today, nowMinutes, loading, isLoaded, error, refresh, buckets, summary, setStatus } = useTodayItems();
   const { stops, anytime } = useMemo(() => buildCourse(buckets), [buckets]);
   // Today's numbers come from this page and not from the server, so the streak follows every press.
   const course = useStreak(today, { total: summary.total, completed: summary.done });
@@ -245,27 +230,25 @@ export default function Today() {
     </div>
   );
 
-  if (loading) {
-    return (
-      <section className="page">
-        {head}
-        <Spinner label="Loading your day…" />
-      </section>
-    );
-  }
+  const problem = error && <LoadError what="Your day" error={error} isOld={isLoaded} onRetry={refresh} />;
 
-  if (error) {
+  if (!isLoaded) {
     return (
       <section className="page">
         {head}
-        <div className="card tasks-empty">
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-          <Button variant="secondary" onClick={refresh}>
-            Try again
-          </Button>
-        </div>
+        {!loading && problem}
+        {loading && (
+          <Spinner label="Loading your day…">
+            <div className="today-top">
+              <Blank rem={17.5} />
+              <Blank rem={17.5} />
+            </div>
+            <div className="today-grid">
+              <Blank rem={40} />
+              <Blank rem={24} />
+            </div>
+          </Spinner>
+        )}
       </section>
     );
   }
@@ -313,9 +296,14 @@ export default function Today() {
   return (
     <section className="page">
       {head}
+      {problem}
 
       {summary.total === 0 ? (
-        <EmptyDay today={today} onPlan={planToday} />
+        <EmptyState seed={today} title="No route for today yet" text="Add what you want to do and when. Each one becomes a checkpoint on today's map.">
+          <Button onClick={planToday}>
+            <Icon name="plus" /> Plan today
+          </Button>
+        </EmptyState>
       ) : (
         <div className="today-top">
           <NowPanel
@@ -327,8 +315,8 @@ export default function Today() {
             actions={{ complete: ['Complete', complete, 'primary'], didnt: ["Didn't do it", didnt[1], 'quiet'] }}
           />
           <PunchCard stops={[...stops, ...anytime]} done={summary.done} freshKey={freshKey} date={today}>
-            {course && (
-              <StreakLine streak={course.streak}>
+            {course !== null && (
+              <StreakLine streak={course?.streak}>
                 <Link to="/week">Stamp book</Link>
               </StreakLine>
             )}
@@ -371,9 +359,9 @@ export default function Today() {
             </section>
           )}
           {/* A day with a plan has it on the card. */}
-          {summary.total === 0 && course && (
+          {summary.total === 0 && course !== null && (
             <section className="card streak-card" aria-label="Your streak">
-              <StreakLine streak={course.streak}>
+              <StreakLine streak={course?.streak}>
                 <Link to="/week">Stamp book</Link>
               </StreakLine>
             </section>

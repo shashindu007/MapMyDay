@@ -1,9 +1,10 @@
 // MapMyDay · client/src/context/ToastContext.jsx
 // pushToast(message, tone, action) and the toast list on screen.
-// Steps 2.9, 5.8, UI-03 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
+// Steps 2.9, 5.8, UI-03, UI-15 · Weeks 2, 5 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/common/Icon';
+import useSlowServer from '../hooks/useSlowServer';
 
 const ToastContext = createContext(null);
 
@@ -14,6 +15,13 @@ const ACTION_MS = 8000;
 
 // A mark in front of each toast, so its kind shows without seeing the border colour (Step 5.8).
 const MARKS = { success: '✓', error: '!', info: 'i' };
+
+// "Waking up the server": for a wait with no spinner on the page, such as Log in or Save. A spinner says
+// the same words itself, and then this one is hidden (base.css).
+function SlowNote() {
+  const slow = useSlowServer();
+  return slow ? <p className="toast toast-info slow-note">{slow}</p> : null;
+}
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]); // [{ id, message, tone, action }]
@@ -65,6 +73,7 @@ export function ToastProvider({ children }) {
       {/* Always in the page, even when empty: a screen reader only reads new text inside a live area
           that was already there. "polite" waits until it has finished its current sentence. */}
       <div className="toast-region" aria-live="polite">
+        <SlowNote />
         {toasts.map((toast) => (
           // A toast waits while the pointer or the keyboard focus is on it, so nobody loses the race for Undo.
           <div

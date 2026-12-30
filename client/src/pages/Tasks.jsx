@@ -8,9 +8,11 @@ import { listCategories } from '../api/categories';
 import { TASK_PRIORITIES, TASK_STATUSES } from '../api/tasks';
 import Button from '../components/common/Button';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import EmptyState from '../components/common/EmptyState';
 import Icon from '../components/common/Icon';
 import Input from '../components/common/Input';
-import Spinner from '../components/common/Spinner';
+import LoadError from '../components/common/LoadError';
+import Spinner, { Blank } from '../components/common/Spinner';
 import TaskCard from '../components/tasks/TaskCard';
 import { useAuth } from '../context/AuthContext';
 import { useTasks } from '../context/TaskContext';
@@ -179,6 +181,7 @@ function NewTaskForm({ today, onCreated }) {
 }
 
 // The tabs, as WAI-ARIA describes them: Tab stops once on the row, the arrow keys move inside it.
+// counts: null while the tasks are not loaded. A 0 would say that there are none.
 function Tabs({ tab, counts, onChange }) {
   const move = (e) => {
     const at = TABS.findIndex(([key]) => key === tab);
@@ -203,7 +206,14 @@ function Tabs({ tab, counts, onChange }) {
           tabIndex={key === tab ? 0 : -1}
           onClick={() => onChange(key)}
         >
-          {name} <span className="tab-count">{counts[key]}</span>
+          {name}{' '}
+          {counts ? (
+            <span className="tab-count">{counts[key]}</span>
+          ) : (
+            <span className="tab-count" aria-hidden="true">
+              –
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -217,15 +227,16 @@ const groupTitle = (key, today) => {
   return [dayLabel(key, today), formatDay(key)];
 };
 
+// The words of a tab with nothing in it: [title, text].
 const EMPTY = {
-  todo: 'Nothing to do. Enjoy it, or add a task.',
-  done: `Nothing finished in the last ${DONE_DAYS} days yet.`,
-  all: 'No tasks yet.',
+  todo: ['Nothing to do', 'Enjoy it, or add a task.'],
+  done: ['Nothing finished yet', `A task you finish stays here for ${DONE_DAYS} days.`],
+  all: ['No tasks yet', 'A task is one thing to do, with or without a day.'],
 };
 
 export default function Tasks() {
   const { user } = useAuth();
-  const { tasks, loading, error, fetchTasks, updateTaskStatus, updateTask, deleteTask } = useTasks();
+  const { tasks, isLoaded, error, fetchTasks, updateTaskStatus, updateTask, deleteTask } = useTasks();
   const { pushToast } = useToast();
   const timeZone = user.timezone;
   const today = todayIn(timeZone);
@@ -265,7 +276,7 @@ export default function Tasks() {
 
   // Load when the page opens and when the user comes back to the tab. today is text, so this runs again
   // only when the day changes.
-  const load = useCallback(() => fetchTasks(taskQueries(today)), [fetchTasks, today]);
+  const load = useCallback((options) => fetchTasks(taskQueries(today), options), [fetchTasks, today]);
   useEffect(() => {
     load();
     const onVisible = () => {
@@ -395,35 +406,39 @@ export default function Tasks() {
 
   // What to show in the panel: one of loading, error, empty, or the groups.
   let list;
-  if (loading && tasks.length === 0) {
-    list = <Spinner label="Loading your tasks…" />;
-  } else if (error) {
+  if (!isLoaded) {
+    list = !error && (
+      <Spinner label="Loading your tasks…">
+        <Blank rem={5} />
+        <Blank rem={5} />
+        <Blank rem={5} />
+      </Spinner>
+    );
+  } else if (visible.length === 0 && narrowed) {
     list = (
       <div className="card tasks-empty">
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-        <Button variant="secondary" onClick={load}>
-          Try again
+        <p>No task here matches your search.</p>
+        <Button variant="secondary" onClick={clearFilters}>
+          Show all
         </Button>
       </div>
     );
   } else if (visible.length === 0) {
+    const [title, text] = EMPTY[tab];
     list = (
-      <div className="card tasks-empty">
-        <p>{narrowed ? 'No task here matches your search.' : EMPTY[tab]}</p>
-        {narrowed ? (
-          <Button variant="secondary" onClick={clearFilters}>
-            Show all
+      <EmptyState seed={`tasks ${tab}`} title={title} text={text}>
+        {tab === 'done' ? (
+          <Button variant="secondary" onClick={() => setTab('todo')}>
+            Open To do
           </Button>
         ) : (
-          tab !== 'done' && !formOpen && (
+          !formOpen && (
             <Button variant="secondary" onClick={() => setFormOpen(true)}>
-              Add a task
+              New task
             </Button>
           )
         )}
-      </div>
+      </EmptyState>
     );
   } else {
     list = groups.map(({ key, tasks: groupTasks }) => {
@@ -467,7 +482,7 @@ export default function Tasks() {
       {formOpen && <NewTaskForm today={today} onCreated={handleCreated} />}
 
       <div className="tasks-bar">
-        <Tabs tab={tab} counts={{ todo: tabs.todo.length, done: tabs.done.length, all: tabs.all.length }} onChange={setTab} />
+        <Tabs tab={tab} counts={isLoaded ? { todo: tabs.todo.length, done: tabs.done.length, all: tabs.all.length } : null} onChange={setTab} />
         <div className="task-search">
           <Icon name="search" size={18} />
           <input type="search" className="field-input" aria-label="Search tasks" placeholder="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -493,8 +508,10 @@ export default function Tasks() {
 
       {/* For the ear: the tabs show the numbers to the eye. */}
       <p className="visually-hidden tasks-count" aria-live="polite">
-        {countWords(visible.length, 'task')}
+        {isLoaded && countWords(visible.length, 'task')}
       </p>
+
+      {error && <LoadError what="Your tasks" error={error} isOld={isLoaded} onRetry={() => load({ isRetry: true })} />}
 
       <div id="task-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} ref={listRef}>
         {list}

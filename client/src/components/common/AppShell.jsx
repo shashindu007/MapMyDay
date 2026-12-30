@@ -1,7 +1,7 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
 // The frame of every private page: side rail on a wide screen, top bar and bottom bar on a small one.
 // Plan day (opens the schedule editor), focus badge, bell, user menu.
-// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04, UI-11 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
+// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04, UI-11, UI-15 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -15,6 +15,7 @@ import ScheduleEditor from '../schedule/ScheduleEditor';
 import Button from './Button';
 import Icon, { Logo } from './Icon';
 import NotificationBell from './NotificationBell';
+import PageGuard from './PageGuard';
 
 // Three groups: the days, the things to do, the look back. `also`: another address that belongs to
 // the same place, so the link stays marked there.
@@ -136,7 +137,7 @@ function TabBar({ onPlan }) {
   const boxRef = useRef(null);
   const buttonRef = useRef(null);
   useMenuClose(open, close, boxRef, buttonRef);
-  const inMore = MORE_LINKS.some((link) => link.to === pathname || link.also === pathname);
+  const inMore = MORE_LINKS.some((link) => pathname.startsWith(link.to) || link.also === pathname); // also /settings/region
 
   return (
     <nav className="shell-tabs" aria-label="Main" ref={boxRef}>
@@ -227,7 +228,9 @@ export default function AppShell() {
       {/* id="main": where the skip link goes. tabIndex -1: the focus can be put here by the link
           (and by RouteFocus), but Tab never stops on it. */}
       <main id="main" className="shell-main" tabIndex={-1}>
-        <Outlet />
+        <PageGuard>
+          <Outlet />
+        </PageGuard>
       </main>
 
       <TabBar onPlan={planToday} />

@@ -1,11 +1,12 @@
 // MapMyDay · client/src/pages/Wallet.jsx
 // The month in one sentence, quick add, the calendar, where it went, budgets and expenses.
-// Steps 5.3, 5.4, UI-13 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.3, 5.4, UI-13, UI-15 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { useMemo, useRef, useState } from 'react';
 import Button from '../components/common/Button';
 import Icon from '../components/common/Icon';
-import Spinner from '../components/common/Spinner';
+import LoadError from '../components/common/LoadError';
+import Spinner, { Blank } from '../components/common/Spinner';
 import BudgetList from '../components/wallet/BudgetList';
 import ExpenseForm from '../components/wallet/ExpenseForm';
 import ExpenseList from '../components/wallet/ExpenseList';
@@ -133,16 +134,18 @@ function WalletView({ today, currency }) {
         {head}
         {form}
         {error ? (
-          <div className="card tasks-empty">
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-            <Button variant="secondary" onClick={reload}>
-              Try again
-            </Button>
-          </div>
+          <LoadError what={monthName(month)} error={error} onRetry={reload} />
         ) : (
-          <Spinner label={`Loading ${monthName(month)}…`} />
+          <Spinner label={`Loading ${monthName(month)}…`}>
+            {!isReady && <Blank rem={9.5} />}
+            <Blank rem={7} />
+            <div className="wallet-grid">
+              <Blank rem={27.5} className="spend-cal-card" />
+              <Blank rem={13} className="spend-bars-card" />
+              <Blank rem={19} className="budget-card" />
+              <Blank rem={20} className="expense-section" />
+            </div>
+          </Spinner>
         )}
       </section>
     );
@@ -195,7 +198,8 @@ function WalletView({ today, currency }) {
           categories={categories}
           currency={currency}
           today={today}
-          emptyText={day ? `No expenses on ${shown}.` : `No expenses in ${shown} yet.`}
+          emptyText={day ? `No expenses on ${shown}` : `No expenses in ${shown} yet`}
+          onAdd={() => document.querySelector('.expense-form input[name="amount"]').focus()}
         />
       </div>
     </section>

@@ -534,12 +534,60 @@ p[tabindex='-1']:focus {
   border: 0;
 }
 
+/* ---------- Until our font for times is loaded ---------- */
+
+/* The system's own font stands in for it on a first visit. It is narrower, so a line with a time got longer
+   when ours came, and then the page under it moved. size-adjust makes the stand-in just as wide. The text
+   and the headings need no such rule: the system's fonts are within 2% of ours. */
+@font-face {
+  font-family: 'Times Wait Narrow';
+  src: local('Consolas');
+  size-adjust: 114.9%;
+}
+
+@font-face {
+  font-family: 'Times Wait';
+  src: local('Menlo'), local('Roboto Mono'), local('Droid Sans Mono'), local('Courier New');
+  size-adjust: 105.3%;
+}
+
 /* ---------- Spinner (components/common/Spinner.jsx) ---------- */
 
 .spinner-wrap {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
   padding: var(--space-6) var(--space-4);
+}
+
+/* After five seconds: why it takes so long. */
+.spinner-words {
+  max-width: 28rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The spinner says it already, in the middle of the page. */
+body:has(.spinner-words) .slow-note {
+  display: none;
+}
+
+/* The needle lies over the empty panels, so they can stand where the real ones will be. */
+.loading {
+  position: relative;
+}
+
+.loading > .spinner-wrap {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  gap: var(--space-3);
+  padding-top: 2rem; /* the needle and its words fit in the first panel */
 }
 
 .spinner {
@@ -548,7 +596,16 @@ p[tabindex='-1']:focus {
   border: 3px solid var(--border-strong);
   border-radius: 50%;
   background: linear-gradient(var(--primary) 50%, var(--border-strong) 50%) center / 5px 70% no-repeat;
-  animation: seek-north 1.6s ease-in-out infinite;
+  /* A fast answer needs no needle: it only appears after a moment. */
+  animation:
+    seek-north 1.6s ease-in-out infinite,
+    spinner-in 200ms 200ms backwards;
+}
+
+@keyframes spinner-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* A compass needle that swings and settles, instead of a plain spinning circle. */

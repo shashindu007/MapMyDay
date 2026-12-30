@@ -51,7 +51,6 @@ These are not bugs. They are on the plan.
 
 | Feature | Where in the plan |
 |---|---|
-| "Waking the server" message when Render's free server has been asleep | Step 6.5, guide 8.6 |
 | Snooze for reminders | Week 6 buffer, guide 2.11 |
 
 ## Suggested order

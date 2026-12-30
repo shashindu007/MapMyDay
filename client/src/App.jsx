@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -21,20 +21,20 @@ import Routines from './pages/Routines';
 import Settings from './pages/Settings';
 import Tasks from './pages/Tasks';
 import Today from './pages/Today';
+import Wallet from './pages/Wallet';
 import Week from './pages/Week';
 import './App.css';
 
-// The Insights tabs carry Chart.js (about 180 kB). lazy() loads them, and the Wallet, only when someone
-// opens them, so every other page stays small and fast to open.
+// The Insights tabs carry Chart.js (about 180 kB). lazy() loads them only when someone opens them, so
+// every other page stays small and fast to open. Insights itself shows the title and waits for them.
 const Analytics = lazy(() => import('./pages/Analytics'));
 const FocusMetrics = lazy(() => import('./pages/FocusMetrics'));
-const Wallet = lazy(() => import('./pages/Wallet'));
 
 // The opposite of ProtectedRoute: Login and Register are only for someone who is not logged in.
 function PublicOnly({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <Spinner label="Checking your session…" />;
+  if (loading && !user) return <Spinner label="Checking your session…" />;
   if (!user) return children;
 
   // This runs the moment login or register succeeds. Login goes back to the page the user first asked
@@ -86,13 +86,14 @@ function App() {
           <Route path="/week" element={<Week />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/routines" element={<Routines />} />
-          <Route path="/wallet" element={<Suspense fallback={<Spinner label="Loading your wallet…" />}><Wallet /></Suspense>} />
-          {/* One page with two tabs, and an address for each. Insights waits for the lazy ones itself. */}
+          <Route path="/wallet" element={<Wallet />} />
+          {/* One page with two tabs, and an address for each. */}
           <Route element={<Insights />}>
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/focus-metrics" element={<FocusMetrics />} />
           </Route>
-          <Route path="/settings" element={<Settings />} />
+          {/* The same element for every part, so what is typed in one part stays while another is open. */}
+          <Route path="/settings/:part?" element={<Settings />} />
         </Route>
       </Route>
 

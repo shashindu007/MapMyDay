@@ -1,18 +1,20 @@
 // MapMyDay · client/src/pages/Routines.jsx
 // The list of routines. The form is in components/routines/RoutineForm.jsx.
-// Steps 3.4, 5.8, UI-10 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
+// Steps 3.4, 5.8, UI-10, UI-15 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useState } from 'react';
 import Button from '../components/common/Button';
 import ConfirmDialog from '../components/common/ConfirmDialog';
-import Spinner from '../components/common/Spinner';
+import EmptyState from '../components/common/EmptyState';
+import LoadError from '../components/common/LoadError';
+import Spinner, { Blank } from '../components/common/Spinner';
 import RoutineCard from '../components/routines/RoutineCard';
 import RoutineForm from '../components/routines/RoutineForm';
 import { useRoutines } from '../context/RoutineContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Routines() {
-  const { routines, loading, error, fetchRoutines, toggleRoutine, deleteRoutine } = useRoutines();
+  const { routines, isLoaded, error, fetchRoutines, toggleRoutine, deleteRoutine } = useRoutines();
   const { pushToast } = useToast();
   const [editing, setEditing] = useState(null); // null, 'new', or a routine
   const [toDelete, setToDelete] = useState(null);
@@ -45,24 +47,20 @@ export default function Routines() {
   };
 
   let list;
-  if (loading && routines.length === 0) {
-    list = <Spinner label="Loading your routines…" />;
-  } else if (error) {
-    list = (
-      <div className="card tasks-empty">
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-        <Button variant="secondary" onClick={fetchRoutines}>
-          Try again
-        </Button>
-      </div>
+  if (!isLoaded) {
+    list = !error && (
+      <Spinner label="Loading your routines…">
+        <Blank rem={12} />
+        <Blank rem={12} />
+      </Spinner>
     );
   } else if (routines.length === 0) {
     list = (
-      <div className="card tasks-empty">
-        <p>No routines yet. A routine is a set of steps that repeats, like a morning routine.</p>
-      </div>
+      <EmptyState seed="routines" title="No routines yet" text="A routine is a set of steps that repeats, like a morning routine.">
+        <Button variant="secondary" onClick={() => setEditing('new')}>
+          New routine
+        </Button>
+      </EmptyState>
     );
   } else {
     list = (
@@ -90,6 +88,7 @@ export default function Routines() {
         <Button onClick={() => setEditing('new')}>New routine</Button>
       </div>
 
+      {error && <LoadError what="Your routines" error={error} isOld={isLoaded} onRetry={() => fetchRoutines({ isRetry: true })} />}
       {list}
 
       <RoutineForm editing={editing} onClose={() => setEditing(null)} />

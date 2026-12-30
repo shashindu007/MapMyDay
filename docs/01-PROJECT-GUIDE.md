@@ -1555,7 +1555,7 @@ After the first deploy, copy the `pages.dev` address into Render's `CORS_ORIGIN`
 
 Render's free server sleeps after 15 quiet minutes. Two things make this painless:
 
-1. **In the client:** when the app starts, call `/health`. If it takes more than 3 seconds, show "Waking the server, about a minute…". Keep the axios timeout at 70 seconds.
+1. **In the client (built in UI-15):** Login and Register call `/health` when they open. On every page, a wait of more than 5 seconds shows "Waking up the server. This can take up to a minute." The code is in `client/src/api/slowServer.js`. Keep the axios timeout at 70 seconds.
 2. **A free ping:** create a monitor on UptimeRobot (free) that requests `/health` every 5–10 minutes. The server then rarely sleeps. One always-awake service uses about 744 of your 750 free hours, so run only one.
 
 ### 8.7 Backups
