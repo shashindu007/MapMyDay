@@ -1,167 +1,148 @@
 // MapMyDay · client/src/pages/Analytics.jsx
-// Summary numbers, trend line, time-management charts.
-// Step 4.5 · Week 4 · docs/FILE-STRUCTURE.md
+// The Plans tab of Insights: all-time numbers, the plans per day, the best hours, planned and spent time.
+// Steps 4.5, UI-14 · Week 4 · docs/design/UI-14-insights.md
 
-import { useEffect, useState } from 'react';
 import { Bar, Line } from 'react-chartjs-2';
-import { Link } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { getSummary, getTimeManagement, getTrends } from '../api/analytics';
-import Button from '../components/common/Button';
+import BarList from '../components/common/BarList';
 import ChartCard, { StatTile } from '../components/common/ChartCard';
-import Spinner from '../components/common/Spinner';
+import Report from '../components/insights/Report';
 import useChartColors, { baseOptions } from '../hooks/useChartColors';
 import { countWords, formatMinutes, shortDay } from '../utils/dates';
+import { categoryResult, completionResult, drawnDays, hoursResult, isAlone, linePoints } from '../utils/insights';
 
-const RANGES = [7, 30, 90];
+const MOST_ROWS = 8; // categories with bars; the table has all of them
 const hourLabel = (hour) => `${String(hour).padStart(2, '0')}:00`;
 
-export default function Analytics() {
+const load = async (days) => {
+  const [summary, trends, time] = await Promise.all([getSummary(), getTrends(days), getTimeManagement(days)]);
+  return { summary, trends, time };
+};
+
+function Plans({ data: { summary, trends, time }, days }) {
   const colors = useChartColors();
-  const [days, setDays] = useState(30);
-  const [data, setData] = useState(null); // { summary, trends, time }
-  const [error, setError] = useState('');
+  const today = trends.to;
+  const all = trends.days;
 
-  const load = async () => {
-    setError('');
-    try {
-      const [summary, trends, time] = await Promise.all([getSummary(), getTrends(days), getTimeManagement(days)]);
-      setData({ summary, trends, time });
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  const drawn = drawnDays(all, today);
+  const points = linePoints(all, today);
+  // The day is not over: it is in the table and in this note, but not in the line.
+  const now = all.at(-1);
+  const isOpen = now.total > 0 && !drawn.includes(now);
+  const soFar = `Today is not over yet: ${now.completed} of ${now.total} done so far.`;
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [days]);
-
-  const head = (
-    <div className="page-head">
-      <div>
-        <h1>Insights</h1>
-        <p className="page-note">
-          How your plans went. <Link to="/focus-metrics">See your focus metrics</Link>
-        </p>
-      </div>
-      <div className="field chart-range">
-        <label htmlFor="analytics-days" className="field-label">
-          Show the last
-        </label>
-        <select id="analytics-days" className="field-input" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-          {RANGES.map((n) => (
-            <option key={n} value={n}>
-              {n} days
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
-  );
-
-  if (error) {
-    return (
-      <section className="page">
-        {head}
-        <div className="card tasks-empty">
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-          <Button variant="secondary" onClick={load}>
-            Try again
-          </Button>
-        </div>
-      </section>
-    );
-  }
-  if (!data) return <Spinner label="Loading your insights…" />;
-
-  const { summary, trends, time } = data;
-  const trendDays = trends.days;
-  const hasTrend = trends.totals.total > 0;
   const finished = time.by_hour.filter((h) => h.completed > 0);
-  const busiest = finished.reduce((top, h) => (h.completed > (top?.completed ?? 0) ? h : top), null);
   const categories = time.by_category;
-  const percentOptions = baseOptions(colors);
-  percentOptions.scales.y.max = 100; // a percent never goes above 100
+  const withTime = categories.filter((c) => c.planned_minutes > 0 || c.actual_minutes > 0);
+  const more = withTime.length - MOST_ROWS;
 
   return (
-    <section className="page">
-      {head}
-
+    <>
       <h2 className="chart-section">All time</h2>
       <div className="stat-grid">
-        <StatTile label="Completed" value={`${summary.completion_rate}%`} note={`${summary.completed} of ${summary.total} items`} />
-        <StatTile label="Planned" value={formatMinutes(summary.scheduled_minutes)} />
-        <StatTile label="Spent" value={formatMinutes(summary.spent_minutes)} />
-        <StatTile label="Focus" value={formatMinutes(summary.focus_minutes)} note={countWords(summary.focus_sessions, 'session')} />
+        {/* 0% of nothing is not a bad result: it is no result yet. */}
+        <StatTile label="Completed" value={summary.total > 0 ? `${summary.completion_rate}%` : '—'} note={summary.total > 0 ? `${summary.completed} of ${countWords(summary.total, 'item')}` : 'Nothing planned yet'} />
+        <StatTile label="Time planned" value={formatMinutes(summary.scheduled_minutes)} />
+        <StatTile label="Time spent" value={formatMinutes(summary.spent_minutes)} />
+        <StatTile label="Focus time" value={formatMinutes(summary.focus_minutes)} note={countWords(summary.focus_sessions, 'session')} />
       </div>
 
       <h2 className="chart-section">The last {days} days</h2>
       <div className="chart-grid">
         <ChartCard
+          wide
           title="Completion per day"
-          empty={!hasTrend}
-          emptyText={`No data yet. Nothing was planned in the last ${days} days.`}
-          summary={`Line chart. ${trends.totals.completion_rate}% of ${trends.totals.total} items were completed in the last ${days} days.`}
+          result={completionResult(all, today)}
+          about="How much of each day's plan you finished. A day without a plan is a gap."
+          note={isOpen ? soFar : null}
+          empty={drawn.length === 0}
+          emptyText={isOpen ? `${soFar} The first day shows here when it is over.` : `No data yet. Nothing was planned in the last ${days} days.`}
+          summary={`Line chart of the ${countWords(drawn.length, 'day')} with a plan, in percent.`}
           columns={['Day', 'Completed', 'Items', 'Percent']}
-          rows={trendDays.filter((d) => d.total > 0).map((d) => [shortDay(d.date), d.completed, d.total, `${d.completion_rate}%`])}
+          rows={all.filter((d) => d.total > 0).map((d) => [shortDay(d.date), d.completed, d.total, d === now && isOpen ? 'Not over yet' : `${d.completion_rate}%`])}
         >
           <Line
             data={{
-              labels: trendDays.map((d) => shortDay(d.date)),
+              labels: all.map((d) => shortDay(d.date)),
               datasets: [
                 {
-                  label: 'Completed (%)',
-                  data: trendDays.map((d) => d.completion_rate),
-                  borderColor: colors.series[0],
-                  backgroundColor: colors.series[0],
-                  tension: 0.25,
-                  pointRadius: days > 30 ? 0 : 3,
+                  data: points,
+                  borderColor: colors.plan,
+                  backgroundColor: colors.plan,
+                  // No curve: a curve goes under 0% and over 100% between two days.
+                  tension: 0,
+                  // With 90 days, a dot on every day is too much. Only a day on its own needs one.
+                  pointRadius: ({ dataIndex: i }) => (days <= 30 || isAlone(points, i) ? 3 : 0),
                 },
               ],
             }}
-            options={percentOptions}
+            options={baseOptions(colors, { unit: (value) => `${value}%`, max: 100, step: 25 })}
           />
         </ChartCard>
 
         <ChartCard
           title="When you finish things"
+          result={hoursResult(time.by_hour)}
+          about="How many things you finished in each hour of the day."
           empty={finished.length === 0}
           emptyText="No data yet. Finish a task to see your best hours."
-          summary={busiest ? `Bar chart by hour of the day. Most items were finished at ${hourLabel(busiest.hour)}.` : ''}
+          summary={`Bar chart by hour of the day, ${countWords(finished.length, 'hour')} with something finished.`}
           columns={['Hour', 'Finished']}
           rows={finished.map((h) => [hourLabel(h.hour), h.completed])}
         >
           <Bar
             data={{
               labels: time.by_hour.map((h) => hourLabel(h.hour)),
-              datasets: [{ label: 'Items finished', data: time.by_hour.map((h) => h.completed), backgroundColor: colors.series[2] }],
+              datasets: [{ data: time.by_hour.map((h) => h.completed), backgroundColor: colors.plan }],
             }}
             options={baseOptions(colors)}
           />
         </ChartCard>
 
         <ChartCard
-          title="Planned and actual minutes, by category"
-          empty={categories.length === 0}
+          title="Time planned and spent"
+          result={categoryResult(categories)}
+          about="For each category, the time you planned and the time you spent."
+          note={more > 0 ? `${more} more in the table.` : null}
+          empty={withTime.length === 0}
           emptyText="No data yet. Plan something with a category."
-          summary={`Bar chart with ${categories.length} categories, planned minutes next to actual minutes.`}
-          columns={['Category', 'Items', 'Planned', 'Actual']}
+          columns={['Category', 'Items', 'Time planned', 'Time spent']}
           rows={categories.map((c) => [c.category, c.items, formatMinutes(c.planned_minutes), formatMinutes(c.actual_minutes)])}
         >
-          <Bar
-            data={{
-              labels: categories.map((c) => c.category),
-              datasets: [
-                { label: 'Planned (min)', data: categories.map((c) => c.planned_minutes), backgroundColor: colors.series[0] },
-                { label: 'Actual (min)', data: categories.map((c) => c.actual_minutes), backgroundColor: colors.series[1] },
+          <BarList
+            rows={withTime.slice(0, MOST_ROWS).map((c) => ({
+              key: c.category,
+              name: c.category,
+              value: (
+                <>
+                  <span className="bar-part">
+                    <i className="bar-key is-planned" aria-hidden="true" />
+                    {formatMinutes(c.planned_minutes)} planned
+                  </span>{' '}
+                  <span className="bar-part">
+                    <i className="bar-key is-spent" aria-hidden="true" />
+                    {formatMinutes(c.actual_minutes)} spent
+                  </span>
+                </>
+              ),
+              bars: [
+                { size: c.planned_minutes, color: 'var(--chart-1)' },
+                { size: c.actual_minutes, color: 'var(--chart-2)' },
               ],
-            }}
-            options={baseOptions(colors)}
+            }))}
           />
         </ChartCard>
       </div>
-    </section>
+    </>
+  );
+}
+
+export default function Analytics() {
+  const chosen = useOutletContext(); // from Insights.jsx
+  return (
+    <Report load={load} days={chosen}>
+      {(data, days) => <Plans data={data} days={days} />}
+    </Report>
   );
 }

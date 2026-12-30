@@ -1,6 +1,6 @@
 // MapMyDay · server/src/services/statsService.js
 // Aggregation pipelines that calculate statistics when asked.
-// Steps 4.3, 4.4, UI-12 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.3, 4.4, UI-12, UI-14 · Week 4 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const ScheduleTask = require('../models/ScheduleTask');
@@ -314,46 +314,26 @@ const timeManagement = async (userId, from, to, timeZone) => {
   return { by_hour, by_category: result.by_category };
 };
 
-// 95 -> '1 h 35 min'. For the insight sentences.
-const formatMinutes = (minutes) => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
-};
+const sundayOf = (day) => addDays(day, -new Date(`${day}T00:00:00Z`).getUTCDay()); // getUTCDay: 0 is Sunday
 
-// '2026-11-16' -> 'Mon 16 Nov'. UTC, because the text is already the user's own day.
-const formatDay = (date) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
-    .format(new Date(`${date}T00:00:00Z`));
-
-// Short sentences for the Focus Metrics page. A pure function: numbers in, text out.
-const focusSentences = ({ totals, best_day, by_category, today_minutes, average_minutes, days }) => {
-  if (totals.sessions === 0) return [`No focus sessions in the last ${days} days yet. Start one from Today.`];
-  const lines = [`You focused for ${formatMinutes(totals.minutes)} in ${totals.sessions} sessions over the last ${days} days.`];
-  if (best_day) lines.push(`Your best day was ${formatDay(best_day.date)}, with ${formatMinutes(best_day.minutes)}.`);
-  const top = by_category[0];
-  if (top) lines.push(`Most of your focus went to ${top.category} (${percent(top.minutes, totals.minutes)}%).`);
-  lines.push(`You finished ${totals.completed} of ${totals.sessions} sessions at full length (${totals.success_rate}%).`);
-  if (today_minutes === 0) lines.push('No focus yet today.');
-  else if (today_minutes > average_minutes) lines.push(`Today is above your average of ${formatMinutes(average_minutes)} a day.`);
-  return lines;
-};
-
-// Everything the Focus Metrics page shows, for the last `days` days ending today.
+// Everything the Focus tab of Insights shows, for the last `days` days ending today.
 //   daily        one row per day, no gaps: { date, sessions, minutes, completed }
-//   weekly       one row per week (Sunday start) that the range touches: { week_start, sessions, minutes }
+//   weekly       one row per week (Sunday start) that the range touches: { week_start, sessions, minutes }.
+//                WHOLE weeks: the first one also counts its days before the range. Cut in the middle,
+//                it would always look like a weak week (UI-14). The last one is this week, so far.
 //   by_category  [{ category, sessions, minutes }]
-//   totals, today_minutes, average_minutes (per day, empty days included), best_day, insights
+//   totals, today_minutes, average_minutes (per day, empty days included), best_day
+// Only numbers: the sentences are made in the browser (client/src/utils/insights.js).
 const focusInsights = async (userId, today, days) => {
   const { from, to } = lastDays(today, days);
-  const focus = await focusStats(userId, from, to);
+  const firstSunday = sundayOf(from);
+  // The days before the range that belong to its first week: none, when it starts on a Sunday.
+  const [focus, before] = await Promise.all([focusStats(userId, from, to), focusStats(userId, firstSunday, addDays(from, -1))]);
   const daily = fillDays(focus.days, from, to, emptyFocusDay);
 
   const weeks = new Map();
-  for (const day of daily) {
-    const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay(); // 0 is Sunday
-    const week_start = addDays(day.date, -weekday);
+  for (const day of [...before.days, ...daily]) {
+    const week_start = sundayOf(day.date);
     const week = weeks.get(week_start) ?? { week_start, sessions: 0, minutes: 0 };
     week.sessions += day.sessions;
     week.minutes += day.minutes;
@@ -368,8 +348,7 @@ const focusInsights = async (userId, today, days) => {
   const today_minutes = daily[daily.length - 1].minutes;
   const average_minutes = Math.round(sums.minutes / days);
 
-  const report = { from, to, totals, today_minutes, average_minutes, best_day, daily, weekly: [...weeks.values()], by_category: focus.by_category };
-  return { ...report, insights: focusSentences({ ...report, days }) };
+  return { from, to, totals, today_minutes, average_minutes, best_day, daily, weekly: [...weeks.values()], by_category: focus.by_category };
 };
 
 module.exports = {
@@ -385,5 +364,4 @@ module.exports = {
   summary,
   timeManagement,
   focusInsights,
-  formatMinutes,
 };
