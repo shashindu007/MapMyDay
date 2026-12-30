@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #53 |
 | **Do first** | UI-05 |
 | **Files** | new `client/src/components/focus/FocusScene.jsx` and `SaveLine.jsx`, `client/src/components/focus/FocusPanel.jsx`, `client/src/context/FocusContext.jsx`, `client/src/hooks/useFocusEngine.js`, `client/src/utils/focusTimer.js` with new tests, `client/src/pages/Today.jsx`, `client/src/App.jsx`, `client/src/components/common/AppShell.jsx`, `client/src/styles/course.css` |
 

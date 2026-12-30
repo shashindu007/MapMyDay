@@ -86,6 +86,10 @@ export const dayParts = (day) => {
   return { before: join(parts.slice(0, at)), number: parts[at].value, after: join(parts.slice(at + 1)) };
 };
 
+// '2026-11-11' -> 'Wednesday', or 'Wed' with 'short'. In the language of the browser.
+export const weekdayName = (day, length = 'long') =>
+  new Intl.DateTimeFormat(undefined, { weekday: length, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+
 // '2026-11-16' -> '16 Nov'. Short, for chart labels.
 export const shortDay = (day) =>
   new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));

@@ -7,7 +7,7 @@
 | **Checked on** | Windows 11, Chrome, all 11 pages, 1440 px and 360 px wide, light and dark |
 | **Result** | The app works, but it has no look of its own, and it often hides the thing the user needs next. |
 | **New design** | **The Course**: your day is a map, tasks are checkpoints, and finishing one punches your card. See [THEME.md](THEME.md). |
-| **Status** | UI-01 to UI-05 are done (PR #49). UI-06 to UI-16 are open. |
+| **Status** | UI-01 to UI-05 (PR #49) and UI-11 (PR #53) are done. See the list of tasks for the others. |
 
 Everything in this folder is also in one file, for reading or printing: [MapMyDay-UI-Design.pdf](MapMyDay-UI-Design.pdf). It is a copy made on 25 December 2026. The .md files are the ones to keep up to date.
 
@@ -48,18 +48,18 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 13 | No icon set: an emoji bell and the text marks ‹ › × | Consistency | 🟡 Medium | UI-02 | Fixed |
 | 14 | While loading, the whole page is replaced by a spinner, title too. Empty pages are only text | Feedback | 🟡 Medium | UI-15 | Fixed on Today. Open on Week, Insights and Focus metrics |
 | 15 | Dark mode users could see a white flash when the page loads | Comfort | 🟡 Medium | UI-01 | Fixed |
-| 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Open |
+| 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Built, waiting for merge |
 | 17 | Calendar says "9 planned" and shows 3, with no "6 more". The 3 are the first of the day, even if they are over | Show the state of the system | 🟡 Medium | UI-07 | Open |
-| 18 | The same day is counted differently: 10 items on Today, 9 on Calendar. A routine step without a time is left out | Consistency | 🟡 Medium | UI-07 | Open |
+| 18 | The same day is counted differently: 10 items on Today, 9 on Calendar. A routine step without a time is left out | Consistency | 🟡 Medium | UI-07 | Open. The Week page had it too: fixed with UI-08 |
 | 19 | "Completion per day" draws a day with nothing planned as 0%, which looks like failure | Honest charts | 🟡 Medium | UI-14 | Open |
 | 20 | Wallet shows Spent 4,670, Budget 2,200 and Left 50 side by side. The numbers are right, but they do not seem to add up | Clear meaning | 🟡 Medium | UI-13 | Open |
-| 21 | Focus offers the minutes left in the slot, even if only 3 are left | Useful defaults | 🟢 Low | UI-11 | Built, waiting for merge |
+| 21 | Focus offers the minutes left in the slot, even if only 3 are left | Useful defaults | 🟢 Low | UI-11 | Fixed in PR #53 |
 | 22 | Different words for one action ("Edit Schedule", "Plan today"), and "1 sessions" | Consistency | 🟢 Low | UI-04 | Fixed |
 | 23 | New routines and categories still get the old blue as their colour | Consistency | 🟢 Low | UI-10 | Open |
 | 24 | On Focus metrics the text under the title touched the tiles | Spacing | 🟢 Low | UI-01 | Fixed |
-| 25 | On a phone, a running focus timer made every page too wide and covered the bell (found 30 December 2026) | Nothing in the way | 🟡 Medium | UI-11 | Built, waiting for merge |
-| 26 | When the focus time was up in a hidden tab, nothing told the user (found 30 December 2026) | Feedback | 🟡 Medium | UI-11 | Built, waiting for merge |
-| 27 | The focus form kept old minutes, and "Focus on this" was gone after a session (found 30 December 2026) | Show the state of the system | 🟡 Medium | UI-11 | Built, waiting for merge |
+| 25 | On a phone, a running focus timer made every page too wide and covered the bell (found 30 December 2026) | Nothing in the way | 🟡 Medium | UI-11 | Fixed in PR #53 |
+| 26 | When the focus time was up in a hidden tab, nothing told the user (found 30 December 2026) | Feedback | 🟡 Medium | UI-11 | Fixed in PR #53 |
+| 27 | The focus form kept old minutes, and "Focus on this" was gone after a session (found 30 December 2026) | Show the state of the system | 🟡 Medium | UI-11 | Fixed in PR #53 |
 
 **Already good, and kept:** the skip link, keyboard calendars, messages for screen readers, the focus moving to the page title, the confirm dialog before a delete, and a table for every chart.
 
@@ -77,8 +77,8 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
 | [UI-09](UI-09-tasks.md) | Tasks, with later days | Open |
 | [UI-10](UI-10-routines-and-planner.md) | Routines and the day planner | Open |
-| [UI-11](UI-11-focus-scene.md) | Full-screen focus scene | Built, waiting for merge |
-| [UI-12](UI-12-streaks-and-stamps.md) | Kind streaks and stamps | Open |
+| [UI-11](UI-11-focus-scene.md) | Full-screen focus scene | Done in PR #53 |
+| [UI-12](UI-12-streaks-and-stamps.md) | Kind streaks and stamps | Built, waiting for merge |
 | [UI-13](UI-13-wallet.md) | Wallet | Open |
 | [UI-14](UI-14-insights.md) | Insights and Focus metrics | Open |
 | [UI-15](UI-15-settings-and-states.md) | Settings; loading, empty and error states | Open |

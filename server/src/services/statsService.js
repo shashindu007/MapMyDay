@@ -1,11 +1,12 @@
 // MapMyDay · server/src/services/statsService.js
 // Aggregation pipelines that calculate statistics when asked.
-// Steps 4.3, 4.4 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.3, 4.4, UI-12 · Week 4 · docs/FILE-STRUCTURE.md
 
 const mongoose = require('mongoose');
 const ScheduleTask = require('../models/ScheduleTask');
 const Task = require('../models/Task');
 const FocusSession = require('../models/FocusSession');
+const RoutineInstance = require('../models/RoutineInstance');
 const { isCalendarDay, addDays, daysBetween } = require('../utils/dates');
 
 // WHY "ON DEMAND": the old project kept a separate table of daily numbers and changed it on every
@@ -186,6 +187,32 @@ const focusStats = async (userId, from, to) => {
   return result;
 };
 
+// UI-12: routine items that have no slot (no time, or their time was taken), one row per day:
+//   { date, routine_total, routine_completed }
+// The Today page shows them, but they are in neither collection above. They get fields of their own,
+// so total and completed stay the same numbers as on the Week page.
+// The same rule as routineItemsWithoutSlot in the browser: an item whose slot the user deleted
+// (slot_placed) is hidden there, so it does not count here.
+const routineStats = async (userId, from, to) => {
+  checkRange('routineStats', from, to);
+  if (from > to) return [];
+  return RoutineInstance.aggregate([
+    { $match: { user: toObjectId(userId), date: { $gte: from, $lte: to } } },
+    { $unwind: '$items' }, // one document for each item
+    { $match: { 'items.scheduled_task': null, 'items.slot_placed': { $ne: true } } },
+    {
+      $group: {
+        _id: '$date',
+        routine_total: { $sum: 1 },
+        routine_completed: { $sum: { $cond: [{ $eq: ['$items.status', 'completed'] }, 1, 0] } },
+      },
+    },
+    { $project: { _id: 0, date: '$_id', routine_total: 1, routine_completed: 1 } },
+  ]);
+};
+
+const emptyRoutineDay = (date) => ({ date, routine_total: 0, routine_completed: 0 });
+
 // Adds up a list of day rows. Every field except `date` is a number.
 const sumRows = (rows, fields) =>
   Object.fromEntries(fields.map((field) => [field, rows.reduce((sum, row) => sum + row[field], 0)]));
@@ -193,17 +220,24 @@ const sumRows = (rows, fields) =>
 // The report for any range of days: weekly, monthly, trends and one day all use it.
 //   days    one row per day, NO gaps:
 //           { date, total, completed, completion_rate, scheduled_minutes, spent_minutes,
-//             focus_sessions, focus_minutes }
+//             focus_sessions, focus_minutes, routine_total, routine_completed }
 //   totals  the same numbers for the whole range, plus the focus success rate
 const rangeReport = async (userId, from, to) => {
-  const [items, focus] = await Promise.all([dailyStats(userId, from, to), focusStats(userId, from, to)]);
+  const [items, focus, routines] = await Promise.all([
+    dailyStats(userId, from, to),
+    focusStats(userId, from, to),
+    routineStats(userId, from, to),
+  ]);
   const focusDays = fillDays(focus.days, from, to, emptyFocusDay);
+  const routineDays = fillDays(routines, from, to, emptyRoutineDay);
 
   const days = fillDays(items, from, to, emptyDay).map((day, i) => ({
     ...day,
     completion_rate: percent(day.completed, day.total),
     focus_sessions: focusDays[i].sessions,
     focus_minutes: focusDays[i].minutes,
+    routine_total: routineDays[i].routine_total,
+    routine_completed: routineDays[i].routine_completed,
   }));
 
   const itemSums = sumRows(days, ['total', 'completed', 'scheduled_minutes', 'spent_minutes']);

@@ -1,6 +1,6 @@
 // MapMyDay · client/src/pages/Today.jsx
 // The day as a course: what is on now, today's card, the route, any time, focus and spending.
-// Steps 3.7, 4.1, 5.3, UI-05, UI-11 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
+// Steps 3.7, 4.1, 5.3, UI-05, UI-11, UI-12 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,11 +12,13 @@ import Checkpoint from '../components/course/Checkpoint';
 import Contours from '../components/course/Contours';
 import CourseMap from '../components/course/CourseMap';
 import PunchCard from '../components/course/PunchCard';
+import StreakLine from '../components/course/StreakLine';
 import FocusPanel from '../components/focus/FocusPanel';
 import { useAuth } from '../context/AuthContext';
 import { useFocus } from '../context/FocusContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import { useToast } from '../context/ToastContext';
+import useStreak from '../hooks/useStreak';
 import useTodayItems from '../hooks/useTodayItems';
 import { buildCourse, minutesLeft, minutesUntil } from '../utils/course';
 import { countWords, formatDay, formatMinutes } from '../utils/dates';
@@ -208,6 +210,8 @@ export default function Today() {
   const { pushToast } = useToast();
   const { today, nowMinutes, loading, error, refresh, buckets, summary, setStatus } = useTodayItems();
   const { stops, anytime } = useMemo(() => buildCourse(buckets), [buckets]);
+  // Today's numbers come from this page and not from the server, so the streak follows every press.
+  const course = useStreak(today, { total: summary.total, completed: summary.done });
   const [freshKey, setFreshKey] = useState(null); // the item finished a moment ago: its punch is played
 
   // Every button goes through here, so a failure always becomes a toast and nothing crashes.
@@ -322,7 +326,13 @@ export default function Today() {
             nowMinutes={nowMinutes}
             actions={{ complete: ['Complete', complete, 'primary'], didnt: ["Didn't do it", didnt[1], 'quiet'] }}
           />
-          <PunchCard stops={[...stops, ...anytime]} done={summary.done} freshKey={freshKey} />
+          <PunchCard stops={[...stops, ...anytime]} done={summary.done} freshKey={freshKey} date={today}>
+            {course && (
+              <StreakLine streak={course.streak}>
+                <Link to="/week">Stamp book</Link>
+              </StreakLine>
+            )}
+          </PunchCard>
         </div>
       )}
 
@@ -358,6 +368,14 @@ export default function Today() {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+          {/* A day with a plan has it on the card. */}
+          {summary.total === 0 && course && (
+            <section className="card streak-card" aria-label="Your streak">
+              <StreakLine streak={course.streak}>
+                <Link to="/week">Stamp book</Link>
+              </StreakLine>
             </section>
           )}
           {/* Always here, even on an empty day: free ("ad-hoc") focus needs no plan. */}
