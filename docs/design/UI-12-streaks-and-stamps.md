@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #54 |
 | **Do first** | UI-05 |
 | **Files** | new `client/src/utils/streak.js` with tests, new `client/src/hooks/useStreak.js`, new `Stamp.jsx`, `StampBook.jsx` and `StreakLine.jsx` in `client/src/components/course/`, `PunchCard.jsx`, `client/src/pages/Today.jsx`, `Week.jsx` and `Settings.jsx`, `client/src/styles/course.css`, `server/src/services/statsService.js` with tests |
 

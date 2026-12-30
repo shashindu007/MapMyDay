@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #55 |
 | **Do first** | UI-05, UI-12 (the small map, and the counts of routine steps) |
 | **Files** | `client/src/pages/Week.jsx`, new `WeekRecap.jsx` and `WeekLegs.jsx` in `client/src/components/course/`, `Checkpoint.jsx`, `Stamp.jsx`, new `client/src/utils/recap.js` with tests, `client/src/utils/dates.js`, `client/src/styles/course.css` |
 

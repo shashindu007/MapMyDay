@@ -1,57 +1,78 @@
 // MapMyDay · client/src/pages/Dashboard.jsx
-// The Calendar page: clock, calendar, selected-day preview, upcoming tasks.
-// Steps 3.8, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
+// The Calendar page: a month with a mark on each day, the plan of the chosen day, tasks of the next 7 days.
+// Steps 3.8, 5.8, UI-07 · Weeks 3, 5 · docs/design/UI-07-calendar.md
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { listTasks, upcomingTasks } from '../api/tasks';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getMonthly } from '../api/analytics';
+import { listAllTasks, upcomingTasks } from '../api/tasks';
 import Button from '../components/common/Button';
 import Icon from '../components/common/Icon';
+import Checkpoint from '../components/course/Checkpoint';
+import DayPlan from '../components/course/DayPlan';
 import { useAuth } from '../context/AuthContext';
+import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import useCalendarKeys from '../hooks/useCalendarKeys';
+import { useNowMinutes } from '../hooks/useTodayItems';
 import { addDays, dayLabel, dayParts, formatDay, monthGrid, monthRange, todayIn } from '../utils/dates';
+import { dayOf, dotsFor, openItems } from '../utils/dayItems';
+import { dayWords } from '../utils/recap';
+import '../styles/course.css';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-// The clock, on its own so only this small piece redraws every second.
-function Clock({ timeZone }) {
-  const read = () =>
-    new Intl.DateTimeFormat(undefined, { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
-  const [time, setTime] = useState(read);
-  useEffect(() => {
-    const timer = setInterval(() => setTime(read()), 1000);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeZone]);
-  return <p className="dash-clock">{time}</p>;
+const SHOWN_OPEN = 4; // for today only the next few: the Today page has them all
+const SHOWN_TASKS = 3;
+
+// The mark under a day's number: how full it is, or that everything on it is done.
+// Only for the eye: the words of the button say it too.
+function DayMark({ day, today }) {
+  if (day.total > 0 && day.done === day.total && day.date <= today) return <Checkpoint state="done" number={1} />;
+  return Array.from({ length: dotsFor(day.total) }, (_, i) => <i key={i} />);
 }
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { openEditor } = useScheduleEditor();
   const { scheduleByDate, fetchRange } = useSchedule();
+  const { routines, fetchRoutines, instancesByDate, fetchDaily } = useRoutines();
+  const nowMinutes = useNowMinutes(user.timezone);
 
   const today = todayIn(user.timezone);
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selected, setSelected] = useState(today);
-  const [monthTasks, setMonthTasks] = useState([]); // free tasks of the shown month
-  const [upcoming, setUpcoming] = useState([]);
+  const [loaded, setLoaded] = useState({ month: null, tasks: [], rows: [] }); // free tasks and day numbers
+  const [upcoming, setUpcoming] = useState({ tasks: [], total: 0 });
   const [error, setError] = useState('');
+  const latestRequest = useRef(0);
 
-  // One load per shown month: that month's slots (into the schedule cache) and free tasks.
-  const loadMonth = useCallback(async (m) => {
-    setError('');
-    try {
-      const { start, end } = monthRange(m);
-      const [, taskData] = await Promise.all([fetchRange(start, end), listTasks({ date_from: start, date_to: end })]);
-      setMonthTasks(taskData.tasks);
-    } catch (err) {
-      setError(err.message);
-    }
-  }, [fetchRange]);
+  // One load per shown month: its slots (into the schedule cache), its free tasks and its numbers.
+  const loadMonth = useCallback(
+    async (m) => {
+      const request = ++latestRequest.current; // ‹ › pressed fast: only the last month may be shown
+      setError('');
+      try {
+        // Today's routines first: this makes their steps and slots, as on the Today page. NEVER for
+        // another day: it would put steps on a rest day that is over (see dayOf in utils/dayItems.js).
+        if (today.startsWith(m)) await fetchDaily(today).catch(() => {});
+        const { start, end } = monthRange(m);
+        const [, tasks, report] = await Promise.all([
+          fetchRange(start, end),
+          listAllTasks({ date_from: start, date_to: end }),
+          getMonthly(m).catch(() => null), // extra: without it, only the steps of past days are missing
+          fetchRoutines(), // what will run on the days to come
+        ]);
+        if (request === latestRequest.current) setLoaded({ month: m, tasks, rows: report?.days ?? [] });
+      } catch (err) {
+        if (request === latestRequest.current) setError(err.message);
+      }
+    },
+    [fetchDaily, fetchRange, fetchRoutines, today],
+  );
 
-  const loadUpcoming = useCallback(() => upcomingTasks().then((d) => setUpcoming(d.tasks.slice(0, 3))).catch(() => {}), []);
+  const loadUpcoming = useCallback(() => upcomingTasks().then(setUpcoming).catch(() => {}), []);
 
   useEffect(() => {
     loadMonth(month);
@@ -72,24 +93,28 @@ export default function Dashboard() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [month, loadMonth, loadUpcoming]);
 
-  // How much is planned on each day of the shown month: slots + free tasks.
-  const countByDay = useMemo(() => {
-    const counts = {};
-    for (const task of monthTasks) counts[task.scheduled_date] = (counts[task.scheduled_date] ?? 0) + 1;
-    for (const [date, slots] of Object.entries(scheduleByDate)) {
-      if (date.startsWith(month)) counts[date] = (counts[date] ?? 0) + slots.length;
-    }
-    return counts;
-  }, [monthTasks, scheduleByDate, month]);
+  // The chosen day goes along with the month. Its plan is only loaded for the month that is shown.
+  const showMonth = (m) => {
+    setMonth(m);
+    setSelected(today.startsWith(m) ? today : `${m}-01`);
+  };
 
-  // The selected day's first three things, in time order (slots first, then timed tasks).
-  const preview = useMemo(() => {
-    const slots = (scheduleByDate[selected] ?? []).map((s) => ({ time: s.slot_start_time, title: s.title }));
-    const tasks = monthTasks
-      .filter((t) => t.scheduled_date === selected)
-      .map((t) => ({ time: t.scheduled_time ?? '—', title: t.title }));
-    return [...slots, ...tasks].sort((a, b) => a.time.localeCompare(b.time));
-  }, [scheduleByDate, monthTasks, selected]);
+  // Calculated on every render, like the Week page: at most 31 short lists.
+  const isLoaded = loaded.month === month;
+  const planOf = (date) =>
+    dayOf({
+      date,
+      today,
+      slots: scheduleByDate[date],
+      tasks: loaded.tasks,
+      instances: instancesByDate[date],
+      routines,
+      row: loaded.rows.find((day) => day.date === date),
+    });
+
+  const plan = planOf(selected);
+  const open = selected === today ? openItems(plan.items, nowMinutes) : null;
+  const hidden = open ? Math.max(0, open.length - SHOWN_OPEN) : 0;
 
   const days = monthGrid(month); // utils/dates.js, shared with the Wallet's spending calendar
   const { start, end } = monthRange(month);
@@ -107,34 +132,34 @@ export default function Dashboard() {
 
   return (
     <section className="page">
-      <div className="page-head">
-        <div>
-          <h1>Calendar</h1>
-          <p className="page-note">{formatDay(today)}</p>
-        </div>
-        <Clock timeZone={user.timezone} />
-      </div>
+      <h1>Calendar</h1>
+      <p className="page-note">Today is {formatDay(today)}.</p>
 
       {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
+        <div className="card tasks-empty">
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+          <Button variant="secondary" onClick={() => loadMonth(month)}>
+            Try again
+          </Button>
+        </div>
       )}
 
       <div className="dash-grid">
         {/* ---- The calendar ---- */}
-        <div className="card">
+        <div className="card dash-month">
           <div className="dash-cal-head">
-            <Button variant="secondary" aria-label="Previous month" onClick={() => setMonth(addDays(`${month}-01`, -1).slice(0, 7))}>
+            <Button variant="secondary" aria-label="Previous month" onClick={() => showMonth(addDays(`${month}-01`, -1).slice(0, 7))}>
               <Icon name="left" />
             </Button>
             <h2 className="dash-cal-month">{monthWords}</h2>
-            <Button variant="secondary" aria-label="Next month" onClick={() => setMonth(addDays(monthRange(month).end, 1).slice(0, 7))}>
+            <Button variant="secondary" aria-label="Next month" onClick={() => showMonth(addDays(monthRange(month).end, 1).slice(0, 7))}>
               <Icon name="right" />
             </Button>
           </div>
           <p id="dash-cal-help" className="settings-hint">
-            Choose a day to see what is planned. Arrow keys move between days.
+            Choose a day to see its plan. More dots mean a fuller day. Arrow keys move between days.
           </p>
           {/* Step 5.8: a group of buttons. It was role="grid", which also needs rows and cells that
               this calendar does not have; a group of toggle buttons is the honest description. */}
@@ -150,13 +175,13 @@ export default function Dashboard() {
               // ‹ and › change the month.
               if (!inShownMonth(day)) return <span key={day} className="dash-cal-blank" aria-hidden="true" />;
 
-              const planned = countByDay[day] ?? 0;
+              const dayPlan = planOf(day);
               const classes = ['dash-cal-day', day === today ? 'today' : '', day === selected ? 'selected' : ''].filter(Boolean).join(' ');
-              // Read out in full: "Tuesday, 3 November (today): 2 planned". Only the number is seen;
+              // Read out in full: "Tuesday, 3 November (today): 2 of 5 done". Only the number is seen;
               // the words around it are visually hidden, so what is heard contains what is seen.
               const { before, number, after } = dayParts(day);
               const todayWord = day === today ? ' (today)' : '';
-              const plannedWords = planned ? `${planned} planned` : 'nothing planned';
+              const words = isLoaded ? `: ${dayWords(dayPlan, today)}` : '';
               return (
                 <button
                   key={day}
@@ -164,19 +189,20 @@ export default function Dashboard() {
                   type="button"
                   className={classes}
                   aria-pressed={day === selected}
-                  title={`${formatDay(day)}${todayWord}: ${plannedWords}`}
+                  title={`${formatDay(day)}${todayWord}${words}`}
                   onClick={() => {
                     remember(day);
                     setSelected(day);
                   }}
                 >
-                  <span>
+                  <span className="dash-cal-number">
                     <span className="visually-hidden">{before}</span>
                     {Number(number)}
-                    <span className="visually-hidden">{`${after}${todayWord}: ${plannedWords}`}</span>
+                    <span className="visually-hidden">{`${after}${todayWord}${words}`}</span>
                   </span>
-                  {/* The dot says "something is planned here" to the eye; the words above say it aloud. */}
-                  {planned > 0 && <span className="dash-cal-dot" aria-hidden="true" />}
+                  <span className="dash-cal-mark" aria-hidden="true">
+                    {isLoaded && <DayMark day={dayPlan} today={today} />}
+                  </span>
                 </button>
               );
             })}
@@ -184,41 +210,42 @@ export default function Dashboard() {
         </div>
 
         {/* ---- The selected day ---- */}
-        <div className="card dash-side">
-          <h2>
-            {dayLabel(selected, today)} <span className="task-group-date">{formatDay(selected)}</span>
-          </h2>
-          <p className="page-note">
-            {countByDay[selected] ? `${countByDay[selected]} planned` : 'Nothing planned yet'}
-          </p>
-          {preview.length > 0 && (
-            <ul className="dash-preview">
-              {preview.slice(0, 3).map((x, i) => (
-                <li key={i}>
-                  <span className="task-time">{x.time}</span> {x.title}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="dash-side-actions">
-            <Button onClick={() => openEditor(selected)}>Plan this day</Button>
-            <Button variant="secondary" onClick={() => openEditor(addDays(today, 1))}>
-              Plan tomorrow
-            </Button>
-          </div>
+        <div className="dash-side">
+          <section className="card" aria-labelledby="day-title">
+            <h2 id="day-title">
+              {dayLabel(selected, today)} <span className="task-group-date">{formatDay(selected)}</span>
+            </h2>
+            {isLoaded && (
+              <>
+                <p className="page-note">
+                  {dayWords(plan, today)}
+                  {open?.length > 0 && `, ${open.length} still open`}
+                </p>
+                {/* Today: what is still open. Another day: its whole plan. */}
+                {(open ? open.length : plan.total) > 0 && <DayPlan day={plan} today={today} items={open?.slice(0, SHOWN_OPEN)} />}
+              </>
+            )}
+            <div className="dash-side-actions">
+              <Button onClick={() => openEditor(selected)}>Plan this day</Button>
+              {selected === today && <Link to="/today">{hidden > 0 ? `${hidden} more on Today` : 'Open Today'}</Link>}
+            </div>
+          </section>
 
-          <h2 className="dash-upcoming-title">Upcoming</h2>
-          {upcoming.length === 0 ? (
-            <p className="page-note">Nothing in the next 7 days.</p>
-          ) : (
-            <ul className="dash-preview">
-              {upcoming.map((task) => (
-                <li key={task.id}>
-                  <strong>{dayLabel(task.scheduled_date, today)}</strong> {task.title}
-                </li>
-              ))}
-            </ul>
-          )}
+          <section className="card" aria-labelledby="upcoming-title">
+            <h2 id="upcoming-title">Tasks in the next 7 days</h2>
+            {upcoming.tasks.length === 0 ? (
+              <p className="page-note">No open tasks.</p>
+            ) : (
+              <ul className="dash-upcoming">
+                {upcoming.tasks.slice(0, SHOWN_TASKS).map((task) => (
+                  <li key={task.id}>
+                    <strong>{dayLabel(task.scheduled_date, today)}</strong> {task.title}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {upcoming.total > SHOWN_TASKS && <p className="page-note">And {upcoming.total - SHOWN_TASKS} more. Choose a day to see all of its tasks.</p>}
+          </section>
         </div>
       </div>
     </section>

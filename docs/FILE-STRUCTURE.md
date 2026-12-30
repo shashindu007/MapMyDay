@@ -49,6 +49,7 @@ MapMyDay/
 |   |   |   |   |-- Checkpoint.jsx
 |   |   |   |   |-- Contours.jsx
 |   |   |   |   |-- CourseMap.jsx
+|   |   |   |   |-- DayPlan.jsx
 |   |   |   |   |-- PunchCard.jsx
 |   |   |   |   |-- Stamp.jsx
 |   |   |   |   |-- StampBook.jsx
@@ -426,14 +427,14 @@ MapMyDay/
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
 | `useStreak.js` | Loads the last year of days for the streak and the stamps, and the switch that hides both. | UI-12 | - |
-| `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. | 3.7 | 3 |
+| `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. Also useNowMinutes. | 3.7, UI-07 | 3 |
 
 ### `client/src/pages/`
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `Analytics.jsx` | Summary numbers, trend line, time-management charts. | 4.5 | 4 |
-| `Dashboard.jsx` | Clock, calendar (one Tab stop, arrow keys), selected-day preview, upcoming tasks. | 3.8, 5.8 | 3, 5 |
+| `Dashboard.jsx` | The Calendar page: a month with a mark on each day, the plan of the chosen day, tasks of the next 7 days. | 3.8, 5.8, UI-07 | 3, 5 |
 | `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
 | `Login.jsx` | Login form. | 2.4 | 2 |
 | `Register.jsx` | Register form. | 2.4 | 2 |
@@ -495,6 +496,7 @@ MapMyDay/
 | `Checkpoint.jsx` | The mark of one checkpoint: later, now, done, missed or to answer. Also for one day of the week. | UI-05, UI-08 | - |
 | `Contours.jsx` | The contour lines behind a panel, drawn from a date. | UI-05 | - |
 | `CourseMap.jsx` | The day as a route with "you are here". | UI-05 | - |
+| `DayPlan.jsx` | The plan of one day as a list, on Week and Calendar. | UI-07 | - |
 | `PunchCard.jsx` | Today's card: one box for each item, punched when it is done. A full card gets a stamp. | UI-05, UI-12 | - |
 | `Stamp.jsx` | The stamp of one finished day: the small map of that date. | UI-12 | - |
 | `StampBook.jsx` | The streak and the stamps of the last 12 weeks, on the Week page. | UI-12 | - |
@@ -507,7 +509,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
-| `dayItems.js` | normalizeDayItem, routineItemsWithoutSlot, slotForSave, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
+| `dayItems.js` | What is on a day and how it is counted, for Today, Week and Calendar: joinDay, dayOf, bucketDayItems, summarizeDay, openItems. Also slotForSave. Pure functions. | 3.7, UI-07 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left, breaks, how long to focus on a slot. Pure functions. | 4.1, UI-11 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
@@ -774,7 +776,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/.env` | You copy .env.example | 2.1 | Real local settings. Never committed |
 | `client/dist/` | npm run build | 2.1 | The built website. Never committed |
 | `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
-| `client/src/utils/dayItems.test.js` | You | BUG-003, BUG-007 | Tests for which routine items the Today page lists, and for what the editor sends |
+| `client/src/utils/dayItems.test.js` | You | BUG-003, BUG-007, UI-07 | Tests for what is on a day and how it is counted, and for what the editor sends |
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |

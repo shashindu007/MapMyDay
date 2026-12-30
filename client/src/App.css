@@ -526,19 +526,22 @@ textarea.field-input {
 
 /* ---------- Dashboard (pages/Dashboard.jsx) ---------- */
 
-.dash-clock {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xl);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
 .dash-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
+  align-items: start;
   gap: var(--space-4);
   margin-top: var(--space-4);
+}
+
+.dash-side {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dash-side h2 {
+  margin: 0;
+  font-size: 1.125rem;
 }
 
 .dash-cal-head {
@@ -556,7 +559,7 @@ textarea.field-input {
 
 .dash-cal {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -574,7 +577,7 @@ textarea.field-input {
   gap: 2px;
   min-height: 2.75rem;
   padding: var(--space-1);
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: var(--radius);
   background: none;
   color: var(--text);
@@ -592,50 +595,86 @@ textarea.field-input {
   min-height: 2.75rem;
 }
 
-/* A thicker border, not only another colour: "today" must show without seeing colour (Step 5.8). */
-.dash-cal-day.today {
-  border: 2px solid var(--primary);
+/* Today is the yellow number, as on the Week page. The words "(today)" are read out. */
+.dash-cal-number {
+  min-width: 1.75rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
 }
 
+.dash-cal-day.today .dash-cal-number {
+  background: var(--now);
+  color: var(--on-now);
+  font-weight: 700;
+}
+
+/* A border, not only another colour, so the chosen day shows without seeing colour (Step 5.8). */
 .dash-cal-day.selected {
-  background: var(--primary);
-  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--surface-sunk);
 }
 
-.dash-cal-dot {
+/* One to three dots, or the punched mark of a day with everything done. All days have the same
+   height, so the weeks stay in line. */
+.dash-cal-mark {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.25rem;
+}
+
+.dash-cal-mark i {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
   background: var(--primary);
 }
 
-.dash-cal-day.selected .dash-cal-dot {
-  background: var(--on-primary);
+.dash-cal-mark .checkpoint {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.dash-preview {
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
+.dash-upcoming {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .dash-side-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
   margin-top: var(--space-4);
-}
-
-.dash-upcoming-title {
-  margin-top: var(--space-5);
 }
 
 @media (max-width: 56rem) {
   .dash-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone the seven days need the whole width, to be wide enough for a finger. */
+@media (max-width: 30rem) {
+  .dash-month {
+    padding-inline: 2px;
+  }
+
+  .dash-month .dash-cal-head,
+  .dash-month .settings-hint {
+    padding-inline: var(--space-4);
+  }
+
+  .dash-cal {
+    gap: 0;
+  }
+
+  .dash-cal-day {
+    padding-inline: 0;
   }
 }
 
