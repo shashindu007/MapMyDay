@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import RouteFocus from './components/common/RouteFocus';
 import Spinner from './components/common/Spinner';
+import FocusScene from './components/focus/FocusScene';
 import { useAuth } from './context/AuthContext';
 import { FocusProvider } from './context/FocusContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -49,7 +50,7 @@ function App() {
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
 
-      {/* A route with no path is a layout: it guards and frames every page inside it. */}
+      {/* A route with no path is a layout: it guards every page inside it. */}
       {/* The providers are inside the guard: they only exist while someone is logged in, so a log out empties them. */}
       <Route
         element={
@@ -62,7 +63,7 @@ function App() {
                   <FocusProvider>
                     {/* Also above every page: reminders arrive on whatever page is open. */}
                     <NotificationProvider>
-                      <AppShell />
+                      <Outlet />
                     </NotificationProvider>
                   </FocusProvider>
                 </ScheduleEditorProvider>
@@ -72,15 +73,19 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/today" element={<Today />} />
-        <Route path="/week" element={<Week />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/routines" element={<Routines />} />
-        <Route path="/wallet" element={chartPage(<Wallet />)} />
-        <Route path="/analytics" element={chartPage(<Analytics />)} />
-        <Route path="/focus-metrics" element={chartPage(<FocusMetrics />)} />
-        <Route path="/settings" element={<Settings />} />
+        {/* The whole screen for the timer: inside the providers, but without the menu around it. */}
+        <Route path="/focus" element={<FocusScene />} />
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/today" element={<Today />} />
+          <Route path="/week" element={<Week />} />
+          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/routines" element={<Routines />} />
+          <Route path="/wallet" element={chartPage(<Wallet />)} />
+          <Route path="/analytics" element={chartPage(<Analytics />)} />
+          <Route path="/focus-metrics" element={chartPage(<FocusMetrics />)} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
       </Route>
 
       {/* Any other address, "/" too. Logged out, ProtectedRoute then sends it on to /login. */}

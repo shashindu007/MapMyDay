@@ -1,32 +1,37 @@
 // MapMyDay · client/src/components/focus/FocusPanel.jsx
-// Timer controls: duration, start, pause, resume, finish. Shows if a finished session is saved.
-// Steps 4.1, 4.2, UI-05 · Week 4 · docs/FILE-STRUCTURE.md
+// Timer controls on Today: duration, start, pause, resume, finish. Opens the focus screen. Shows if a finished session is saved.
+// Steps 4.1, 4.2, UI-05, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { listCategories } from '../../api/categories';
 import { useFocus } from '../../context/FocusContext';
-import { MAX_MINUTES, MIN_MINUTES, PRESET_MINUTES, formatClock, slotMinutes, toMinutes } from '../../utils/focusTimer';
+import { countWords } from '../../utils/dates';
+import { DEFAULT_MINUTES, MAX_MINUTES, MIN_MINUTES, PRESET_MINUTES, formatClock, slotOffer, toMinutes } from '../../utils/focusTimer';
 import Button from '../common/Button';
 import ConfirmDialog from '../common/ConfirmDialog';
 import Input from '../common/Input';
-
-const DEFAULT_MINUTES = 25;
+import SaveLine from './SaveLine';
 
 // The form shown when no timer is running. currentSlot: the schedule slot happening right now
 // (or null). With one, the user can focus on it ("bound"); otherwise the work is free ("ad-hoc").
 function FocusSetup({ currentSlot, nowMinutes, onStart }) {
   const categoryListId = useId();
-  const minutesLeftInSlot = currentSlot ? slotMinutes(currentSlot, nowMinutes) : null;
   const [categories, setCategories] = useState([]);
   const [mode, setMode] = useState(currentSlot ? 'bound' : 'adhoc');
   const [title, setTitle] = useState('');
-  const [minutes, setMinutes] = useState(String(minutesLeftInSlot ?? DEFAULT_MINUTES));
+  const [typedMinutes, setTypedMinutes] = useState(null); // null until the user chooses a time
   const [category, setCategory] = useState('');
   const [goal, setGoal] = useState('');
   const [error, setError] = useState('');
 
   // The slot can end while the form is open. Then "this slot" is gone, so fall back to free work.
   const bound = mode === 'bound' && currentSlot !== null;
+
+  // Calculated, not kept in state: Today can stay open for hours, and the offer must follow the clock
+  // and the slot that is on now. A time the user chose stays.
+  const offer = bound ? slotOffer(currentSlot, nowMinutes) : null;
+  const minutes = typedMinutes ?? String(offer?.minutes ?? DEFAULT_MINUTES);
 
   // The user's task categories, offered as suggestions. The form still works if this fails.
   useEffect(() => {
@@ -75,7 +80,7 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
               checked={bound}
               onChange={() => {
                 setMode('bound');
-                setMinutes(String(minutesLeftInSlot));
+                setTypedMinutes(null);
               }}
             />
             Now: {currentSlot.title}
@@ -106,7 +111,7 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
             max={MAX_MINUTES}
             step={1}
             value={minutes}
-            onChange={(e) => setMinutes(e.target.value)}
+            onChange={(e) => setTypedMinutes(e.target.value)}
           />
           <div className="focus-presets" role="group" aria-label="Quick durations">
             {PRESET_MINUTES.map((preset) => (
@@ -116,13 +121,18 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
                 className={Number(minutes) === preset ? 'day-pick on' : 'day-pick'}
                 aria-pressed={Number(minutes) === preset}
                 aria-label={`${preset} minutes`}
-                onClick={() => setMinutes(String(preset))}
+                onClick={() => setTypedMinutes(String(preset))}
               >
                 {preset}
               </button>
             ))}
           </div>
         </div>
+        {offer?.extended && typedMinutes === null && (
+          <p className="page-note">
+            Only {countWords(offer.left, 'minute')} left in this slot, so we offer {offer.minutes}.
+          </p>
+        )}
 
         {/* Not needed to start, so folded away. */}
         <details className="focus-more">
@@ -162,41 +172,18 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
   );
 }
 
-// Step 4.2: one line under a finished session that says where it is.
-function SaveLine({ saveStatus, mode, onRetry }) {
-  const { state, message } = saveStatus;
-  if (state === 'short') return <p className="page-note">Shorter than a minute, so it was not saved.</p>;
-  if (state === 'waiting') return <p className="page-note">Saving…</p>;
-  if (state === 'rejected') {
-    return (
-      <p className="form-error" role="alert">
-        Not saved: {message}
-      </p>
-    );
-  }
-  if (state === 'offline') {
-    return (
-      <div className="focus-save-line">
-        <p className="page-note">Not saved yet: the server cannot be reached. It is kept on this device and sent by itself when you are back online.</p>
-        <Button variant="secondary" onClick={onRetry}>
-          Try now
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <p className="focus-saved">
-      <span className="badge badge-completed">Saved</span>{' '}
-      {mode === 'bound' ? 'The slot is marked as done.' : 'Added to today as a done task.'}
-    </p>
-  );
-}
-
 // The whole panel on the Today page. What it shows depends only on the timer's status.
 export default function FocusPanel({ currentSlot = null, nowMinutes }) {
   const { timer, status, elapsedMs, remainingMs, start, pause, resume, finish, reset, saveStatus, retrySave } = useFocus();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const headingId = useId();
+  const navigate = useNavigate();
+  const isBreak = timer.mode === 'break';
+
+  const startAndOpen = (settings) => {
+    start(settings);
+    navigate('/focus', { state: { inApp: true } });
+  };
 
   const percent = status === 'idle' ? 0 : Math.round((elapsedMs / timer.durationMs) * 100);
 
@@ -206,7 +193,7 @@ export default function FocusPanel({ currentSlot = null, nowMinutes }) {
         Focus
       </h2>
 
-      {status === 'idle' && <FocusSetup currentSlot={currentSlot} nowMinutes={nowMinutes} onStart={start} />}
+      {status === 'idle' && <FocusSetup currentSlot={currentSlot} nowMinutes={nowMinutes} onStart={startAndOpen} />}
 
       {(status === 'running' || status === 'paused') && (
         <>
@@ -221,27 +208,47 @@ export default function FocusPanel({ currentSlot = null, nowMinutes }) {
           <p className="focus-clock" role="timer" aria-label={`${formatClock(remainingMs)} left`}>
             {formatClock(remainingMs)}
           </p>
-          <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Focus progress">
+          <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={isBreak ? 'Break progress' : 'Focus progress'}>
             <div className="progress-fill" style={{ width: `${percent}%` }} />
           </div>
 
           <div className="task-form-foot">
-            {status === 'running' ? (
-              <Button onClick={pause}>Pause</Button>
+            <Link to="/focus" state={{ inApp: true }} className="btn btn-primary">
+              Open focus screen
+            </Link>
+            <Button variant="secondary" onClick={status === 'paused' ? resume : pause}>
+              {status === 'paused' ? 'Resume' : 'Pause'}
+            </Button>
+            {isBreak ? (
+              <Button variant="secondary" onClick={reset}>
+                End the break
+              </Button>
             ) : (
-              <Button onClick={resume}>Resume</Button>
+              <>
+                <Button variant="secondary" onClick={finish}>
+                  Finish now
+                </Button>
+                <Button variant="quiet" onClick={() => setConfirmDiscard(true)}>
+                  Discard
+                </Button>
+              </>
             )}
-            <Button variant="secondary" onClick={finish}>
-              Finish now
-            </Button>
-            <Button variant="quiet" onClick={() => setConfirmDiscard(true)}>
-              Discard
-            </Button>
           </div>
         </>
       )}
 
-      {status === 'done' && (
+      {status === 'done' && isBreak && (
+        <>
+          <p className="focus-title">
+            <strong>Your break is over.</strong>
+          </p>
+          <div className="task-form-foot">
+            <Button onClick={reset}>Focus again</Button>
+          </div>
+        </>
+      )}
+
+      {status === 'done' && !isBreak && (
         <div aria-live="polite">
           <p className="focus-title">
             <strong>{timer.endReason === 'time_up' ? 'Time is up!' : 'Session finished.'}</strong>

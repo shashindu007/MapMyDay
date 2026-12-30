@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/common/RouteFocus.jsx
 // On every page change: the tab's title says the page, and the focus goes to the page's <h1>.
-// Step 5.8 · Week 5 · docs/FILE-STRUCTURE.md
+// Step 5.8, UI-11 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -17,6 +17,7 @@ const TITLES = {
   '/routines': 'Routines',
   '/wallet': 'Wallet',
   '/analytics': 'Insights',
+  '/focus': 'Focus',
   '/focus-metrics': 'Focus metrics',
   '/settings': 'Settings',
 };

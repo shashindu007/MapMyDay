@@ -1,10 +1,11 @@
 // MapMyDay · client/src/context/FocusContext.jsx
 // Mounts useFocusEngine once, above the routes. Saves each finished session (offline queue).
-// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { saveFocusSession } from '../api/analytics';
 import useFocusEngine from '../hooks/useFocusEngine';
+import { notifyIfHidden } from '../hooks/useNotificationEngine';
 import { sessionFromTimer } from '../utils/focusTimer';
 import { dropFromQueue, enqueue, readQueue, userKey } from '../utils/storage';
 import { useAuth } from './AuthContext';
@@ -18,6 +19,9 @@ const FocusContext = createContext(null);
 // Errors worth trying again later: no answer at all (offline, server asleep), logged out,
 // too many requests, or a server problem. Anything else (400, 404) will fail the same way again.
 const isTemporary = (err) => err.status === 0 || err.status === 401 || err.status === 429 || err.status >= 500;
+
+// The focus screen shows the end of a session itself, so there a message would say it twice.
+const onFocusScreen = () => window.location.pathname === '/focus';
 
 // Why a provider above the routes? A component lives only while its page is open. If the timer
 // lived inside the Today page, opening the Week page would end it. Up here it lives as long as
@@ -67,7 +71,7 @@ export function FocusProvider({ children }) {
           dropFromQueue(queueKey, session.client_id);
           applyResult(result);
           setOffline(false);
-          if (!result.duplicate) {
+          if (!result.duplicate && !onFocusScreen()) {
             const where = result.slot ? 'The slot is marked as done.' : 'Added to today as a done task.';
             pushToast(`Focus saved: ${session.actual_minutes} min on ${session.title}. ${where}`, 'success');
           }
@@ -92,13 +96,18 @@ export function FocusProvider({ children }) {
   // Called by the engine once, when a session ends in this tab.
   const onFinished = useCallback(
     (timer) => {
-      if (timer.endReason === 'time_up') pushToast(`Time is up: ${timer.title}. Well done!`, 'success');
+      if (timer.endReason === 'time_up') {
+        const words = timer.mode === 'break' ? 'Your break is over.' : `Time is up: ${timer.title}. Well done!`;
+        if (!onFocusScreen()) pushToast(words, 'success');
+        // The user may be working in another window, and would not know that the time is up.
+        notifyIfHidden(words, `focus-${timer.id}`, user.notification_preferences?.browser_push);
+      }
       const session = sessionFromTimer(timer, user.timezone);
-      if (!session) return; // shorter than a minute: nothing to save
+      if (!session) return; // a break, or shorter than a minute: nothing to save
       setQueue(enqueue(queueKey, session));
       flush();
     },
-    [user.timezone, queueKey, flush, pushToast],
+    [user.timezone, user.notification_preferences, queueKey, flush, pushToast],
   );
 
   const engine = useFocusEngine(user.id, { onFinished });
@@ -128,9 +137,10 @@ export function FocusProvider({ children }) {
   }, [queueKey]);
 
   // How the finished timer on screen is doing: 'short', 'waiting', 'offline', 'rejected' or 'saved'.
+  // null for a break: it is never saved.
   const { timer } = engine;
   const saveStatus = useMemo(() => {
-    if (timer.status !== 'done') return null;
+    if (timer.status !== 'done' || timer.mode === 'break') return null;
     const session = sessionFromTimer(timer, user.timezone);
     if (!session) return { state: 'short' };
     if (rejected[session.client_id]) return { state: 'rejected', message: rejected[session.client_id] };

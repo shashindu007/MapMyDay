@@ -1,6 +1,6 @@
 // MapMyDay · client/src/utils/focusTimer.js
 // The focus timer's rules: start, pause, resume, finish, and the time left. Pure functions.
-// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { wallTime } from './dates';
 
@@ -19,11 +19,23 @@ export const MIN_MINUTES = 1;
 export const MAX_MINUTES = 480; // 8 hours: a full working day in one sitting is more than enough
 export const PRESET_MINUTES = [15, 25, 45, 60];
 
-// Focus on a slot for the time it has left, so the timer does not run past the slot's end.
-export const slotMinutes = (slot, nowMinutes) => Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, slot.endMinutes - nowMinutes));
+export const DEFAULT_MINUTES = 25;
+export const BREAK_MINUTES = 5;
+const FEW_MINUTES = 10;
+
+// How long to focus on a slot. Normally the time it has left, so the timer does not run past its end.
+// With only a few minutes left that is too short to get anything done, so DEFAULT_MINUTES is offered
+// (extended: true, and the page says why). Not for a slot that is short itself: 5 minutes of
+// stretching must not become 25.
+export const slotOffer = (slot, nowMinutes) => {
+  const left = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, slot.endMinutes - nowMinutes));
+  const extended = left < FEW_MINUTES && slot.endMinutes - slot.startMinutes >= DEFAULT_MINUTES;
+  return { minutes: extended ? DEFAULT_MINUTES : left, left, extended };
+};
 
 const MINUTE_MS = 60 * 1000;
 const STATUSES = new Set(['idle', 'running', 'paused', 'done']);
+const MODES = new Set(['bound', 'adhoc', 'break']);
 
 export const IDLE = Object.freeze({ status: 'idle' });
 
@@ -35,7 +47,7 @@ export const isValidTimer = (timer) => {
   const isTime = (n) => Number.isFinite(n) && n >= 0;
   return (
     typeof timer.title === 'string' &&
-    ['bound', 'adhoc'].includes(timer.mode) &&
+    MODES.has(timer.mode) &&
     isTime(timer.startedAt) &&
     isTime(timer.pausedMs) &&
     Number.isFinite(timer.durationMs) &&
@@ -47,13 +59,17 @@ export const isValidTimer = (timer) => {
 
 const clampMinutes = (minutes) => Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(Number(minutes) || MIN_MINUTES)));
 
-// settings: { id, mode: 'bound' | 'adhoc', title, minutes, category, goal, slotId }
+// 'bound' without a slot is just free work.
+const modeOf = ({ mode, slotId }) => (mode === 'break' || (mode === 'bound' && slotId) ? mode : 'adhoc');
+
+// settings: { id, mode: 'bound' | 'adhoc' | 'break', title, minutes, category, goal, slotId }
 // id: a new random id per session (the caller makes it, so this function stays pure).
 // 'bound' is a session for one schedule slot (slotId). 'adhoc' is free work with its own title.
+// 'break' is the rest after a session: the same clock, but it is never saved and completes nothing.
 export const startTimer = (settings, now) => ({
   status: 'running',
   id: settings.id ?? `s${now}`,
-  mode: settings.mode === 'bound' && settings.slotId ? 'bound' : 'adhoc',
+  mode: modeOf(settings),
   title: String(settings.title ?? '').trim(),
   category: String(settings.category ?? '').trim(),
   goal: String(settings.goal ?? '').trim(),
@@ -101,14 +117,22 @@ export const finishTimer = (timer, now) => {
 export const settleTimer = (timer, now) =>
   timer.status === 'running' && remainingMs(timer, now) <= 0 ? finishTimer(timer, now) : timer;
 
+// Which part of the session is it: 'start' (the first half), 'half' (the second) or 'end'? The focus
+// screen tells a screen reader when this changes, and not every second.
+export const focusMilestone = (timer, elapsed) => {
+  if (timer.status === 'idle') return null;
+  if (timer.status === 'done') return 'end';
+  return elapsed * 2 >= timer.durationMs ? 'half' : 'start';
+};
+
 // Whole minutes, for "You focused 23 of 25 minutes". Rounded DOWN: 59 seconds is not a minute.
 export const toMinutes = (ms) => Math.floor(ms / MINUTE_MS);
 
 // Step 4.2: a finished timer as the body for POST /api/analytics/focus-session.
 // The day and times are the user's own (their timezone), like everything the server stores.
-// null when it is not finished, or shorter than a minute: that is not worth a record.
+// null when it is not finished, a break, or shorter than a minute: that is not worth a record.
 export const sessionFromTimer = (timer, timeZone) => {
-  if (timer.status !== 'done') return null;
+  if (timer.status !== 'done' || timer.mode === 'break') return null;
   const actual = toMinutes(elapsedMs(timer, timer.endedAt));
   if (actual < 1) return null;
   const start = wallTime(timeZone, new Date(timer.startedAt)); // 'YYYY-MM-DDTHH:MM'

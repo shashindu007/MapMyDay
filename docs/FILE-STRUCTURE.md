@@ -51,7 +51,9 @@ MapMyDay/
 |   |   |   |   |-- CourseMap.jsx
 |   |   |   |   `-- PunchCard.jsx
 |   |   |   |-- focus/
-|   |   |   |   `-- FocusPanel.jsx
+|   |   |   |   |-- FocusPanel.jsx
+|   |   |   |   |-- FocusScene.jsx
+|   |   |   |   `-- SaveLine.jsx
 |   |   |   |-- schedule/
 |   |   |   |   `-- ScheduleEditor.jsx
 |   |   |   |-- tasks/
@@ -102,6 +104,7 @@ MapMyDay/
 |   |       |-- dates.test.js
 |   |       |-- dayItems.js
 |   |       |-- focusTimer.js
+|   |       |-- focusTimer.test.js
 |   |       |-- image.js
 |   |       |-- image.test.js
 |   |       |-- money.js
@@ -216,7 +219,7 @@ MapMyDay/
 | `client/src/components/common/` | Pieces used on many pages. |
 | `client/src/components/tasks/` | Task and slot cards. |
 | `client/src/components/schedule/` | The schedule editor. |
-| `client/src/components/focus/` | The focus timer controls. |
+| `client/src/components/focus/` | The focus timer: the panel on Today and the full-screen page. |
 | `client/src/components/wallet/` | Wallet-only pieces. |
 | `client/src/utils/` | Pure functions with no React and no network. Easy to test. |
 | `client/src/styles/` | Design tokens and page-wide CSS. |
@@ -461,7 +464,9 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `FocusPanel.jsx` | Timer controls: duration, start, pause, resume, finish. | 4.1 | 4 |
+| `FocusPanel.jsx` | Timer controls on Today: duration, start, pause, resume, finish, discard. Opens the focus screen. | 4.1, UI-11 | 4 |
+| `FocusScene.jsx` | The page /focus: the timer on the whole screen as a route with a runner, then the end and a break. | UI-11 | - |
+| `SaveLine.jsx` | The line that says if a finished session is saved. | 4.2, UI-11 | 4 |
 
 ### `client/src/components/wallet/`
 
@@ -487,7 +492,7 @@ MapMyDay/
 |---|---|---|---|
 | `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
 | `dayItems.js` | normalizeDayItem, routineItemsWithoutSlot, slotForSave, bucketDayItems, summarizeDay. Pure functions. | 3.7 | 3 |
-| `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left. Pure functions. | 4.1 | 4 |
+| `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left, breaks, how long to focus on a slot. Pure functions. | 4.1, UI-11 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
 | `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
@@ -755,6 +760,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
+| `client/src/utils/focusTimer.test.js` | You | UI-11 | Tests for the timer rules: pause, sleep, finish, breaks, damaged saved data |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `client/src/utils/taskLists.test.js` | You | BUG-008 | Tests for the two task lists: a load fills one, a change reaches both |

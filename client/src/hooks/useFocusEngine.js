@@ -1,6 +1,6 @@
 // MapMyDay · client/src/hooks/useFocusEngine.js
 // Focus timer state: idle, running, paused, done. Saved to localStorage.
-// Steps 4.1, 4.2 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -125,9 +125,12 @@ export default function useFocusEngine(userId, { onFinished } = {}) {
   }, [key]);
 
   // The actions. Each one is a pure rule from utils/focusTimer.js, run through act().
+  // A finished session does not block the next one: it went into the save queue the moment it ended.
   const start = useCallback(
     (settings) =>
-      act((current, at) => (current.status === 'idle' ? startTimer({ ...settings, id: newSessionId() }, at) : current)),
+      act((current, at) =>
+        current.status === 'idle' || current.status === 'done' ? startTimer({ ...settings, id: newSessionId() }, at) : current,
+      ),
     [act],
   );
   const pause = useCallback(() => act(pauseTimer), [act]);

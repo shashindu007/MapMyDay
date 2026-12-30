@@ -803,6 +803,34 @@ button.day-pick.on {
   font-family: var(--font-mono);
 }
 
+/* On a phone the top bar has no room for the badge beside everything else: the bell was covered and
+   the page became too wide. So the logo stands without the name, and the badge shows the time only,
+   or "Paused" only. The words that are hidden are still read aloud. */
+@media (max-width: 30rem) {
+  .shell-rail:has(.shell-focus) .shell-brand {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .shell-focus,
+  .shell-bell {
+    flex-shrink: 0;
+  }
+
+  .shell-focus {
+    white-space: nowrap;
+  }
+
+  .shell-focus.running .shell-focus-word,
+  .shell-focus.paused .shell-focus-time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* Step 4.2: under a finished session. */
 .focus-saved {
   margin: 0;
