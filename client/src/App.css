@@ -639,65 +639,6 @@ textarea.field-input {
   }
 }
 
-/* ---------- Week page (pages/Week.jsx) ---------- */
-
-.week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.week-cell {
-  padding: var(--space-2);
-  border: 2px solid transparent;
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  text-align: center;
-}
-
-.week-cell.today {
-  border-color: var(--primary);
-}
-
-.week-cell-name {
-  display: block;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.week-cell-count {
-  display: block;
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-}
-
-/* One line per item: time, title, status. */
-.week-row {
-  display: grid;
-  grid-template-columns: 4rem 1fr auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-}
-
-/* A routine item still to come. Step 5.8: a dashed border instead of opacity 0.7, which made the
-   text too faint to read (3.5:1 against the 4.5:1 that small text needs). The badge says "Planned". */
-.week-row.planned {
-  border: 2px dashed var(--border-strong);
-  background: transparent;
-}
-
-@media (max-width: 36rem) {
-  .week-strip {
-    gap: 2px;
-  }
-
-  .week-cell {
-    padding: var(--space-1);
-  }
-}
-
 /* ---------- Today page (pages/Today.jsx) ---------- */
 
 .today-summary {

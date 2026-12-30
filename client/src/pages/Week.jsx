@@ -1,22 +1,39 @@
 // MapMyDay · client/src/pages/Week.jsx
-// This week: totals, daily strip, the stamp book, one row per day.
-// Step 3.8, UI-12 · Week 3 · docs/FILE-STRUCTURE.md
+// The weekly recap, this week as seven legs with one day open below, and the stamp book.
+// Steps 3.8, UI-08, UI-12 · Week 3 · docs/design/UI-08-week-and-recap.md
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getWeekly } from '../api/analytics';
 import { listTasks } from '../api/tasks';
 import Button from '../components/common/Button';
 import Spinner from '../components/common/Spinner';
 import StampBook from '../components/course/StampBook';
+import WeekLegs from '../components/course/WeekLegs';
+import WeekRecap from '../components/course/WeekRecap';
 import { useAuth } from '../context/AuthContext';
 import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
+import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import useStreak from '../hooks/useStreak';
-import { addDays, countWords, dayLabel, formatDay, formatMinutes, todayIn, weekRange } from '../utils/dates';
+import { addDays, countWords, dayLabel, formatDay, todayIn, weekRange } from '../utils/dates';
+import { routineItemsWithoutSlot } from '../utils/dayItems';
+import { pickRecap, showsLastWeek } from '../utils/recap';
 import '../styles/course.css';
 
 const DONE = 'completed';
-const GONE = ['missed', 'cancelled', 'skipped'];
+
+const NO_TIME = '—';
+// In time order, and what has no time after that.
+const byTime = (a, b) => Number(a.time === NO_TIME) - Number(b.time === NO_TIME) || a.time.localeCompare(b.time);
+
+// The word on a row. Nothing for a plan that is still to come: every row would say the same.
+const wordFor = (status, isPast) => {
+  if (status === DONE) return 'Done';
+  if (status === 'skipped') return 'Skipped';
+  if (status === 'missed' || status === 'cancelled') return 'Missed';
+  return isPast ? 'Open' : null;
+};
 
 // Does this routine run on this date? The same rule the server uses (routineService.js).
 const runsOn = (recurrence, date) => {
@@ -32,7 +49,8 @@ const runsOn = (recurrence, date) => {
 export default function Week() {
   const { user } = useAuth();
   const { scheduleByDate, fetchRange } = useSchedule();
-  const { routines, fetchRoutines } = useRoutines();
+  const { routines, fetchRoutines, instancesByDate, fetchDaily } = useRoutines();
+  const { openEditor } = useScheduleEditor();
 
   const today = todayIn(user.timezone);
   const { start, end } = weekRange(today);
@@ -40,20 +58,30 @@ export default function Week() {
 
   const course = useStreak(today); // the streak and the stamps; null while loading or switched off
   const [weekTasks, setWeekTasks] = useState([]);
-  const [focus, setFocus] = useState(null); // this week's focus totals (Step 4.5)
+  const [reports, setReports] = useState({ thisWeek: null, lastWeek: null }); // the numbers of each day
+  const [chosen, setChosen] = useState(null); // the day the user pressed
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // A plain function: both effects below re-register when the week changes, so there is
-  // no need to memoize it (start and end are plain text like '2026-11-08').
+  // A plain function: both effects below re-register when the day changes, so there is
+  // no need to memoize it (today is plain text like '2026-11-08').
   const load = async () => {
     setError('');
     try {
-      const [, taskData] = await Promise.all([fetchRange(start, end), listTasks({ date_from: start, date_to: end })]);
+      // Today's routines first: this makes their steps and slots, so the week below has them, like
+      // the Today page. NEVER for another day: it would put steps on a rest day that is over.
+      await fetchDaily(today).catch(() => {});
+      // The numbers are extra: if they fail, the week itself still shows.
+      const report = (date) => getWeekly(date).catch(() => null);
+      const [, taskData, thisWeek, lastWeek] = await Promise.all([
+        fetchRange(start, end),
+        listTasks({ date_from: start, date_to: end }),
+        report(start),
+        showsLastWeek(today) ? report(addDays(start, -1)) : null,
+        fetchRoutines(), // the names of what will run on the later days
+      ]);
       setWeekTasks(taskData.tasks);
-      fetchRoutines();
-      // The focus numbers are extra: if they fail, the week itself still shows.
-      getWeekly(start).then((report) => setFocus(report.totals), () => setFocus(null));
+      setReports({ thisWeek, lastWeek });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -64,7 +92,7 @@ export default function Week() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, end]);
+  }, [today]);
 
   // Come back to the tab: load fresh numbers (the guide: not on a timer).
   useEffect(() => {
@@ -74,7 +102,7 @@ export default function Week() {
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, end]);
+  }, [today]);
 
   // Everything of this week in one list per day: that day's slots plus its free tasks.
   // Calculated on every render: seven short lists, so there is nothing worth caching.
@@ -85,18 +113,38 @@ export default function Week() {
     }
   }
   for (const task of weekTasks) {
-    byDay[task.scheduled_date]?.push({ key: `t-${task.id}`, time: task.scheduled_time ?? '—', title: task.title, status: task.status });
+    byDay[task.scheduled_date]?.push({ key: `t-${task.id}`, time: task.scheduled_time ?? NO_TIME, title: task.title, status: task.status });
   }
-  for (const d of days) byDay[d].sort((a, b) => a.time.localeCompare(b.time));
+  // Steps of today's routines without a time: Today lists them, so they are listed here too.
+  for (const item of routineItemsWithoutSlot(instancesByDate[today] ?? [])) {
+    byDay[today].push({ key: item.key, time: NO_TIME, title: item.title, status: item.status });
+  }
+  for (const d of days) byDay[d].sort(byTime);
 
-  const all = days.flatMap((d) => byDay[d]);
-  const done = all.filter((x) => x.status === DONE).length;
-  const remaining = all.filter((x) => x.status !== DONE && !GONE.includes(x.status)).length;
-  const percent = all.length === 0 ? 0 : Math.round((done / all.length) * 100);
+  // The same steps on the days before: only their number is known, and that is enough to count them.
+  const stepsOf = (d) => {
+    const row = d < today ? reports.thisWeek?.days.find((r) => r.date === d) : null;
+    return { total: row?.routine_total ?? 0, done: row?.routine_completed ?? 0 };
+  };
 
   // "Planned": a routine that will run on a later day of this week (its copy does not exist yet).
-  const plannedFor = (d) =>
-    d > today ? routines.filter((r) => r.is_active && runsOn(r.recurrence, d)).map((r) => r.name) : [];
+  const plannedFor = (d) => (d > today ? routines.filter((r) => r.is_active && runsOn(r.recurrence, d)) : []);
+
+  const counts = days.map((date) => {
+    const steps = stepsOf(date);
+    const planned = plannedFor(date).reduce((sum, routine) => sum + routine.items.length, 0);
+    return {
+      date,
+      total: byDay[date].length + steps.total + planned,
+      done: byDay[date].filter((x) => x.status === DONE).length + steps.done,
+    };
+  });
+  const total = counts.reduce((sum, day) => sum + day.total, 0);
+  const done = counts.reduce((sum, day) => sum + day.done, 0);
+
+  const open = days.includes(chosen) ? chosen : today; // a new week starts on its own today again
+  const steps = stepsOf(open);
+  const isEmpty = counts.find((day) => day.date === open).total === 0;
 
   if (loading) return <Spinner label="Loading your week…" />;
 
@@ -118,71 +166,63 @@ export default function Week() {
         </div>
       ) : (
         <>
-          <div className="card today-summary">
-            <p className="today-summary-line">
-              <strong>{done} completed</strong>
-              <span className="task-group-date"> · {remaining} remaining · {percent}% of the week</span>
-            </p>
-            {focus && (
-              <p className="page-note">
-                Focus: {formatMinutes(focus.focus_minutes)} in {countWords(focus.focus_sessions, 'session')} · {focus.focus_success_rate}% run to the end
-              </p>
-            )}
-            <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Week progress">
-              <div className="progress-fill" style={{ width: `${percent}%` }} />
-            </div>
-          </div>
+          {reports.thisWeek && <WeekRecap {...pickRecap(today, reports.thisWeek.days, reports.lastWeek?.days)} />}
 
-          {/* The strip: one small cell per day with its own bar. */}
-          <div className="week-strip">
-            {days.map((d) => {
-              const list = byDay[d];
-              const dayDone = list.filter((x) => x.status === DONE).length;
-              const p = list.length === 0 ? 0 : Math.round((dayDone / list.length) * 100);
-              return (
-                <div key={d} className={d === today ? 'week-cell today' : 'week-cell'}>
-                  <span className="week-cell-name">{formatDay(d).split(',')[0].slice(0, 3)}</span>
-                  <span className="week-cell-count">
-                    {dayDone}/{list.length}
-                  </span>
-                  <div className="progress">
-                    <div className="progress-fill" style={{ width: `${p}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <section className="card week-card" aria-labelledby="week-title">
+            <h2 id="week-title">
+              Day by day <span className="task-group-date">{total === 0 ? 'Nothing planned yet' : `${done} of ${total} done`}</span>
+            </h2>
+            <WeekLegs days={counts} today={today} open={open} onOpen={setChosen} />
 
-          {course && <StampBook streak={course.streak} stamps={course.stamps} />}
-
-          {days.map((d) => (
-            <section key={d} className="task-group">
-              <h2 className="task-group-title">
-                {dayLabel(d, today)} <span className="task-group-date">{formatDay(d)}</span>
-              </h2>
-              {byDay[d].length === 0 && plannedFor(d).length === 0 ? (
-                <p className="page-note">Nothing planned.</p>
+            <div className="week-day">
+              <div className="week-day-head">
+                <h3>
+                  {dayLabel(open, today)} <span className="task-group-date">{formatDay(open)}</span>
+                </h3>
+                {open === today && <Link to="/today">Open Today</Link>}
+                {open > today && (
+                  <Button variant="secondary" onClick={() => openEditor(open)}>
+                    Plan this day
+                  </Button>
+                )}
+              </div>
+              {isEmpty ? (
+                <p className="page-note">{open < today ? 'A rest day: nothing was planned.' : 'Nothing planned yet.'}</p>
               ) : (
-                <ul className="task-list">
-                  {byDay[d].map((x) => (
-                    <li key={x.key} className={x.status === DONE ? 'task-card done week-row' : 'task-card week-row'}>
-                      <span className="task-time">{x.time}</span>
-                      <span className="task-title">{x.title}</span>
-                      <span className={`badge badge-${x.status}`}>{x.status.replace('_', ' ')}</span>
+                <ul className="week-list">
+                  {byDay[open].map((x) => {
+                    const word = wordFor(x.status, open < today);
+                    return (
+                      <li key={x.key} className={x.status === DONE ? 'week-row done' : 'week-row'}>
+                        <span className="task-time">{x.time}</span>
+                        <span className="task-title">{x.title}</span>
+                        {word && <span className={x.status === DONE ? 'badge badge-completed' : 'badge'}>{word}</span>}
+                      </li>
+                    );
+                  })}
+                  {/* A routine that WILL run on this later day; its copy is made when the day comes. */}
+                  {plannedFor(open).map((routine) => (
+                    <li key={`p-${routine.id}`} className="week-row">
+                      <span className="task-time">{NO_TIME}</span>
+                      <span className="task-title">
+                        {routine.name} <span className="task-group-date">{countWords(routine.items.length, 'step')}</span>
+                      </span>
+                      <span className="badge">Routine</span>
                     </li>
                   ))}
-                  {/* A routine that WILL run on this later day; its copy is made when the day is opened. */}
-                  {plannedFor(d).map((name) => (
-                    <li key={`p-${name}`} className="task-card week-row planned">
-                      <span className="task-time">—</span>
-                      <span className="task-title">{name}</span>
-                      <span className="badge">Planned</span>
+                  {steps.total > 0 && (
+                    <li className="week-row">
+                      <span className="task-time">{NO_TIME}</span>
+                      <span className="task-title">{countWords(steps.total, 'routine step')} without a time</span>
+                      <span className={steps.done === steps.total ? 'badge badge-completed' : 'badge'}>{steps.done > 0 ? `${steps.done} done` : 'Open'}</span>
                     </li>
-                  ))}
+                  )}
                 </ul>
               )}
-            </section>
-          ))}
+            </div>
+          </section>
+
+          {course && <StampBook streak={course.streak} stamps={course.stamps} />}
         </>
       )}
     </section>

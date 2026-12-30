@@ -52,7 +52,9 @@ MapMyDay/
 |   |   |   |   |-- PunchCard.jsx
 |   |   |   |   |-- Stamp.jsx
 |   |   |   |   |-- StampBook.jsx
-|   |   |   |   `-- StreakLine.jsx
+|   |   |   |   |-- StreakLine.jsx
+|   |   |   |   |-- WeekLegs.jsx
+|   |   |   |   `-- WeekRecap.jsx
 |   |   |   |-- focus/
 |   |   |   |   |-- FocusPanel.jsx
 |   |   |   |   |-- FocusScene.jsx
@@ -113,6 +115,8 @@ MapMyDay/
 |   |       |-- image.test.js
 |   |       |-- money.js
 |   |       |-- notificationRules.js
+|   |       |-- recap.js
+|   |       |-- recap.test.js
 |   |       |-- streak.js
 |   |       |-- streak.test.js
 |   |       |-- storage.js
@@ -438,7 +442,7 @@ MapMyDay/
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
 | `Wallet.jsx` | Month totals, budget bars, doughnut chart, expense list. | 5.3, 5.4 | 5 |
-| `Week.jsx` | This week: totals, focus totals, daily strip, the stamp book, one row per day. | 3.8, 4.5, UI-12 | 3, 4 |
+| `Week.jsx` | The weekly recap, the seven days with one open, and the stamp book. | 3.8, 4.5, UI-08, UI-12 | 3, 4 |
 
 ### `client/src/components/common/`
 
@@ -488,13 +492,15 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `Checkpoint.jsx` | The mark of one checkpoint: later, now, done, missed or to answer. | UI-05 | - |
+| `Checkpoint.jsx` | The mark of one checkpoint: later, now, done, missed or to answer. Also for one day of the week. | UI-05, UI-08 | - |
 | `Contours.jsx` | The contour lines behind a panel, drawn from a date. | UI-05 | - |
 | `CourseMap.jsx` | The day as a route with "you are here". | UI-05 | - |
 | `PunchCard.jsx` | Today's card: one box for each item, punched when it is done. A full card gets a stamp. | UI-05, UI-12 | - |
 | `Stamp.jsx` | The stamp of one finished day: the small map of that date. | UI-12 | - |
 | `StampBook.jsx` | The streak and the stamps of the last 12 weeks, on the Week page. | UI-12 | - |
 | `StreakLine.jsx` | "12 days on course" and one kind sentence. | UI-12 | - |
+| `WeekLegs.jsx` | The week as seven legs of a route. Each day is a button. | UI-08 | - |
+| `WeekRecap.jsx` | The recap on the Week page: time, focus, best day and one sentence. | UI-08 | - |
 
 ### `client/src/utils/`
 
@@ -506,6 +512,7 @@ MapMyDay/
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
 | `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
+| `recap.js` | The rules of the weekly recap: which week, the best day, the sentence. Pure functions. | UI-08 | - |
 | `streak.js` | The rules of the streak, its words, and which days get a stamp. Pure functions. | UI-12 | - |
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
@@ -518,7 +525,7 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `base.css` | Page-wide rules that use the tokens: focus outlines, the skip link, toasts. | 2.2, 5.8 | 2, 5 |
-| `course.css` | The Today page, the streak and the stamps. | UI-05, UI-12 | - |
+| `course.css` | The Today page, the Week page, the streak and the stamps. | UI-05, UI-08, UI-12 | - |
 | `tokens.css` | Colour, spacing, font and motion variables, with a [data-theme=dark] set. | 2.2, UI-01 | 2 |
 
 ## 4. Files to fill, week by week
@@ -773,6 +780,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/focusTimer.test.js` | You | UI-11 | Tests for the timer rules: pause, sleep, finish, breaks, damaged saved data |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
+| `client/src/utils/recap.test.js` | You | UI-08 | Tests for the weekly recap: the week, the numbers, the best day, the words |
 | `client/src/utils/streak.test.js` | You | UI-12 | Tests for the streak rules, the words and the stamps |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
 | `client/src/utils/taskLists.test.js` | You | BUG-008 | Tests for the two task lists: a load fills one, a change reaches both |

@@ -48,9 +48,9 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 13 | No icon set: an emoji bell and the text marks ‹ › × | Consistency | 🟡 Medium | UI-02 | Fixed |
 | 14 | While loading, the whole page is replaced by a spinner, title too. Empty pages are only text | Feedback | 🟡 Medium | UI-15 | Fixed on Today. Open on Week, Insights and Focus metrics |
 | 15 | Dark mode users could see a white flash when the page loads | Comfort | 🟡 Medium | UI-01 | Fixed |
-| 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Open |
+| 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Built, waiting for merge |
 | 17 | Calendar says "9 planned" and shows 3, with no "6 more". The 3 are the first of the day, even if they are over | Show the state of the system | 🟡 Medium | UI-07 | Open |
-| 18 | The same day is counted differently: 10 items on Today, 9 on Calendar. A routine step without a time is left out | Consistency | 🟡 Medium | UI-07 | Open |
+| 18 | The same day is counted differently: 10 items on Today, 9 on Calendar. A routine step without a time is left out | Consistency | 🟡 Medium | UI-07 | Open. The Week page had it too: fixed with UI-08 |
 | 19 | "Completion per day" draws a day with nothing planned as 0%, which looks like failure | Honest charts | 🟡 Medium | UI-14 | Open |
 | 20 | Wallet shows Spent 4,670, Budget 2,200 and Left 50 side by side. The numbers are right, but they do not seem to add up | Clear meaning | 🟡 Medium | UI-13 | Open |
 | 21 | Focus offers the minutes left in the slot, even if only 3 are left | Useful defaults | 🟢 Low | UI-11 | Fixed in PR #53 |

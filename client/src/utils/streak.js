@@ -10,7 +10,8 @@ import { addDays, countWords, daysBetween } from './dates';
 const FORGIVEN_DAYS = 7; // one missed day in this many is forgiven
 export const STAMP_DAYS = 12 * 7;
 
-const countsOf = (row) => ({
+// Everything on that day's page: { total, done }.
+export const countsOf = (row) => ({
   total: row.total + (row.routine_total ?? 0),
   done: row.completed + (row.routine_completed ?? 0),
 });
