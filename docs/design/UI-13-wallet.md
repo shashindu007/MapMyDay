@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #59 |
 | **Do first** | UI-05 |
 | **Files** | `client/src/pages/Wallet.jsx`, `client/src/components/wallet/` (new `MonthTotal.jsx`, `SpendBars.jsx`), new `client/src/components/common/ChartTable.jsx`, new `client/src/hooks/useUndo.js`, `client/src/context/WalletContext.jsx`, `client/src/utils/walletSummary.js` and `money.js` with tests, `client/src/App.css`, `server/src/services/walletService.js` with tests |
 

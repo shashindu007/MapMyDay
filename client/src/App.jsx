@@ -14,6 +14,7 @@ import { ScheduleProvider } from './context/ScheduleContext';
 import { ScheduleEditorProvider } from './context/ScheduleEditorContext';
 import { TaskProvider } from './context/TaskContext';
 import Dashboard from './pages/Dashboard';
+import Insights from './pages/Insights';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Routines from './pages/Routines';
@@ -23,12 +24,11 @@ import Today from './pages/Today';
 import Week from './pages/Week';
 import './App.css';
 
-// The three chart pages carry Chart.js (about 200 kB). lazy() loads them only when someone opens
-// them, so every other page stays small and fast to open.
+// The Insights tabs carry Chart.js (about 180 kB). lazy() loads them, and the Wallet, only when someone
+// opens them, so every other page stays small and fast to open.
 const Analytics = lazy(() => import('./pages/Analytics'));
 const FocusMetrics = lazy(() => import('./pages/FocusMetrics'));
 const Wallet = lazy(() => import('./pages/Wallet'));
-const chartPage = (page) => <Suspense fallback={<Spinner label="Loading the charts…" />}>{page}</Suspense>;
 
 // The opposite of ProtectedRoute: Login and Register are only for someone who is not logged in.
 function PublicOnly({ children }) {
@@ -86,9 +86,12 @@ function App() {
           <Route path="/week" element={<Week />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/routines" element={<Routines />} />
-          <Route path="/wallet" element={chartPage(<Wallet />)} />
-          <Route path="/analytics" element={chartPage(<Analytics />)} />
-          <Route path="/focus-metrics" element={chartPage(<FocusMetrics />)} />
+          <Route path="/wallet" element={<Suspense fallback={<Spinner label="Loading your wallet…" />}><Wallet /></Suspense>} />
+          {/* One page with two tabs, and an address for each. Insights waits for the lazy ones itself. */}
+          <Route element={<Insights />}>
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/focus-metrics" element={<FocusMetrics />} />
+          </Route>
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>

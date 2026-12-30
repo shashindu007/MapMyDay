@@ -36,6 +36,7 @@ MapMyDay/
 |   |   |-- components/
 |   |   |   |-- common/
 |   |   |   |   |-- AppShell.jsx
+|   |   |   |   |-- BarList.jsx
 |   |   |   |   |-- Button.jsx
 |   |   |   |   |-- ChartCard.jsx
 |   |   |   |   |-- ChartTable.jsx
@@ -64,6 +65,8 @@ MapMyDay/
 |   |   |   |   |-- FocusPanel.jsx
 |   |   |   |   |-- FocusScene.jsx
 |   |   |   |   `-- SaveLine.jsx
+|   |   |   |-- insights/
+|   |   |   |   `-- Report.jsx
 |   |   |   |-- routines/
 |   |   |   |   |-- RoutineCard.jsx
 |   |   |   |   |-- RoutineForm.jsx
@@ -104,6 +107,7 @@ MapMyDay/
 |   |   |   |-- Analytics.jsx
 |   |   |   |-- Dashboard.jsx
 |   |   |   |-- FocusMetrics.jsx
+|   |   |   |-- Insights.jsx
 |   |   |   |-- Login.jsx
 |   |   |   |-- Register.jsx
 |   |   |   |-- Routines.jsx
@@ -127,6 +131,8 @@ MapMyDay/
 |   |       |-- focusTimer.test.js
 |   |       |-- image.js
 |   |       |-- image.test.js
+|   |       |-- insights.js
+|   |       |-- insights.test.js
 |   |       |-- money.js
 |   |       |-- notificationRules.js
 |   |       |-- planner.js
@@ -250,6 +256,7 @@ MapMyDay/
 | `client/src/components/routines/` | The cards and the form of the Routines page. |
 | `client/src/components/schedule/` | The day planner. |
 | `client/src/components/focus/` | The focus timer: the panel on Today and the full-screen page. |
+| `client/src/components/insights/` | What both tabs of Insights share. |
 | `client/src/components/wallet/` | Wallet-only pieces. |
 | `client/src/utils/` | Pure functions with no React and no network. Easy to test. |
 | `client/src/styles/` | Design tokens and page-wide CSS. |
@@ -368,7 +375,7 @@ MapMyDay/
 |---|---|---|---|
 | `routineService.js` | matchesRecurrence, ensureDailyInstances (upsert), and keeping routine items and slots in step. | 3.5, 3.6, 5.6 | 3, 5 |
 | `scheduleService.js` | normalizeSlots (pad, end after start, no overlap) and replaceDay: check everything (times, overlaps, then every schema rule) first, then write. | 3.2, 5.6 | 3, 5 |
-| `statsService.js` | Aggregation pipelines that calculate statistics when asked. | 4.3, 4.4, UI-12 | 4 |
+| `statsService.js` | Aggregation pipelines that calculate statistics when asked. | 4.3, 4.4, UI-12, UI-14 | 4 |
 | `walletService.js` | Month summary: totals by aggregation, joined with budgets. | 5.2 | 5 |
 
 ### `server/src/routes/`
@@ -444,7 +451,7 @@ MapMyDay/
 |---|---|---|---|
 | `useAuthForm.js` | What Login and Register share: sending once, error messages, and the focus on the box to change. | UI-06 | - |
 | `useCalendarKeys.js` | Keyboard moves for a month calendar: one Tab stop, arrow keys between days (roving tabindex). Used by the Dashboard and the Wallet. | 5.4, 5.8 | 5 |
-| `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes. | 4.5 | 4 |
+| `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes, and the options every chart shares. | 4.5, UI-14 | 4 |
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
 | `useStreak.js` | Loads the last year of days for the streak and the stamps, and the switch that hides both. | UI-12 | - |
@@ -455,9 +462,10 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `Analytics.jsx` | Summary numbers, trend line, time-management charts. | 4.5 | 4 |
+| `Analytics.jsx` | The Plans tab of Insights: all-time numbers, plans per day, best hours, time planned and spent. | 4.5, UI-14 | 4 |
 | `Dashboard.jsx` | The Calendar page: a month with a mark on each day, the plan of the chosen day, tasks of the next 7 days. | 3.8, 5.8, UI-07 | 3, 5 |
-| `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
+| `FocusMetrics.jsx` | The Focus tab of Insights: focus totals, per day, per week, by category. | 4.5, UI-14 | 4 |
+| `Insights.jsx` | The frame around both tabs: the title, the tabs, and how many days to show. | UI-14 | - |
 | `Login.jsx` | Login form. | 2.4, UI-06 | 2 |
 | `Register.jsx` | Register form. | 2.4, UI-06 | 2 |
 | `Routines.jsx` | The list of routines: on, off, edit, delete. | 3.4, 5.8, UI-10 | 3, 5 |
@@ -472,8 +480,9 @@ MapMyDay/
 | File | What goes in it | Step | Week |
 |---|---|---|---|
 | `AppShell.jsx` | Top bar: skip link, links, date, New task (opens the schedule editor), bell, user menu, mobile menu (Escape closes it). | 2.5, 3.3, 4.7, 5.8 | 2, 3, 4, 5 |
+| `BarList.jsx` | Amounts as a list: a name, the amount in words, and one or two bars. | UI-13, UI-14 | - |
 | `Button.jsx` | A button that uses only theme variables. | 2.2 | 2 |
-| `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
+| `ChartCard.jsx` | One chart in a card: a title that says the result, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8, UI-14 | 4, 5 |
 | `ChartTable.jsx` | The numbers of a chart as a table, closed until asked for. Without Chart.js, so the Wallet can use it too. | UI-13 | - |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `EditorDialog.jsx` | The panel of the day planner and the routine form. Asks before typed work is thrown away. | UI-10 | - |
@@ -482,7 +491,7 @@ MapMyDay/
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
 | `PasswordInput.jsx` | A password box with a Show button inside. | UI-06 | - |
 | `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
-| `RouteFocus.jsx` | On every page change: the tab's title says the page, and the focus goes to the page's h1. | 5.8 | 5 |
+| `RouteFocus.jsx` | On every page change: the tab's title says the page, and the focus goes to the page's h1 (or stays on a tab of Insights). | 5.8, UI-14 | 5 |
 | `Spinner.jsx` | Loading indicator shown by ProtectedRoute while /auth/me runs. Uses only theme variables. | 2.5 | 2 |
 
 ### `client/src/components/tasks/`
@@ -513,6 +522,12 @@ MapMyDay/
 | `FocusPanel.jsx` | Timer controls on Today: duration, start, pause, resume, finish, discard. Opens the focus screen. | 4.1, UI-11 | 4 |
 | `FocusScene.jsx` | The page /focus: the timer on the whole screen as a route with a runner, then the end and a break. | UI-11 | - |
 | `SaveLine.jsx` | The line that says if a finished session is saved. | 4.2, UI-11 | 4 |
+
+### `client/src/components/insights/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `Report.jsx` | Loads the numbers of one tab: only the newest answer counts, and the page always says which days it shows. | UI-14 | - |
 
 ### `client/src/components/wallet/`
 
@@ -549,6 +564,7 @@ MapMyDay/
 | `dayItems.js` | What is on a day and how it is counted, for Today, Week and Calendar: joinDay, dayOf, bucketDayItems, summarizeDay, openItems. Also slotForSave. Pure functions. | 3.7, UI-07 | 3 |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left, breaks, how long to focus on a slot. Pure functions. | 4.1, UI-11 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
+| `insights.js` | Which days the line shows, and the sentence over each chart, or none if the data is not enough. Pure functions. | UI-14 | - |
 | `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
 | `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
 | `planner.js` | The rules of the day planner: which rows cannot be saved, the free time, where a new row starts. Pure functions. | UI-10 | - |
@@ -820,6 +836,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
 | `client/src/utils/dates.test.js` | You | 5.4, 5.8 | Tests for the month grid, the arrow-key moves and the day names |
 | `client/src/utils/focusTimer.test.js` | You | UI-11 | Tests for the timer rules: pause, sleep, finish, breaks, damaged saved data |
+| `client/src/utils/insights.test.js` | You | UI-14 | Tests for the gaps in the line and the sentences over the charts |
 | `client/src/utils/course.test.js` | You | UI-05 | Tests for the route, the punch patterns and the contour lines |
 | `client/src/utils/planner.test.js`, `routines.test.js` | You | UI-10 | Tests for the day planner, and for how a routine is shown |
 | `client/src/utils/recap.test.js` | You | UI-08 | Tests for the weekly recap: the week, the numbers, the best day, the words |

@@ -1,6 +1,6 @@
 // MapMyDay · server/tests/analytics.test.js
 // BUG-001: one request with a far year froze the whole server. Now it is a quick 400, and the server keeps answering.
-// BUG-001 fix, UI-12 · docs/bugs/BUG-001-server-freeze.md
+// BUG-001 fix, UI-12, UI-14 · docs/bugs/BUG-001-server-freeze.md
 
 // If this bug ever comes back, this file HANGS instead of failing: an endless loop also stops
 // Vitest's own timer. The guards in utils/dates.js and statsService.fillDays are what prevent it.
@@ -97,6 +97,44 @@ describe('routine steps without a slot', () => {
     await me.as.get(`/api/routines/daily/${date}`);
     expect(await day(me, date)).toMatchObject({ routine_total: 1 });
     expect(await day(await makeUser(), date)).toMatchObject({ routine_total: 0 });
+  });
+});
+
+// UI-14: the first week was cut where the range starts, so it always looked like a weak week.
+describe('focus insights', () => {
+  const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const weekday = (day) => new Date(`${day}T00:00:00Z`).getUTCDay(); // 0 is Sunday
+
+  it('weekly has whole weeks, and every other number stays inside the range', async () => {
+    const me = await makeUser();
+    const today = new Date().toISOString().slice(0, 10); // a new user's days follow UTC
+    // Ten minutes on each of the last 14 days. (The time is early, so today's session is never in the future.)
+    for (let i = 0; i < 14; i++) {
+      const res = await me.as.post('/api/analytics/focus-session').send({
+        client_id: `whole-week-${i}`, date: addDays(today, -i), start_time: '00:00', end_time: '00:10', duration_minutes: 10, target_minutes: 10, actual_minutes: 10, title: 'Read', category: 'Study',
+      });
+      expect(res.status).toBe(201);
+    }
+
+    // Seven lengths, so the range starts on every day of the week once, whatever day the test runs.
+    for (let days = 1; days <= 7; days++) {
+      const { data } = (await me.as.get(`/api/analytics/focus-insights?days=${days}`)).body;
+      const from = addDays(today, -(days - 1));
+      const sunday = addDays(from, -weekday(from));
+      const weeks = sunday === addDays(today, -weekday(today))
+        ? [{ week_start: sunday, sessions: weekday(today) + 1, minutes: 10 * (weekday(today) + 1) }]
+        : [{ week_start: sunday, sessions: 7, minutes: 70 }, { week_start: addDays(sunday, 7), sessions: weekday(today) + 1, minutes: 10 * (weekday(today) + 1) }];
+      expect(data.weekly).toEqual(weeks);
+      expect(data.daily.map((day) => day.date)).toEqual(Array.from({ length: days }, (_, i) => addDays(from, i)));
+      expect(data.totals).toMatchObject({ sessions: days, minutes: 10 * days });
+      expect(data.by_category).toEqual([{ category: 'Study', sessions: days, minutes: 10 * days }]);
+    }
+  });
+
+  it('a new user: zeros and no best day', async () => {
+    const { data } = (await (await makeUser()).as.get('/api/analytics/focus-insights?days=7')).body;
+    expect(data).toMatchObject({ totals: { sessions: 0, minutes: 0 }, average_minutes: 0, best_day: null, by_category: [] });
+    expect(data.daily).toHaveLength(7);
   });
 });
 

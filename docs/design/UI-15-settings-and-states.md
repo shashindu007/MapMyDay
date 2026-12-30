@@ -8,7 +8,7 @@
 
 ## Problem
 
-- While Week, Insights and Focus metrics load, the title is gone and only a spinner is there. Then everything jumps.
+- While Week loads, the title is gone and only a spinner is there. Then everything jumps.
 - Empty pages are only a sentence.
 - Render's free server sleeps. The first visit can take long, and the app does not say why.
 - Settings is one long page.

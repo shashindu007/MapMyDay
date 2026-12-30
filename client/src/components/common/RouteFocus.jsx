@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/common/RouteFocus.jsx
 // On every page change: the tab's title says the page, and the focus goes to the page's <h1>.
-// Step 5.8, UI-11 · Week 5 · docs/FILE-STRUCTURE.md
+// Step 5.8, UI-11, UI-14 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -18,7 +18,7 @@ const TITLES = {
   '/wallet': 'Wallet',
   '/analytics': 'Insights',
   '/focus': 'Focus',
-  '/focus-metrics': 'Focus metrics',
+  '/focus-metrics': 'Focus insights',
   '/settings': 'Settings',
 };
 
@@ -43,6 +43,9 @@ export default function RouteFocus() {
 
     if (lastPath.current === pathname) return undefined; // the first load (or React's repeat of it)
     lastPath.current = pathname;
+
+    // The tabs of Insights are links. The one that was pressed is still there, so the focus stays on it.
+    if (document.activeElement?.closest('.page-tabs')) return undefined;
 
     let tries = 0;
     let timer;

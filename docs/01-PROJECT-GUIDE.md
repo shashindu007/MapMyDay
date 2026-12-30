@@ -123,7 +123,7 @@ Every feature here exists in the old DayMap code. MapMyDay keeps all of them.
 - Choose a duration, a category and a goal. Pause and resume.
 - The timer survives page changes and a browser refresh.
 - When it ends, the session is saved. A bound task is marked complete. An ad-hoc session creates a completed task.
-- Focus Metrics page: today's focus, 14-day average, best day, totals, success rate, three charts, and text insights.
+- Focus tab of Insights: today's focus, daily average, best day, totals, full sessions, and three charts whose titles say the result.
 
 ### 2.10 Analytics
 
@@ -522,7 +522,7 @@ Status codes to use: `200` OK, `201` created, `400` bad input, `401` not logged 
 | GET | `/weekly`, `/monthly` | A week or month |
 | GET | `/trends?days=30` | Completion percent per day |
 | GET | `/time-management?days=30` | Hour-of-day and planned-vs-actual per category |
-| GET | `/focus-insights?days=14` | Focus totals, daily, weekly, by category, insights |
+| GET | `/focus-insights?days=14` | Focus totals, daily, weekly (whole weeks), by category |
 | GET | `/focus-sessions` | Raw sessions in a date range |
 | POST | `/focus-session` | Save one finished focus session |
 
