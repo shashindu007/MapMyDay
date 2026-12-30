@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #60 |
 | **Do first** | UI-08 (same words), UI-11 |
 | **Files** | new `client/src/pages/Insights.jsx`, `client/src/pages/Analytics.jsx` and `FocusMetrics.jsx`, new `client/src/components/insights/Report.jsx`, `client/src/components/common/ChartCard.jsx` and `RouteFocus.jsx`, new `client/src/components/common/BarList.jsx`, `client/src/hooks/useChartColors.js`, new `client/src/utils/insights.js` with tests, `client/src/App.jsx` and `App.css`, `server/src/services/statsService.js` with tests |
 

@@ -81,7 +81,7 @@ Real phones and NVDA:
 
 ## Done when
 
-- [ ] No open High or Medium problem in [README.md](README.md). All are fixed in the code. Tick this when UI-09, UI-14, UI-15 and UI-16 are merged.
+- [ ] No open High or Medium problem in [README.md](README.md). All are fixed in the code. Tick this when UI-16 is merged.
 - [x] The walk works with only the keyboard.
 - [ ] All 3 people finish without help.
 - [x] New problems have their own task or bug file. All were fixed here, so none was needed.

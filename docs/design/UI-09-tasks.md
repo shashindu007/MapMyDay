@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #61 |
 | **Do first** | [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) |
 | **Files** | `client/src/pages/Tasks.jsx`, `client/src/components/tasks/TaskCard.jsx`, `client/src/context/TaskContext.jsx`, `client/src/utils/taskGroups.js`, `server/src/controllers/taskController.js`, `server/src/routes/taskRoutes.js` |
 
