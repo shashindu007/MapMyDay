@@ -16,6 +16,7 @@ const get = (path, params) => api.get(path, { params }).then((body) => body.data
 
 export const getSummary = () => get('/analytics/summary');
 export const getWeekly = (date) => get('/analytics/weekly', { date });
+export const getMonthly = (month) => get('/analytics/monthly', { month }); // '2026-11'
 export const getTrends = (days) => get('/analytics/trends', { days });
 export const getTimeManagement = (days) => get('/analytics/time-management', { days });
 export const getFocusInsights = (days) => get('/analytics/focus-insights', { days });

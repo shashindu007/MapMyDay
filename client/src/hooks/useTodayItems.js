@@ -1,6 +1,6 @@
 // MapMyDay · client/src/hooks/useTodayItems.js
 // Joins slots, tasks and routine items for today into one list.
-// Step 3.7, BUG-008 · Week 3 · docs/FILE-STRUCTURE.md
+// Step 3.7, BUG-008, UI-07 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -8,13 +8,23 @@ import { useRoutines } from '../context/RoutineContext';
 import { useSchedule } from '../context/ScheduleContext';
 import { useTasks } from '../context/TaskContext';
 import { todayIn, wallTime } from '../utils/dates';
-import { bucketDayItems, normalizeDayItem, routineItemsWithoutSlot, summarizeDay } from '../utils/dayItems';
+import { bucketDayItems, joinDay, summarizeDay } from '../utils/dayItems';
 
 const TICK_MS = 30 * 1000;
 
 export const readNowMinutes = (timeZone) => {
   const time = wallTime(timeZone).slice(11); // 'HH:MM'
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+};
+
+// The minutes since midnight in the user's timezone, new every 30 seconds.
+export const useNowMinutes = (timeZone) => {
+  const [nowMinutes, setNowMinutes] = useState(() => readNowMinutes(timeZone));
+  useEffect(() => {
+    const timer = setInterval(() => setNowMinutes(readNowMinutes(timeZone)), TICK_MS);
+    return () => clearInterval(timer);
+  }, [timeZone]);
+  return nowMinutes;
 };
 
 // Everything the Today page needs: the three caches joined into one list, sorted into
@@ -27,7 +37,7 @@ export default function useTodayItems() {
   const { instancesByDate, fetchDaily, setItemStatus } = useRoutines();
   const { todayTasks, fetchToday, updateTaskStatus } = useTasks();
 
-  const [nowMinutes, setNowMinutes] = useState(() => readNowMinutes(user.timezone));
+  const nowMinutes = useNowMinutes(user.timezone); // the buckets below are calculated from it
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -50,22 +60,12 @@ export default function useTodayItems() {
     refresh();
   }, [refresh]);
 
-  // The 30-second clock. Only nowMinutes changes; the buckets below are recalculated from it.
-  useEffect(() => {
-    const timer = setInterval(() => setNowMinutes(readNowMinutes(user.timezone)), TICK_MS);
-    return () => clearInterval(timer);
-  }, [user.timezone]);
-
   // The join: slots + today's free tasks + routine items that never got a slot, in ONE shape.
-  const items = useMemo(() => {
-    const slots = (scheduleByDate[today] ?? []).map((slot) => normalizeDayItem('slot', slot));
-    // The filter: a task added for another day is in the list too, and at midnight today changes.
-    const freeTasks = todayTasks
-      .filter((task) => task.scheduled_date === today)
-      .map((task) => normalizeDayItem('task', task));
-    const routineItems = routineItemsWithoutSlot(instancesByDate[today] ?? []);
-    return [...slots, ...freeTasks, ...routineItems];
-  }, [scheduleByDate, instancesByDate, todayTasks, today]);
+  // Week and Calendar use the same function, so every page has the same number for a day.
+  const items = useMemo(
+    () => joinDay({ date: today, slots: scheduleByDate[today], tasks: todayTasks, instances: instancesByDate[today] }),
+    [scheduleByDate, instancesByDate, todayTasks, today],
+  );
 
   const buckets = useMemo(() => bucketDayItems(items, nowMinutes), [items, nowMinutes]);
   const summary = useMemo(() => summarizeDay(items, nowMinutes), [items, nowMinutes]);

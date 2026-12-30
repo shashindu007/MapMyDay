@@ -286,7 +286,7 @@
   margin: 0;
 }
 
-/* ---------- Week: WeekRecap.jsx, WeekLegs.jsx, pages/Week.jsx ---------- */
+/* ---------- Week: WeekRecap.jsx, WeekLegs.jsx, DayPlan.jsx, pages/Week.jsx ---------- */
 
 .recap,
 .week-card {
@@ -463,14 +463,14 @@
   min-height: 2.75rem;
 }
 
-.week-list {
+.plan-list {
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
 /* One line per item: time, title, status. */
-.week-row {
+.plan-row {
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   align-items: center;
@@ -479,7 +479,7 @@
   border-top: 1px solid var(--border);
 }
 
-.week-row.done .task-title {
+.plan-row.done .task-title {
   color: var(--text-muted);
 }
 

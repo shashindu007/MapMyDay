@@ -27,6 +27,14 @@ export const TASK_PRIORITIES = {
 // -> { tasks, page, pages, total }. The server sends at most 100 tasks per page.
 export const listTasks = (filters) => api.get('/tasks', { params: filters }).then((body) => body.data);
 
+// Every task that fits the filters, from all pages. For a page that COUNTS (Week, Calendar): with only
+// the first 100, a busy month would show its first days as empty. -> [task, ...]
+export const listAllTasks = async (filters) => {
+  const first = await listTasks(filters);
+  const others = Array.from({ length: first.pages - 1 }, (_, i) => listTasks({ ...filters, page: i + 2 }));
+  return [first, ...(await Promise.all(others))].flatMap((answer) => answer.tasks);
+};
+
 // The next 7 days, without finished or cancelled tasks, soonest first. -> { tasks, ... }
 export const upcomingTasks = () => api.get('/tasks/upcoming').then((body) => body.data);
 
