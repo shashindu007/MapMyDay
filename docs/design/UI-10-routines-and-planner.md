@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #58 |
 | **Do first** | UI-05 |
 | **Files** | `client/src/pages/Routines.jsx`, new `client/src/components/routines/` (`RoutineCard.jsx`, `RoutineLoop.jsx`, `RoutineForm.jsx`), `client/src/components/schedule/ScheduleEditor.jsx` and new `PlanRoute.jsx`, new `client/src/components/common/EditorDialog.jsx`, new `client/src/utils/planner.js` and `routines.js` with tests, `client/src/App.css` and `styles/base.css`. On the server new `utils/colors.js`, the three models with a colour, `routineController.js` |
 

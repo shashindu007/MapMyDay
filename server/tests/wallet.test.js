@@ -33,7 +33,7 @@ describe('the month summary', () => {
     const row = (name) => categories.find((c) => c.name === name);
 
     expect(row('Food')).toMatchObject({ spent_cents: 100, count: 10, budget_cents: 5000, remaining_cents: 4900, state: 'under' });
-    expect(row('Bus')).toMatchObject({ spent_cents: 950, state: 'near', percent: 95 }); // 90% or more
+    expect(row('Bus')).toMatchObject({ spent_cents: 950, state: 'near', percent: 95 }); // 80% or more
     expect(row('Books')).toMatchObject({ spent_cents: 1200, remaining_cents: -200, state: 'over' });
     expect(row('Uncategorised')).toMatchObject({ category: null, spent_cents: 500, budget_cents: null, state: 'none' });
     expect(totals).toEqual({

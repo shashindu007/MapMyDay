@@ -1,16 +1,21 @@
 // MapMyDay · client/src/components/wallet/BudgetList.jsx
-// One row per spend category: spent, budget, a bar coloured by state, and the budget set inline.
-// Step 5.3 · Week 5 · docs/FILE-STRUCTURE.md
+// One row per spend category: spent, budget, a bar and words for its state, and the budget set inline.
+// Steps 5.3, UI-13 · Week 5 · docs/FILE-STRUCTURE.md
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../common/Button';
+import ConfirmDialog from '../common/ConfirmDialog';
 import Input from '../common/Input';
 import { useToast } from '../../context/ToastContext';
 import { useWallet } from '../../context/WalletContext';
+import useUndo from '../../hooks/useUndo';
 import { centsToText, formatMoney, readAmount } from '../../utils/money';
 
 // The state in words too, not only in colour: someone who cannot tell red from green still knows.
-const STATE_TEXT = { under: 'Under budget', near: 'Near the limit', over: 'Over budget' };
+const stateWords = (row, money) => {
+  if (row.state === 'over') return `Over by ${money(-row.remaining_cents)}`;
+  return `${row.state === 'near' ? 'Near the limit' : 'Under budget'}, ${row.percent}% used`;
+};
 
 // The inline "set a budget" box, in place of the row's buttons while it is open.
 function BudgetEditor({ row, currency, onClose }) {
@@ -66,30 +71,42 @@ function BudgetEditor({ row, currency, onClose }) {
   );
 }
 
-function BudgetRow({ row, color, currency, editing, onEdit, onClose }) {
-  const { removeBudget, removeCategory } = useWallet();
+// month: the budget's month, for its Undo. onDelete: asks first, because that cannot be undone.
+function BudgetRow({ row, color, currency, month, editing, onEdit, onClose, onDelete }) {
+  const { removeBudget, restoreBudget } = useWallet();
   const { pushToast } = useToast();
+  const offerUndo = useUndo();
+  const editRef = useRef(null);
+  const wasEditing = useRef(false);
   const [busy, setBusy] = useState(false);
   const money = (cents) => formatMoney(cents, currency);
   const hasBudget = row.budget_cents !== null;
   const isCategory = row.category !== null && row.name !== 'Deleted category';
 
-  const run = async (action, done) => {
+  // The box for the budget is closed, and with it the control that had the focus.
+  useEffect(() => {
+    if (wasEditing.current && !editing) editRef.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
+
+  const handleRemove = async () => {
+    if (busy) return;
     setBusy(true);
     try {
-      await action();
-      pushToast(done, 'success');
+      await removeBudget(row.budget_id);
+      const old = { category: row.category, period: month, amount_cents: row.budget_cents };
+      offerUndo(`Budget removed: ${row.name}`, () => restoreBudget(old), `The budget for ${row.name} is back`);
+      editRef.current?.focus(); // the Remove button goes away with the budget
     } catch (err) {
-      // 409 from the server: the category still has expenses. Its message says what to do.
       pushToast(err.message, 'error');
     } finally {
-      setBusy(false); // a deleted category's row is gone by now; React ignores this then
+      setBusy(false);
     }
   };
 
   let line;
   if (!hasBudget) line = `${money(row.spent_cents)} spent · no budget`;
-  else if (row.state === 'over') line = `${money(row.spent_cents)} of ${money(row.budget_cents)} · ${money(-row.remaining_cents)} over`;
+  else if (row.state === 'over') line = `${money(row.spent_cents)} of ${money(row.budget_cents)}`; // the badge says by how much
   else line = `${money(row.spent_cents)} of ${money(row.budget_cents)} · ${money(row.remaining_cents)} left`;
 
   return (
@@ -97,7 +114,7 @@ function BudgetRow({ row, color, currency, editing, onEdit, onClose }) {
       <div className="budget-head">
         <span className="budget-dot" style={{ background: color }} aria-hidden="true" />
         <strong className="budget-name">{row.name}</strong>
-        {hasBudget && <span className={`badge budget-badge-${row.state}`}>{`${STATE_TEXT[row.state]} · ${row.percent}%`}</span>}
+        {hasBudget && <span className={`badge budget-badge-${row.state}`}>{stateWords(row, money)}</span>}
       </div>
       {/* Step 5.4: with a day chosen, what THAT day added. The line below stays the whole month's. */}
       {row.day_spent_cents !== undefined && <p className="budget-day">{money(row.day_spent_cents)} on this day</p>}
@@ -114,18 +131,20 @@ function BudgetRow({ row, color, currency, editing, onEdit, onClose }) {
       ) : (
         isCategory && (
           <div className="task-actions budget-actions">
-            <Button variant="secondary" onClick={onEdit} disabled={busy}>
+            {/* The hidden words say WHICH budget: the same button is in every row. */}
+            <button ref={editRef} type="button" className="btn btn-secondary" onClick={onEdit}>
               {hasBudget ? 'Change budget' : 'Set budget'}
-            </Button>
+              <span className="visually-hidden"> for {row.name}</span>
+            </button>
             {hasBudget && (
-              <Button variant="secondary" disabled={busy} onClick={() => run(() => removeBudget(row.budget_id), `Budget removed: ${row.name}`)}>
-                Remove budget
+              <Button variant="quiet" aria-disabled={busy} onClick={handleRemove}>
+                Remove<span className="visually-hidden"> the budget for {row.name}</span>
               </Button>
             )}
             {/* Only a category with no expenses can go (the server checks every month, not just this one). */}
             {row.count === 0 && (
-              <Button variant="secondary" disabled={busy} onClick={() => run(() => removeCategory(row.category), `Category deleted: ${row.name}`)}>
-                Delete category
+              <Button variant="quiet" onClick={onDelete}>
+                Delete category<span className="visually-hidden"> {row.name}</span>
               </Button>
             )}
           </div>
@@ -144,6 +163,7 @@ function NewCategoryForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     if (!name.trim()) {
       setError('Give the category a name');
       return;
@@ -164,7 +184,7 @@ function NewCategoryForm() {
   return (
     <form className="budget-new" onSubmit={handleSubmit} noValidate>
       <Input label="New spending category" maxLength={100} placeholder="Food, Transport, Bills…" value={name} onChange={(e) => setName(e.target.value)} error={error} />
-      <Button type="submit" variant="secondary" disabled={saving}>
+      <Button type="submit" variant="secondary" aria-disabled={saving}>
         {saving ? 'Adding…' : 'Add category'}
       </Button>
     </form>
@@ -173,13 +193,43 @@ function NewCategoryForm() {
 
 // rows: from summarizeMonth. colorOf(row): the row's colour, the same as in the chart.
 // day: the calendar day chosen in Step 5.4, or null. Then rows holds only that day's categories.
-export default function BudgetList({ rows, colorOf, currency, day = null }) {
+export default function BudgetList({ rows, colorOf, currency, month, day = null }) {
+  const { removeCategory } = useWallet();
+  const { pushToast } = useToast();
   // Only one editor open at a time: the key of its row.
   const [editingKey, setEditingKey] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const headingRef = useRef(null);
+  const isDeleted = useRef(false);
+
+  // The row is gone, so the focus goes to the heading. After the dialog has closed: an open modal
+  // dialog does not let the focus leave it.
+  useEffect(() => {
+    if (!toDelete && isDeleted.current) {
+      isDeleted.current = false;
+      headingRef.current?.focus();
+    }
+  }, [toDelete]);
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await removeCategory(toDelete.category);
+      pushToast(`Category deleted: ${toDelete.name}`, 'success');
+      isDeleted.current = true;
+    } catch (err) {
+      // 409 from the server: the category still has expenses in another month. Its message says what to do.
+      pushToast(err.message, 'error');
+    } finally {
+      setDeleting(false);
+      setToDelete(null);
+    }
+  };
 
   return (
     <section className="card budget-card" aria-labelledby="budgets-title">
-      <h2 id="budgets-title" className="chart-title">
+      <h2 id="budgets-title" className="chart-title" tabIndex={-1} ref={headingRef}>
         Budgets
       </h2>
       {rows.length === 0 ? (
@@ -194,14 +244,26 @@ export default function BudgetList({ rows, colorOf, currency, day = null }) {
               row={row}
               color={colorOf(row)}
               currency={currency}
+              month={month}
               editing={editingKey === row.key}
               onEdit={() => setEditingKey(row.key)}
               onClose={() => setEditingKey(null)}
+              onDelete={() => setToDelete(row)}
             />
           ))}
         </ul>
       )}
       <NewCategoryForm />
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title="Delete this category?"
+        message={toDelete ? `"${toDelete.name}" and its budgets of every month will be removed. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        busyLabel="Deleting…"
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </section>
   );
 }

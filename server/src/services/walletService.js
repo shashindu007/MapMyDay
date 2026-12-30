@@ -12,12 +12,13 @@ const { toObjectId } = require('./statsService');
 // expenses themselves when asked, so a total can never disagree with the list.
 // All amounts are whole numbers of cents, so every sum below is exact.
 
-// 'near' starts at 90% of the budget. Whole numbers only: spent * 10 >= budget * 9 means
-// spent >= 90% of budget, without dividing (a division could give 0.8999999 instead of 0.9).
+// 'near' starts at 80% of the budget (UI-13: at 90% there was little time left to react). Whole numbers
+// only: spent * 5 >= budget * 4 means spent >= 80% of budget, without dividing (a division could give
+// 0.7999999 instead of 0.8). The same rule as in client/src/utils/walletSummary.js.
 const budgetState = (spent, budget) => {
   if (budget === null) return 'none'; // spending with no budget set
   if (spent > budget) return 'over';
-  if (spent * 10 >= budget * 9) return 'near';
+  if (spent * 5 >= budget * 4) return 'near';
   return 'under';
 };
 

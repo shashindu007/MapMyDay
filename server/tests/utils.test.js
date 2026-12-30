@@ -205,8 +205,8 @@ describe('routine days (Step 3.5)', () => {
 describe('budget states (Step 5.2)', () => {
   it.each([
     [0, null, 'none'],
-    [8999, 10000, 'under'],
-    [9000, 10000, 'near'], // exactly 90%
+    [7999, 10000, 'under'],
+    [8000, 10000, 'near'], // exactly 80%
     [10000, 10000, 'near'], // spent everything, not over
     [10001, 10000, 'over'],
     [1, 3, 'under'], // whole numbers only: 1/3 would be 0.333...

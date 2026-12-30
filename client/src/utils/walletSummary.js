@@ -12,12 +12,12 @@ import { monthRange } from './dates';
 
 export const NO_CATEGORY = 'none'; // the key of the "Uncategorised" row
 
-// 'near' starts at 90%. spent * 10 >= budget * 9 means "spent >= 90% of budget" without dividing,
-// because a division could give 0.8999999 instead of 0.9.
+// 'near' starts at 80%. spent * 5 >= budget * 4 means "spent >= 80% of budget" without dividing,
+// because a division could give 0.7999999 instead of 0.8.
 export const budgetState = (spent, budget) => {
   if (budget === null) return 'none';
   if (spent > budget) return 'over';
-  if (spent * 10 >= budget * 9) return 'near';
+  if (spent * 5 >= budget * 4) return 'near';
   return 'under';
 };
 
@@ -31,7 +31,9 @@ export const percentOf = (part, whole) => (whole > 0 ? Math.round((part * 100) /
 // rows: one per spend category, even with nothing spent (so a budget can be set on it), plus
 // "Uncategorised" and "Deleted category" only when they have spending. Biggest spending first, then by name.
 //   { key, category, name, spent_cents, count, budget_id, budget_cents, remaining_cents, percent, state }
-// totals: { spent_cents, budget_cents, remaining_cents, over_count, expense_count }
+// totals: { spent_cents, in_budget_cents, outside_cents, budget_cents, remaining_cents, over_count, expense_count }
+//   in_budget_cents + outside_cents = spent_cents: the money spent in categories that have a budget, and
+//   in those without one. So the numbers at the top of the page add up (UI-13).
 //   remaining_cents = all budgets minus what was spent IN categories that have a budget (spending with
 //   no budget cannot use up a budget). Negative means over in total.
 export const summarizeMonth = ({ expenses, budgets, categories }) => {
@@ -65,16 +67,34 @@ export const summarizeMonth = ({ expenses, budgets, categories }) => {
   const budgeted = list.filter((row) => row.budget_cents !== null);
   const sum = (items, field) => items.reduce((total, row) => total + row[field], 0);
   const budgetTotal = sum(budgeted, 'budget_cents');
+  const spentTotal = sum(list, 'spent_cents');
+  const inBudget = sum(budgeted, 'spent_cents');
 
   return {
     rows: list,
     totals: {
-      spent_cents: sum(list, 'spent_cents'),
+      spent_cents: spentTotal,
+      in_budget_cents: inBudget,
+      outside_cents: spentTotal - inBudget,
       budget_cents: budgetTotal,
-      remaining_cents: budgetTotal - sum(budgeted, 'spent_cents'),
+      remaining_cents: budgetTotal - inBudget,
       over_count: list.filter((row) => row.state === 'over').length,
       expense_count: expenses.length,
     },
+  };
+};
+
+// The one bar at the top of the page, as parts of 100: { used, over, left, outside }.
+//   used: spent inside the budgets, over: spent more than all budgets together, left: not spent yet,
+//   outside: spent in categories without a budget.
+export const monthBar = ({ in_budget_cents: spent, budget_cents: budget, outside_cents: outside }) => {
+  const whole = Math.max(spent, budget) + outside;
+  const part = (cents) => (whole > 0 ? (cents * 100) / whole : 0);
+  return {
+    used: part(Math.min(spent, budget)),
+    over: part(Math.max(0, spent - budget)),
+    left: part(Math.max(0, budget - spent)),
+    outside: part(outside),
   };
 };
 

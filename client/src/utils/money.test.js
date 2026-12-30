@@ -174,6 +174,13 @@ describe('readAmount and amountExample (the forms)', () => {
     expect(readAmount('', 'LKR').error).toBeDefined();
   });
 
+  it('a comma before the cents: says what to type, and does not guess (UI-13)', () => {
+    expect(readAmount('12,50', 'LKR')).toEqual({ error: 'Use a point before the cents: 12.50' });
+    expect(readAmount('1234,5', 'LKR')).toEqual({ error: 'Use a point before the cents: 1234.5' });
+    expect(readAmount('1,250', 'LKR')).toEqual({ cents: 125000 }); // a comma for the thousands is fine
+    expect(readAmount('12,50', 'JPY')).toEqual({ error: 'Enter an amount like 1,250' }); // yen have no cents
+  });
+
   it('the example follows the currency', () => {
     expect(amountExample('LKR')).toBe('1,250.50');
     expect(amountExample('JPY')).toBe('1,250');
