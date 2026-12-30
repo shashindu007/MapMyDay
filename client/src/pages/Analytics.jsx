@@ -1,6 +1,6 @@
 // MapMyDay · client/src/pages/Analytics.jsx
 // The Plans tab of Insights: all-time numbers, the plans per day, the best hours, planned and spent time.
-// Steps 4.5, UI-14, UI-15 · Week 4 · docs/design/UI-14-insights.md
+// Steps 4.5, UI-14, UI-15, UI-16 · Week 4 · docs/design/UI-14-insights.md
 
 import { Bar, Line } from 'react-chartjs-2';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -53,8 +53,8 @@ function Plans({ data: { summary, trends, time }, days }) {
     <>
       <h2 className="chart-section">All time</h2>
       <div className="stat-grid">
-        {/* 0% of nothing is not a bad result: it is no result yet. */}
-        <StatTile label="Completed" value={summary.total > 0 ? `${summary.completion_rate}%` : '—'} note={summary.total > 0 ? `${summary.completed} of ${countWords(summary.total, 'item')}` : 'Nothing planned yet'} />
+        {/* No percent: "all time" has the days to come in it too, so every plan for next week made it worse. */}
+        <StatTile label="Completed" value={summary.completed} note={`of ${countWords(summary.total, 'item')} planned`} />
         <StatTile label="Time planned" value={formatMinutes(summary.scheduled_minutes)} />
         <StatTile label="Time spent" value={formatMinutes(summary.spent_minutes)} />
         <StatTile label="Focus time" value={formatMinutes(summary.focus_minutes)} note={countWords(summary.focus_sessions, 'session')} />

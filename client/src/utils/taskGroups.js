@@ -2,7 +2,7 @@
 // The three tabs of the Tasks page (to do, done, all) and the groups inside each. Pure functions.
 // UI-09 · docs/design/UI-09-tasks.md
 
-import { addDays, daysBetween, formatDay, wallTime } from './dates';
+import { addDays, daysBetween, formatDay, wallTime, weekdayName } from './dates';
 
 export const DONE_DAYS = 7; // "Done" is today and the 6 days before it
 
@@ -79,7 +79,7 @@ export const groupAll = (tasks) => {
 export const fromWords = (day, today) => {
   const ago = daysBetween(day, today);
   if (ago === 1) return 'From yesterday';
-  if (ago < 7) return `From ${new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))}`;
+  if (ago < 7) return `From ${weekdayName(day)}`;
   return `From ${formatDay(day)}`;
 };
 

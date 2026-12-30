@@ -40,7 +40,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Built, waiting for merge |
 | 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed in PR #51 |
 | 7 | No brand: standard blue and grey, the system font, and a purple lightning icon that matched nothing | Identity | 🟠 High | UI-01, UI-02 | Fixed |
-| 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. Other pages have the new colours, but still their old layout |
+| 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. The other pages followed with UI-06 to UI-15 |
 | 9 | Today had 7 equal blue Complete buttons | Visual hierarchy | 🟡 Medium | UI-05 | Fixed |
 | 10 | Seven equal links, and on phones all of them were behind "Menu" | Recognise, do not remember | 🟡 Medium | UI-04 | Fixed |
 | 11 | Focus metrics can only be reached from a link on Insights | Recognise, do not remember | 🟡 Medium | UI-14 | Built, waiting for merge |
@@ -68,6 +68,14 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 33 | With the server off, Try again made pages say that a planned day was empty (found 30 December 2026) | Show the state of the system | 🟠 High | UI-15 | Built, waiting for merge |
 | 34 | A page file that could not be loaded turned the whole app white (found 30 December 2026) | Help users recover from errors | 🟠 High | UI-15 | Built, waiting for merge |
 | 35 | After a refresh, the title and the menu were missing until the server answered, up to a minute (found 30 December 2026) | Feedback | 🟠 High | UI-15 | Built, waiting for merge |
+| 36 | On a phone the list of the bell was cut off, so the times of the reminders could not be read (found 30 December 2026) | Show the state of the system | 🟠 High | UI-16 | Built, waiting for merge |
+| 37 | After planning the day, the focus form stayed on "Something else", although an item was on now (found 30 December 2026) | Useful defaults | 🟡 Medium | UI-16 | Built, waiting for merge |
+| 38 | After Undo in the Wallet, or after closing a message, the keyboard focus was lost (found 30 December 2026) | User control | 🟡 Medium | UI-16 | Built, waiting for merge |
+| 39 | "Completed 47%" on Insights counted days to come, so planning ahead made it worse (found 30 December 2026) | Honest charts | 🟡 Medium | UI-16 | Built, waiting for merge |
+| 40 | Login, Register and Password scrolled sideways at 320 px in Firefox and WebKit (found 30 December 2026) | Nothing in the way | 🟡 Medium | UI-16 | Built, waiting for merge |
+| 41 | The map lines kept a slow phone busy for more than a second (found 30 December 2026) | Feedback | 🟡 Medium | UI-16 | Built, waiting for merge |
+
+The final check also found ten Low problems. They are in [UI-16](UI-16-final-check.md).
 
 **Already good, and kept:** the skip link, keyboard calendars, messages for screen readers, the focus moving to the page title, the confirm dialog before a delete, and a table for every chart.
 
@@ -90,7 +98,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | [UI-13](UI-13-wallet.md) | Wallet | Done in PR #59 |
 | [UI-14](UI-14-insights.md) | Insights and Focus metrics | Built, waiting for merge |
 | [UI-15](UI-15-settings-and-states.md) | Settings; loading, empty and error states | Built, waiting for merge |
-| [UI-16](UI-16-final-check.md) | Final check of every page | Open, always last |
+| [UI-16](UI-16-final-check.md) | Final check of every page | Built, waiting for merge. Real phones, NVDA and 3 people are open |
 
 When a task is merged, change its status here and in its own file, and add the pull request number.
 
@@ -101,11 +109,27 @@ When a task is merged, change its status here and in its own file, and add the p
 3. ~~UI-11 and UI-12.~~ Done.
 4. ~~UI-08, UI-07, UI-06.~~ Done.
 5. ~~UI-10, UI-13, UI-14, UI-15.~~ Done or built.
-6. **UI-16,** after UI-09, UI-14 and UI-15 are merged.
+6. **Merge UI-09, UI-14, UI-15 and UI-16,** in this order. Then the checks with real phones, NVDA and 3 people.
 
 Use one branch and one pull request for each task.
 
-## What was tested on the new design
+## The final check (UI-16)
+
+Done on 30 and 31 December 2026 on Windows 11, with the built site and its security headers.
+
+| Area | Result |
+|---|---|
+| 22 pages and open windows, 5 sizes, day and night, in Chrome, Firefox and WebKit (660 checks) | ✅ axe finds no problem, and nothing scrolls sideways |
+| The whole walk with only the keyboard | ✅ Chrome and Firefox 121 of 121, Chrome at 360 px 142 of 142. In WebKit it works to the end; two or three controls were covered for a moment while the page still scrolled |
+| Each fix once more, in all three browsers | ✅ 39 of 39 in each |
+| 200% and 400% zoom, text twice as big, a phone held sideways, high contrast | ✅ Everything can be read and reached |
+| Client tests, lint, build | ✅ 268 of 268, no errors (warnings only) |
+| Lighthouse, phone settings, 11 pages | ✅ Accessibility 100, Best practices 100, SEO 100 |
+| Speed | ⚠️ 60 to 90 points before the fixes. The test PC was short of memory, so the points say little. Old and new measured in turns: scripts take about a third less time on Login and Today |
+
+Still open: a real Android phone, a real iPhone, real Safari, NVDA, and 3 people who do not know the app. The tables to fill in are in [UI-16](UI-16-final-check.md#with-people).
+
+## What was tested on the new design (PR #49)
 
 | Area | Result |
 |---|---|
@@ -121,10 +145,10 @@ Use one branch and one pull request for each task.
 
 All pictures and tests used invented data in a separate local database.
 
-## Not tested
+## Not tested in PR #49
 
-- Safari, Firefox and real phones.
-- A focus session in the new panel that runs to its natural end.
-- The whole app with only the keyboard. Single parts were tested.
+- Safari, Firefox and real phones. Firefox and Safari's engine: done in UI-16.
+- A focus session in the new panel that runs to its natural end. Done in UI-11.
+- The whole app with only the keyboard. Done in UI-16.
 - Text on top of the map lines: axe cannot measure it, so it was checked by eye.
 - The server tests were not run again, because no server code changed.

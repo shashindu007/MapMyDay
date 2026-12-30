@@ -1,6 +1,6 @@
 // MapMyDay · client/src/utils/contours.js
 // Contour lines (as on a map) for a seed text, as SVG paths. Pure functions.
-// UI-05 · docs/design/UI-05-today-as-a-course.md
+// UI-05, UI-16 · docs/design/UI-05-today-as-a-course.md
 
 import { seededRandom } from './course';
 
@@ -39,8 +39,12 @@ export const contourLines = (height, cols, rows, level) => {
     links.set(b, [...(links.get(b) ?? []), a]);
   };
 
+  const isAbove = (x, y) => (height(x, y) > level ? 1 : 0);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
+      // All four corners on the same side: the line does not come here. That is most of the map.
+      const above = isAbove(x, y) + isAbove(x + 1, y) + isAbove(x + 1, y + 1) + isAbove(x, y + 1);
+      if (above === 0 || above === 4) continue;
       const crossed = [
         cross(`h${x},${y}`, x, y, x + 1, y),
         cross(`v${x + 1},${y}`, x + 1, y, x + 1, y + 1),
@@ -88,7 +92,11 @@ const softPath = (line) => {
 
 // { width, height, paths: [{ d, thick }] }. Every fourth line is thick, as on a printed map.
 export const contourMap = (seed, cols = 40, rows = 48, levels = 9) => {
-  const height = heightMap(seededRandom(`${seed}-hills`), cols, rows);
+  // Every height is calculated once and kept. Each line asks for the same points again, and a phone
+  // needed more than a second for a full stamp book (UI-16).
+  const calculate = heightMap(seededRandom(`${seed}-hills`), cols, rows);
+  const grid = Array.from({ length: rows + 1 }, (_, y) => Array.from({ length: cols + 1 }, (__, x) => calculate(x, y)));
+  const height = (x, y) => grid[y][x];
   const paths = Array.from({ length: levels }, (_, i) => ({
     d: contourLines(height, cols, rows, 0.12 + i * 0.13).map(softPath).join(''),
     thick: i % 4 === 0,

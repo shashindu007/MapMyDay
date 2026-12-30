@@ -1,6 +1,8 @@
 // MapMyDay · client/src/utils/dates.js
 // toYmd(date) in local time, and other date helpers for the browser.
-// Steps 3.1, 5.8 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
+// Steps 3.1, 5.8, UI-16 · Weeks 3, 5 · docs/FILE-STRUCTURE.md
+
+import { dateFormat } from './intl';
 
 // A small start, written in Step 2.8 because the Tasks page needs it. Step 3.1 adds the rest.
 // A "day" here is text like '2026-11-11', the same form the server stores.
@@ -15,7 +17,7 @@ export const toYmd = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)
 // Two of these can be compared as plain text: the later moment is the "bigger" text.
 export const wallTime = (timeZone, date = new Date()) => {
   try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    const parts = dateFormat('en-CA', {
       timeZone,
       year: 'numeric',
       month: '2-digit',
@@ -73,14 +75,14 @@ export const monthRange = (month) => {
 
 // 'Wednesday, 11 November', in the language of the browser.
 const DAY_WORDS = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' };
-export const formatDay = (day) => new Intl.DateTimeFormat(undefined, DAY_WORDS).format(new Date(`${day}T00:00:00Z`));
+export const formatDay = (day) => dateFormat(undefined, DAY_WORDS).format(new Date(`${day}T00:00:00Z`));
 
 // Step 5.8: formatDay cut around the day's number: { before: 'Wednesday, ', number: '11', after: ' November' }.
 // A calendar shows only the number; the words before and after are added for screen readers,
 // so what is read out ("Wednesday, 11 November") CONTAINS what is seen ("11"), as WCAG 2.5.3 asks.
 // formatToParts keeps each language's own order: in US English it is 'Wednesday, November ' + '11'.
 export const dayParts = (day) => {
-  const parts = new Intl.DateTimeFormat(undefined, DAY_WORDS).formatToParts(new Date(`${day}T00:00:00Z`));
+  const parts = dateFormat(undefined, DAY_WORDS).formatToParts(new Date(`${day}T00:00:00Z`));
   const at = parts.findIndex((p) => p.type === 'day');
   const join = (list) => list.map((p) => p.value).join('');
   return { before: join(parts.slice(0, at)), number: parts[at].value, after: join(parts.slice(at + 1)) };
@@ -88,11 +90,15 @@ export const dayParts = (day) => {
 
 // '2026-11-11' -> 'Wednesday', or 'Wed' with 'short'. In the language of the browser.
 export const weekdayName = (day, length = 'long') =>
-  new Intl.DateTimeFormat(undefined, { weekday: length, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  dateFormat(undefined, { weekday: length, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+
+// '2026-11' -> 'November 2026'
+export const formatMonth = (month) =>
+  dateFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
 
 // '2026-11-16' -> '16 Nov'. Short, for chart labels.
 export const shortDay = (day) =>
-  new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  dateFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 // (1, 'session') -> '1 session', (3, 'session') -> '3 sessions'.
 export const countWords = (count, word) => `${count} ${count === 1 ? word : `${word}s`}`;

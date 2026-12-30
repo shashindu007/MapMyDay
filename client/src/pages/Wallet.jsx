@@ -16,13 +16,9 @@ import SpendingCalendar from '../components/wallet/SpendingCalendar';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { WalletProvider, useWallet } from '../context/WalletContext';
-import { countWords, formatDay, todayIn } from '../utils/dates';
+import { countWords, formatDay, formatMonth, todayIn } from '../utils/dates';
 import { DEFAULT_CURRENCY, formatMoney } from '../utils/money';
 import { NO_CATEGORY, inMonth, shiftMonth, summarizeMonth, totalsByDay } from '../utils/walletSummary';
-
-// '2026-11' -> 'November 2026', in the language of the browser.
-const monthName = (month) =>
-  new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
 
 const CHART_COLORS = 6; // --chart-1 to --chart-6 in tokens.css
 
@@ -30,14 +26,14 @@ function MonthPicker({ month, thisMonth, onChange }) {
   const nameRef = useRef(null);
   return (
     <div className="wallet-month" role="group" aria-label="Month">
-      <Button variant="secondary" onClick={() => onChange(shiftMonth(month, -1))} aria-label={`Previous month, ${monthName(shiftMonth(month, -1))}`}>
+      <Button variant="secondary" onClick={() => onChange(shiftMonth(month, -1))} aria-label={`Previous month, ${formatMonth(shiftMonth(month, -1))}`}>
         <Icon name="left" />
       </Button>
       {/* aria-live: a screen reader says the new month after a click on ‹ or ›. */}
       <p className="wallet-month-name" aria-live="polite" tabIndex={-1} ref={nameRef}>
-        {monthName(month)}
+        {formatMonth(month)}
       </p>
-      <Button variant="secondary" onClick={() => onChange(shiftMonth(month, 1))} aria-label={`Next month, ${monthName(shiftMonth(month, 1))}`}>
+      <Button variant="secondary" onClick={() => onChange(shiftMonth(month, 1))} aria-label={`Next month, ${formatMonth(shiftMonth(month, 1))}`}>
         <Icon name="right" />
       </Button>
       {month !== thisMonth && (
@@ -101,7 +97,7 @@ function WalletView({ today, currency }) {
 
   const viewSpent = view.totals.spent_cents;
   // 'Tuesday, 3 November' or 'November 2026': what the chart, budgets and list are showing.
-  const shown = day ? formatDay(day) : monthName(month);
+  const shown = day ? formatDay(day) : formatMonth(month);
 
   // A new expense starts on the chosen day, else today in this month, else the 1st of the month.
   const defaultDate = day ?? (month === thisMonth ? today : `${month}-01`);
@@ -134,9 +130,9 @@ function WalletView({ today, currency }) {
         {head}
         {form}
         {error ? (
-          <LoadError what={monthName(month)} error={error} onRetry={reload} />
+          <LoadError what={formatMonth(month)} error={error} onRetry={reload} />
         ) : (
-          <Spinner label={`Loading ${monthName(month)}…`}>
+          <Spinner label={`Loading ${formatMonth(month)}…`}>
             {!isReady && <Blank rem={9.5} />}
             <Blank rem={7} />
             <div className="wallet-grid">

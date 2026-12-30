@@ -1,7 +1,7 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
 // The frame of every private page: side rail on a wide screen, top bar and bottom bar on a small one.
 // Plan day (opens the schedule editor), focus badge, bell, user menu.
-// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04, UI-11, UI-15 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
+// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04, UI-11, UI-15, UI-16 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -105,6 +105,7 @@ function UserMenu() {
       <button ref={buttonRef} type="button" className="shell-user-button" aria-expanded={open} aria-controls="user-menu" onClick={() => setOpen(!open)}>
         {/* The first name is enough here, and it fits a phone. The menu has the rest. */}
         <span className="shell-user-name">{user.name.trim().split(/\s+/)[0]}</span>
+        <span className="visually-hidden">: your account</span>
         <Icon name="up" size={14} />
       </button>
       {open && (

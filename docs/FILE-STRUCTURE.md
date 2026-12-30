@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-245 files today. The tree shows the ones you write. It leaves out the files that a tool makes (Part 5), and the single pages in `docs/bugs/` and `docs/design/`. Folders are listed first.
+248 files today. The tree shows the ones you write. It leaves out the files that a tool makes (Part 5), and the single pages in `docs/bugs/` and `docs/design/`. Folders are listed first.
 
 ```text
 MapMyDay/
@@ -22,6 +22,7 @@ MapMyDay/
 |   |   |-- _headers
 |   |   |-- _redirects
 |   |   |-- favicon.svg
+|   |   |-- robots.txt
 |   |   `-- theme.js
 |   |-- src/
 |   |   |-- api/
@@ -149,6 +150,8 @@ MapMyDay/
 |   |       |-- image.test.js
 |   |       |-- insights.js
 |   |       |-- insights.test.js
+|   |       |-- intl.js
+|   |       |-- intl.test.js
 |   |       |-- money.js
 |   |       |-- money.test.js
 |   |       |-- notificationRules.js
@@ -441,6 +444,7 @@ MapMyDay/
 | `_headers` | Security headers for the live site, including the Content-Security-Policy. Its connect-src must name the real API address. | 6.1 | 6 |
 | `_redirects` | Cloudflare Pages rule that sends every address to index.html. | 6.1 | 6 |
 | `favicon.svg` | The logo in the browser tab. | UI-02 | - |
+| `robots.txt` | Tells search engines that they may read the site. | UI-16 | - |
 | `theme.js` | Sets light or dark before the first paint. | UI-01 | - |
 
 ### `client/src/api/`
@@ -469,7 +473,7 @@ MapMyDay/
 | `ScheduleEditorContext.jsx` | openEditor(date) from any page. | 3.3 | 3 |
 | `TaskContext.jsx` | The task lists (today's, and the Tasks page's) and the functions that change them. | 2.8 | 2 |
 | `ThemeContext.jsx` | Light and dark theme: sets data-theme on <html> and remembers the choice. | 2.2 | 2 |
-| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. The note about a slow server is here too. | 2.9, 5.8, UI-15 | 2, 5 |
+| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. The note about a slow server is here too. After a button in a message, the keyboard focus goes back to where it was. | 2.9, 5.8, UI-15, UI-16 | 2, 5 |
 | `WalletContext.jsx` | One month of expenses, budgets and the summary. | 5.3 | 5 |
 
 ### `client/src/hooks/`
@@ -603,13 +607,14 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
+| `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, formatMonth, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8, UI-16 | 3, 5 |
 | `dayItems.js` | What is on a day and how it is counted, for Today, Week and Calendar: joinDay, dayOf, bucketDayItems, summarizeDay, openItems. Also slotForSave. Pure functions. | 3.7, UI-07 | 3 |
 | `focus.js` | Puts the keyboard focus on the title when the button that had it is gone. | UI-15 | - |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left, breaks, how long to focus on a slot. Pure functions. | 4.1, UI-11 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `insights.js` | Which days the line shows, and the sentence over each chart, or none if the data is not enough. Pure functions. | UI-14 | - |
-| `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05 | - |
+| `intl.js` | The browser's own tools for dates and numbers, each made once and then kept. Making one is slow. | UI-16 | - |
+| `contours.js` | Contour lines for a seed text, as SVG paths. | UI-05, UI-16 | - |
 | `course.js` | The day as a course: checkpoints in order, where you are, punch patterns. | UI-05 | - |
 | `planner.js` | The rules of the day planner: which rows cannot be saved, the free time, where a new row starts. Pure functions. | UI-10 | - |
 | `routines.js` | How a routine is shown: its colour, its days in words, its round route. Pure functions. | UI-10 | - |

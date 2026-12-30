@@ -1,6 +1,6 @@
 /* MapMyDay · client/src/styles/base.css */
 /* Page-wide rules that use the tokens. */
-/* Steps 2.2, 5.8, UI-01 to UI-03 · Weeks 2, 5 · docs/design/THEME.md */
+/* Steps 2.2, 5.8, UI-01 to UI-03, UI-16 · Weeks 2, 5 · docs/design/THEME.md */
 
 /* Width and height include padding and border, so sizes add up the way you expect. */
 *,
@@ -244,6 +244,18 @@ p[tabindex='-1']:focus {
   border-color: var(--danger);
 }
 
+/* Safari draws a grey button for a list, whatever the colours say. So every browser gets our arrow. */
+select.field-input {
+  padding-right: 2.25rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    right 1.125rem center,
+    right 0.8125rem center;
+  background-repeat: no-repeat;
+  background-size: 0.3125rem 0.3125rem;
+  appearance: none;
+}
+
 .field-error {
   margin: 0;
   color: var(--danger);
@@ -254,9 +266,13 @@ p[tabindex='-1']:focus {
 .field-box {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
+/* width: without it, Firefox and Safari keep the box as wide as 20 letters, and with the room for the button
+   that was too wide for a small phone. */
 .field-box .field-input {
+  width: 100%;
   padding-right: 4.5rem;
 }
 
@@ -288,6 +304,7 @@ p[tabindex='-1']:focus {
 .welcome {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the phone, also with very large text */
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--surface);
@@ -386,6 +403,7 @@ p[tabindex='-1']:focus {
 
 .welcome-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   justify-items: center;
   padding: var(--space-4);
@@ -1040,6 +1058,45 @@ body:has(.spinner-words) .slow-note {
   from {
     opacity: 0;
     transform: translateY(1.25rem);
+  }
+}
+
+/* High contrast, a setting of Windows. The browser puts its own few colours in the place of ours and takes the
+   backgrounds away. So what is only a background (a bar, a punch, "you are here") says that it stays. */
+@media (forced-colors: active) {
+  .progress-fill,
+  .bar-track i,
+  .bar-key,
+  .month-bar i,
+  .month-key,
+  .punch-pins i,
+  .punch-box.is-now,
+  .punch-box.is-missed {
+    forced-color-adjust: none;
+  }
+
+  .shell-link.active,
+  .shell-tab.active .icon {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* A line that is see-through is drawn like all others here. Then every tab looked open. */
+  .tab,
+  .page-tab,
+  .shell-tab,
+  .dash-cal-day {
+    border-color: Canvas;
+  }
+
+  .tab[aria-selected='true'],
+  .page-tab[aria-current],
+  .shell-tab.active,
+  .dash-cal-day.selected,
+  .spend-cal-day.selected,
+  .day-pick.on {
+    border-color: Highlight;
   }
 }
 

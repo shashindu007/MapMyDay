@@ -25,6 +25,7 @@
 
 .today-side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -357,6 +358,7 @@
 .recap-best {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
@@ -990,7 +992,7 @@
 
 @media (max-width: 40rem) {
   .course {
-    --track: 5.75rem;
+    --track: min(5.75rem, 29vw); /* with very large text the words need the room more than the route */
     --mark: 2.5rem;
     padding-right: var(--space-4);
   }
@@ -1087,6 +1089,7 @@
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Nothing here yet: components/common/EmptyState.jsx ---------- */

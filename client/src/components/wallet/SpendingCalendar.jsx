@@ -3,7 +3,7 @@
 // Steps 5.4, 5.8 · Week 5 · docs/FILE-STRUCTURE.md
 
 import useCalendarKeys from '../../hooks/useCalendarKeys';
-import { dayParts, formatDay, monthGrid, monthRange } from '../../utils/dates';
+import { dayParts, formatDay, formatMonth, monthGrid, monthRange } from '../../utils/dates';
 import { formatMoney, formatMoneyShort } from '../../utils/money';
 import { inMonth, spendLevel } from '../../utils/walletSummary';
 
@@ -31,8 +31,6 @@ export default function SpendingCalendar({ month, today, totals, selectedDay, on
     fallbackDay: selectedDay ?? (inMonth(month, today) ? today : start),
   });
 
-  const monthWords = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${start}T00:00:00Z`));
-
   return (
     <section className="card spend-cal-card" aria-labelledby="spend-cal-title">
       <h2 id="spend-cal-title" className="chart-title">
@@ -42,7 +40,7 @@ export default function SpendingCalendar({ month, today, totals, selectedDay, on
         Choose a day to see only that day. Choose it again to see the whole month. Arrow keys move between days.
       </p>
 
-      <div className="spend-cal" role="group" aria-label={`Days of ${monthWords}`} aria-describedby="spend-cal-help">
+      <div className="spend-cal" role="group" aria-label={`Days of ${formatMonth(month)}`} aria-describedby="spend-cal-help">
         {/* Each day's own label says its weekday, so these headings are only for the eye. */}
         {WEEKDAYS.map((w) => (
           <span key={w} className="spend-cal-weekday" aria-hidden="true">
