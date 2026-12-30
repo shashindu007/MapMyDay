@@ -4,6 +4,7 @@ import AppShell from './components/common/AppShell';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import RouteFocus from './components/common/RouteFocus';
 import Spinner from './components/common/Spinner';
+import Welcome from './components/course/Welcome';
 import FocusScene from './components/focus/FocusScene';
 import { useAuth } from './context/AuthContext';
 import { FocusProvider } from './context/FocusContext';
@@ -36,9 +37,11 @@ function PublicOnly({ children }) {
   if (loading) return <Spinner label="Checking your session…" />;
   if (!user) return children;
 
-  // This runs the moment login succeeds, so it must also go back to the page the user first asked for.
-  // ProtectedRoute saved that page in state.from.
-  return <Navigate to={location.state?.from?.pathname || '/today'} replace />;
+  // This runs the moment login or register succeeds. Login goes back to the page the user first asked
+  // for (ProtectedRoute saved it in state.from), with its ?tab= too. A new account always starts on
+  // Today: every other page is still empty.
+  const from = location.pathname === '/login' ? location.state?.from : null;
+  return <Navigate to={from ? from.pathname + from.search : '/today'} replace />;
 }
 
 function App() {
@@ -47,8 +50,10 @@ function App() {
     {/* Step 5.8: the tab title and the focus follow every page change, Login and Register too. */}
     <RouteFocus />
     <Routes>
-      <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
-      <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
+      <Route element={<PublicOnly><Welcome><Outlet /></Welcome></PublicOnly>}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
 
       {/* A route with no path is a layout: it guards every page inside it. */}
       {/* The providers are inside the guard: they only exist while someone is logged in, so a log out empties them. */}
