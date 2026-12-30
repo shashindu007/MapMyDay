@@ -1,6 +1,6 @@
 // MapMyDay · client/src/context/RoutineContext.jsx
 // Routine templates and daily instances.
-// Steps 3.4, 3.5 · Week 3 · docs/FILE-STRUCTURE.md
+// Steps 3.4, 3.5, UI-15 · Week 3 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import * as routinesApi from '../api/routines';
@@ -10,22 +10,23 @@ const RoutineContext = createContext(null);
 // Holds the raw list of routine templates. (Step 3.5 adds the daily instances next to it.)
 export function RoutineProvider({ children }) {
   const [routines, setRoutines] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isLoaded, setIsLoaded] = useState(false); // a load has worked: only then does an empty list mean "no routines"
   const latestRequest = useRef(0);
 
-  const fetchRoutines = useCallback(async () => {
+  // isRetry: after "Try again" the error stays until the load works, so its card does not come and go.
+  const fetchRoutines = useCallback(async ({ isRetry = false } = {}) => {
     // Two loads can overlap (StrictMode runs effects twice in development). Only the newest may set state.
     const request = ++latestRequest.current;
-    setLoading(true);
-    setError('');
+    if (!isRetry) setError('');
     try {
       const data = await routinesApi.listRoutines();
-      if (request === latestRequest.current) setRoutines(data.routines);
+      if (request !== latestRequest.current) return;
+      setRoutines(data.routines);
+      setIsLoaded(true);
+      setError('');
     } catch (err) {
       if (request === latestRequest.current) setError(err.message);
-    } finally {
-      if (request === latestRequest.current) setLoading(false);
     }
   }, []);
 
@@ -81,7 +82,7 @@ export function RoutineProvider({ children }) {
   const value = useMemo(
     () => ({
       routines,
-      loading,
+      isLoaded,
       error,
       fetchRoutines,
       createRoutine,
@@ -92,7 +93,7 @@ export function RoutineProvider({ children }) {
       fetchDaily,
       setItemStatus,
     }),
-    [routines, loading, error, fetchRoutines, createRoutine, updateRoutine, toggleRoutine, deleteRoutine, instancesByDate, fetchDaily, setItemStatus],
+    [routines, isLoaded, error, fetchRoutines, createRoutine, updateRoutine, toggleRoutine, deleteRoutine, instancesByDate, fetchDaily, setItemStatus],
   );
   return <RoutineContext.Provider value={value}>{children}</RoutineContext.Provider>;
 }

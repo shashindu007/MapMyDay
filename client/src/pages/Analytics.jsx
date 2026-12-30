@@ -1,12 +1,13 @@
 // MapMyDay · client/src/pages/Analytics.jsx
 // The Plans tab of Insights: all-time numbers, the plans per day, the best hours, planned and spent time.
-// Steps 4.5, UI-14 · Week 4 · docs/design/UI-14-insights.md
+// Steps 4.5, UI-14, UI-15 · Week 4 · docs/design/UI-14-insights.md
 
 import { Bar, Line } from 'react-chartjs-2';
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { getSummary, getTimeManagement, getTrends } from '../api/analytics';
 import BarList from '../components/common/BarList';
 import ChartCard, { StatTile } from '../components/common/ChartCard';
+import EmptyState from '../components/common/EmptyState';
 import Report from '../components/insights/Report';
 import useChartColors, { baseOptions } from '../hooks/useChartColors';
 import { countWords, formatMinutes, shortDay } from '../utils/dates';
@@ -36,6 +37,17 @@ function Plans({ data: { summary, trends, time }, days }) {
   const categories = time.by_category;
   const withTime = categories.filter((c) => c.planned_minutes > 0 || c.actual_minutes > 0);
   const more = withTime.length - MOST_ROWS;
+
+  // A new account: one next step says more than four zeros and three empty charts.
+  if (summary.total === 0) {
+    return (
+      <EmptyState seed="plans" title="No plans to count yet" text="Plan a day and finish something. Then you see here how your plans go.">
+        <Link className="btn btn-primary" to="/today">
+          Open Today
+        </Link>
+      </EmptyState>
+    );
+  }
 
   return (
     <>

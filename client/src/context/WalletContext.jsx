@@ -1,6 +1,6 @@
 // MapMyDay · client/src/context/WalletContext.jsx
 // One month of expenses, budgets and the summary.
-// Steps 5.3, UI-13 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.3, UI-13, UI-15 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as categoriesApi from '../api/categories';
@@ -41,6 +41,7 @@ export function WalletProvider({ initialMonth, children }) {
   const showMonth = useCallback((next) => {
     monthRef.current = next;
     setMonth(next);
+    setError(''); // it was about the other month
   }, []);
 
   const load = useCallback(async (period) => {
@@ -48,7 +49,7 @@ export function WalletProvider({ initialMonth, children }) {
     const request = ++latestLoad.current;
     isLoading.current = true;
     setLoading(true);
-    setError('');
+    // An error stays until a load works. Its card has the button "Try again", which must not come and go.
     try {
       const [e, b, c] = await Promise.all([
         walletApi.listExpenses(period),
@@ -59,6 +60,7 @@ export function WalletProvider({ initialMonth, children }) {
       setExpenses(e.expenses);
       setBudgets(b.budgets);
       setCategories([...c.categories].sort(byName));
+      setError('');
     } catch (err) {
       if (request === latestLoad.current) setError(err.message);
     } finally {

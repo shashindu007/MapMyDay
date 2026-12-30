@@ -23,7 +23,7 @@ export const TASK_PRIORITIES = {
 // The client already returns the server's body ({ success, data }), so each call hands back only data.
 // A failed call rejects with an ApiError (message, status, errors).
 
-// filters: any of status, priority, category, scheduled_date, date_from, date_to, page.
+// filters: any of status, priority, category, scheduled_date, date_from, date_to, completed_from, page.
 // -> { tasks, page, pages, total }. The server sends at most 100 tasks per page.
 export const listTasks = (filters) => api.get('/tasks', { params: filters }).then((body) => body.data);
 

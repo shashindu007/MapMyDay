@@ -50,7 +50,7 @@ export default function NotificationBell() {
         <div id="bell-panel" className="shell-user-menu shell-bell-panel">
           {!prefs.enabled && (
             <p className="page-note">
-              Reminders are off. <Link to="/settings" onClick={() => setOpen(false)}>Turn them on in Settings</Link>
+              Reminders are off. <Link to="/settings/reminders" onClick={() => setOpen(false)}>Turn them on in Settings</Link>
             </p>
           )}
           <h2 className="bell-title">Sent today</h2>

@@ -10,7 +10,7 @@ Project folder: `C:\Users\shashindu\Shashindu_projects\MapMyDay` (a clone of `gi
 
 ## 1. The whole tree
 
-142 files today. Folders are listed first.
+245 files today. The tree shows the ones you write. It leaves out the files that a tool makes (Part 5), and the single pages in `docs/bugs/` and `docs/design/`. Folders are listed first.
 
 ```text
 MapMyDay/
@@ -31,6 +31,8 @@ MapMyDay/
 |   |   |   |-- client.js
 |   |   |   |-- routines.js
 |   |   |   |-- schedules.js
+|   |   |   |-- slowServer.js
+|   |   |   |-- slowServer.test.js
 |   |   |   |-- tasks.js
 |   |   |   `-- wallet.js
 |   |   |-- components/
@@ -42,9 +44,12 @@ MapMyDay/
 |   |   |   |   |-- ChartTable.jsx
 |   |   |   |   |-- ConfirmDialog.jsx
 |   |   |   |   |-- EditorDialog.jsx
+|   |   |   |   |-- EmptyState.jsx
 |   |   |   |   |-- Icon.jsx
 |   |   |   |   |-- Input.jsx
+|   |   |   |   |-- LoadError.jsx
 |   |   |   |   |-- NotificationBell.jsx
+|   |   |   |   |-- PageGuard.jsx
 |   |   |   |   |-- PasswordInput.jsx
 |   |   |   |   |-- ProtectedRoute.jsx
 |   |   |   |   |-- RouteFocus.jsx
@@ -74,6 +79,13 @@ MapMyDay/
 |   |   |   |-- schedule/
 |   |   |   |   |-- PlanRoute.jsx
 |   |   |   |   `-- ScheduleEditor.jsx
+|   |   |   |-- settings/
+|   |   |   |   |-- PasswordPart.jsx
+|   |   |   |   |-- PhotoField.jsx
+|   |   |   |   |-- ProfilePart.jsx
+|   |   |   |   |-- RegionPart.jsx
+|   |   |   |   |-- RemindersPart.jsx
+|   |   |   |   `-- Toggle.jsx
 |   |   |   |-- tasks/
 |   |   |   |   `-- TaskCard.jsx
 |   |   |   `-- wallet/
@@ -100,6 +112,8 @@ MapMyDay/
 |   |   |   |-- useChartColors.js
 |   |   |   |-- useFocusEngine.js
 |   |   |   |-- useNotificationEngine.js
+|   |   |   |-- useSettingsForm.js
+|   |   |   |-- useSlowServer.js
 |   |   |   |-- useStreak.js
 |   |   |   |-- useTodayItems.js
 |   |   |   `-- useUndo.js
@@ -127,6 +141,8 @@ MapMyDay/
 |   |       |-- dates.js
 |   |       |-- dates.test.js
 |   |       |-- dayItems.js
+|   |       |-- dayItems.test.js
+|   |       |-- focus.js
 |   |       |-- focusTimer.js
 |   |       |-- focusTimer.test.js
 |   |       |-- image.js
@@ -134,7 +150,10 @@ MapMyDay/
 |   |       |-- insights.js
 |   |       |-- insights.test.js
 |   |       |-- money.js
+|   |       |-- money.test.js
 |   |       |-- notificationRules.js
+|   |       |-- notificationRules.test.js
+|   |       |-- pages.js
 |   |       |-- planner.js
 |   |       |-- planner.test.js
 |   |       |-- recap.js
@@ -144,15 +163,19 @@ MapMyDay/
 |   |       |-- streak.js
 |   |       |-- streak.test.js
 |   |       |-- storage.js
+|   |       |-- taskGroups.js
+|   |       |-- taskGroups.test.js
 |   |       |-- taskLists.js
 |   |       |-- taskLists.test.js
-|   |       `-- walletSummary.js
+|   |       |-- walletSummary.js
+|   |       `-- walletSummary.test.js
 |   `-- .env.example
 |-- docs/
 |   |-- 01-PROJECT-GUIDE.md
 |   |-- 02-LEARNING-AREAS.md
 |   |-- 03-SIX-WEEK-PLAN.md
 |   |-- FILE-STRUCTURE.md
+|   |-- HOW-TO-RUN.md
 |   |-- LEARNING-LOG.md
 |   |-- MapMyDay-Learning-and-6-Week-Plan.pdf
 |   `-- MapMyDay-Rebuild-Guide.pdf
@@ -217,6 +240,7 @@ MapMyDay/
 |   |   |-- ownership.test.js
 |   |   |-- schedule.test.js
 |   |   |-- security.test.js
+|   |   |-- tasks.test.js
 |   |   |-- utils.test.js
 |   |   |-- wallet.test.js
 |   |   `-- README.md
@@ -255,6 +279,7 @@ MapMyDay/
 | `client/src/components/tasks/` | Task and slot cards. |
 | `client/src/components/routines/` | The cards and the form of the Routines page. |
 | `client/src/components/schedule/` | The day planner. |
+| `client/src/components/settings/` | The four parts of the Settings page. |
 | `client/src/components/focus/` | The focus timer: the panel on Today and the full-screen page. |
 | `client/src/components/insights/` | What both tabs of Insights share. |
 | `client/src/components/wallet/` | Wallet-only pieces. |
@@ -317,7 +342,8 @@ MapMyDay/
 | `security.test.js` | The guide Part 7 checklist: body size, CORS, helmet, input rules, list limits, clean errors, start-up settings. | 5.7 | 5 |
 | `limits.test.js` | The rate limits really count (they are off in the other test files). | 5.7 | 5 |
 | `wallet.test.js` | Exact month totals and budget states, category and budget rules, a focus session counted once. | 5.7 | 5 |
-| `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. | BUG-001 | – |
+| `analytics.test.js` | Far years are refused quickly, the edge years and ordinary reports still work. Routine steps without a time, and whole weeks of focus. | BUG-001, UI-12, UI-14 | – |
+| `tasks.test.js` | The task lists the Tasks page asks for: open tasks of any day, finished tasks by finishing day. | UI-09 | – |
 | `utils.test.js` | The small helpers with no database: dates, times, overlaps, routine days, budget states, photo check, statuses. | 5.7 | 5 |
 
 ### `server/src/`
@@ -424,9 +450,10 @@ MapMyDay/
 | `analytics.js` | Analytics and focus-session requests. | 4.2, 4.5 | 4 |
 | `auth.js` | register, login, me, updateProfile, changePassword, logout, and the profile photo calls. | 2.4, 5.5 | 2, 5 |
 | `categories.js` | Category requests. | 2.6 | 2 |
-| `client.js` | The one axios instance: baseURL, 70 s timeout, adds the token, handles 401. Later: "Waking the server" /health check (Part 8.6). | 2.3, 6.5 | 2, 6 |
+| `client.js` | The one axios instance: baseURL, 70 s timeout, adds the token, handles 401, turns every error into words, and wakes the sleeping server (Part 8.6). | 2.3, 6.5, UI-15 | 2, 6 |
 | `routines.js` | Routine requests. | 3.4 | 3 |
 | `schedules.js` | Schedule requests. | 3.3 | 3 |
+| `slowServer.js` | Knows when the user has waited 5 seconds for an answer, and which words explain it. | 6.5, UI-15 | 6 |
 | `tasks.js` | Task requests. | 2.8 | 2 |
 | `wallet.js` | Expense, budget and summary requests. | 5.3 | 5 |
 
@@ -434,7 +461,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
-| `AuthContext.jsx` | user, loading, login, register, logout, updateProfile, savePhoto, removePhoto, changePassword. Checks the token with /auth/me on start. | 2.4, 5.5 | 2, 5 |
+| `AuthContext.jsx` | user, loading, login, register, logout, updateProfile, savePhoto, removePhoto, changePassword. Starts with the saved user, and checks the token with /auth/me at the same time. | 2.4, 5.5, UI-15 | 2, 5 |
 | `FocusContext.jsx` | Mounts useFocusEngine once, above the routes. | 4.1 | 4 |
 | `NotificationContext.jsx` | Mounts useNotificationEngine once, above the routes. | 4.7 | 4 |
 | `RoutineContext.jsx` | Routine templates and daily instances. | 3.4, 3.5 | 3 |
@@ -442,7 +469,7 @@ MapMyDay/
 | `ScheduleEditorContext.jsx` | openEditor(date) from any page. | 3.3 | 3 |
 | `TaskContext.jsx` | The task lists (today's, and the Tasks page's) and the functions that change them. | 2.8 | 2 |
 | `ThemeContext.jsx` | Light and dark theme: sets data-theme on <html> and remembers the choice. | 2.2 | 2 |
-| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. | 2.9, 5.8 | 2, 5 |
+| `ToastContext.jsx` | pushToast(message, tone) and the toast list on screen, each with a mark (✓ ! i) so the colour is never the only sign. The note about a slow server is here too. | 2.9, 5.8, UI-15 | 2, 5 |
 | `WalletContext.jsx` | One month of expenses, budgets and the summary. | 5.3 | 5 |
 
 ### `client/src/hooks/`
@@ -454,6 +481,8 @@ MapMyDay/
 | `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes, and the options every chart shares. | 4.5, UI-14 | 4 |
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
 | `useNotificationEngine.js` | Wakes every 30 s, asks notificationRules what is due, delivers it once. | 4.7 | 4 |
+| `useSettingsForm.js` | What the forms of Settings share: one save at a time, error messages, and where the focus goes. | UI-15 | - |
+| `useSlowServer.js` | The words to show when the user waits long for the server. | UI-15 | - |
 | `useStreak.js` | Loads the last year of days for the streak and the stamps, and the switch that hides both. | UI-12 | - |
 | `useTodayItems.js` | Joins slots, tasks and routine items for today into one list. Also useNowMinutes. | 3.7, UI-07 | 3 |
 | `useUndo.js` | A message with an Undo button, which offers to try again if the Undo fails. | UI-13 | - |
@@ -469,8 +498,8 @@ MapMyDay/
 | `Login.jsx` | Login form. | 2.4, UI-06 | 2 |
 | `Register.jsx` | Register form. | 2.4, UI-06 | 2 |
 | `Routines.jsx` | The list of routines: on, off, edit, delete. | 3.4, 5.8, UI-10 | 3, 5 |
-| `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
-| `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
+| `Settings.jsx` | The frame of the four parts: the title, the small menu, and what is not saved yet. | 4.7, 5.5, UI-15 | 4, 5 |
+| `Tasks.jsx` | The To do, Done and All tabs: search, filters, complete and move to today with Undo, delete (confirm dialog, then a toast). | 2.8, 2.9, UI-09 | 2 |
 | `Today.jsx` | Happening Now, Needs Review, Up next, Done today. Plus the focus panel and today's spending. | 3.7, 4.1, 5.5 | 3, 4, 5 |
 | `Wallet.jsx` | The month in one sentence, quick add, spending calendar, where it went, budgets, expenses. | 5.3, 5.4, UI-13 | 5 |
 | `Week.jsx` | The weekly recap, the seven days with one open, and the stamp book. | 3.8, 4.5, UI-08, UI-12 | 3, 4 |
@@ -486,13 +515,16 @@ MapMyDay/
 | `ChartTable.jsx` | The numbers of a chart as a table, closed until asked for. Without Chart.js, so the Wallet can use it too. | UI-13 | - |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `EditorDialog.jsx` | The panel of the day planner and the routine form. Asks before typed work is thrown away. | UI-10 | - |
+| `EmptyState.jsx` | A page with nothing in it yet: a small map, one sentence, and one next step. | UI-15 | - |
 | `Icon.jsx` | Our own icons and the logo. | UI-02 | - |
 | `Input.jsx` | A labelled input that uses only theme variables. It can have a button at its end. | 2.2, UI-06 | 2 |
+| `LoadError.jsx` | Something could not be loaded: why, what is still safe, and Try again. | UI-15 | - |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
+| `PageGuard.jsx` | Catches a page that breaks, so the menu and the other pages stay. | UI-15 | - |
 | `PasswordInput.jsx` | A password box with a Show button inside. | UI-06 | - |
-| `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
+| `ProtectedRoute.jsx` | The page when logged in, otherwise redirect to /login. | 2.5, UI-15 | 2 |
 | `RouteFocus.jsx` | On every page change: the tab's title says the page, and the focus goes to the page's h1 (or stays on a tab of Insights). | 5.8, UI-14 | 5 |
-| `Spinner.jsx` | Loading indicator shown by ProtectedRoute while /auth/me runs. Uses only theme variables. | 2.5 | 2 |
+| `Spinner.jsx` | The compass needle while something loads, and empty panels that keep the room of the content. After 5 seconds it says why it takes long. | 2.5, 6.5, UI-15 | 2, 6 |
 
 ### `client/src/components/tasks/`
 
@@ -514,6 +546,17 @@ MapMyDay/
 |---|---|---|---|
 | `PlanRoute.jsx` | The day while it is being planned, as a route or (on phones) a strip. | UI-10 | - |
 | `ScheduleEditor.jsx` | The day planner. Marks what cannot be saved while the user types. Opens with the focus on its title. | 3.3, 5.8, UI-10 | 3, 5 |
+
+### `client/src/components/settings/`
+
+| File | What goes in it | Step | Week |
+|---|---|---|---|
+| `PasswordPart.jsx` | Change the password. Other devices are logged out. | 5.5, UI-15 | 5 |
+| `PhotoField.jsx` | The profile photo: shown, changed (made small in the browser first) and removed. | 5.5, UI-15 | 5 |
+| `ProfilePart.jsx` | Photo, name, email, bio, phone, location, and the switch for the streak. | 5.5, UI-12, UI-15 | 5 |
+| `RegionPart.jsx` | The timezone, and the currency of the Wallet. | 5.5, UI-15 | 5 |
+| `RemindersPart.jsx` | Which reminders, the morning summary, quiet hours, and browser notifications (asks for permission on switch-on). | 4.7, UI-15 | 4 |
+| `Toggle.jsx` | An on/off switch with a label. | 4.7, UI-15 | 4 |
 
 ### `client/src/components/focus/`
 
@@ -562,6 +605,7 @@ MapMyDay/
 |---|---|---|---|
 | `dates.js` | toYmd(date) in local time, and other date helpers for the browser. Also monthGrid, stepDay and dayParts for the calendars, deviceTimezone and timezoneList. | 3.1, 5.4, 5.5, 5.8 | 3, 5 |
 | `dayItems.js` | What is on a day and how it is counted, for Today, Week and Calendar: joinDay, dayOf, bucketDayItems, summarizeDay, openItems. Also slotForSave. Pure functions. | 3.7, UI-07 | 3 |
+| `focus.js` | Puts the keyboard focus on the title when the button that had it is gone. | UI-15 | - |
 | `focusTimer.js` | The focus timer's rules: start, pause, resume, finish, time left, breaks, how long to focus on a slot. Pure functions. | 4.1, UI-11 | 4 |
 | `image.js` | shrinkPhoto: draws a chosen photo again on a canvas, 256 px, as a JPEG under 200 KB. fitSize is pure. | 5.5 | 5 |
 | `insights.js` | Which days the line shows, and the sentence over each chart, or none if the data is not enough. Pure functions. | UI-14 | - |
@@ -573,7 +617,9 @@ MapMyDay/
 | `streak.js` | The rules of the streak, its words, and which days get a stamp. Pure functions. | UI-12 | - |
 | `money.js` | parseMoney and formatMoney with whole-number cents. Also readAmount for forms and formatMoneyShort for calendar cells; CURRENCIES and currencyName. | 5.1, 5.3, 5.4, 5.5 | 5 |
 | `notificationRules.js` | collectDueTriggers: which reminders are due now. A pure function. | 4.6 | 4 |
+| `pages.js` | The name of each page, for the browser tab and for a page that could not be opened. | 5.8, UI-15 | 5 |
 | `storage.js` | Safe localStorage read and write (try/catch, per-user keys). Also the offline session queue and sent-reminder list. | 4.1, 4.2, 4.7 | 4 |
+| `taskGroups.js` | The three tabs of the Tasks page and the groups inside each. Pure functions. | UI-09 | - |
 | `taskLists.js` | Today's tasks and the Tasks page's tasks, and how a change reaches both. Pure functions. | BUG-008 | - |
 | `walletSummary.js` | summarizeMonth (totals, one row per category, budget state), monthBar, groupByDay, shiftMonth, inMonth, totalsByDay, spendLevel. Pure functions. | 5.3, 5.4, UI-13 | 5 |
 
@@ -831,6 +877,7 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/.env` | You copy .env.example | 2.1 | Real local settings. Never committed |
 | `client/dist/` | npm run build | 2.1 | The built website. Never committed |
 | `client/src/utils/notificationRules.test.js` | You | 4.6 | Tests for the reminder rules |
+| `client/src/api/slowServer.test.js` | You | UI-15 | Tests for the words of a long wait: after 5 seconds, and only as long as somebody waits |
 | `client/src/utils/dayItems.test.js` | You | BUG-003, BUG-007, UI-07 | Tests for what is on a day and how it is counted, and for what the editor sends |
 | `client/src/utils/money.test.js` | You | 5.1 | Tests for parseMoney and formatMoney |
 | `client/src/utils/walletSummary.test.js` | You | 5.3 | Tests for the wallet totals and budget states |
@@ -842,8 +889,10 @@ These are made by a tool or by you during the build. Do not create them early.
 | `client/src/utils/recap.test.js` | You | UI-08 | Tests for the weekly recap: the week, the numbers, the best day, the words |
 | `client/src/utils/streak.test.js` | You | UI-12 | Tests for the streak rules, the words and the stamps |
 | `client/src/utils/image.test.js` | You | 5.5 | Tests for the photo size maths |
+| `client/src/utils/taskGroups.test.js` | You | UI-09 | Tests for the tabs and groups of the Tasks page |
 | `client/src/utils/taskLists.test.js` | You | BUG-008 | Tests for the two task lists: a load fills one, a change reaches both |
 | `server/tests/auth.test.js, ownership.test.js, schedule.test.js` | You | 5.7 | API tests (the guide's four musts) |
+| `server/tests/tasks.test.js` | You | UI-09 | Tests for the lists the Tasks page asks for |
 | `server/tests/helpers.js, security.test.js, limits.test.js, wallet.test.js, utils.test.js`, `server/vitest.config.mjs` | You | 5.7 | The shared test helper, more tests, and the Vitest settings |
 | `~/.cache/mongodb-binaries/` (outside the project) | mongodb-memory-server | 5.7, 6.1 | The MongoDB copy the tests download on their first run when no MongoDB is installed. npm install never downloads it |
 | `.github/workflows/ci.yml` | You | 6.6 | Runs the tests on every push |

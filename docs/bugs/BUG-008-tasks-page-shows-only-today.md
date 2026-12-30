@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Level** | 🟠 High |
-| **Status** | Fixed, waiting for merge |
+| **Status** | Fixed in PR #51 |
 | **Found** | 24 December 2026, during the UI check |
 | **Where** | `client/src/hooks/useTodayItems.js`, `client/src/pages/Tasks.jsx`, `client/src/context/TaskContext.jsx` |
 | **Seen on** | Local server, Chrome, 5 of 5 tries |

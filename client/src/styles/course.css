@@ -538,6 +538,13 @@
   grid-column: 1 / -1;
 }
 
+/* Its sentence needs one line on a wide screen. */
+@media (min-width: 60rem) {
+  .streak-card [aria-hidden] br {
+    display: none;
+  }
+}
+
 .stamp-book {
   margin-top: var(--space-4);
 }
@@ -1082,7 +1089,7 @@
   line-height: 1.2;
 }
 
-/* ---------- A day with nothing planned ---------- */
+/* ---------- Nothing here yet: components/common/EmptyState.jsx ---------- */
 
 .empty-map {
   position: relative;
@@ -1095,11 +1102,15 @@
 .empty-map-text {
   position: relative;
   max-width: 30rem;
-  padding: clamp(2rem, 6vw, 5rem) var(--space-6);
+  padding: clamp(2rem, 8%, 5rem) var(--space-6); /* %: less in a narrow column */
 }
 
 .empty-map-text h2 {
   font-size: var(--font-size-xl);
+}
+
+.empty-map-text h3 {
+  font-size: var(--font-size-lg);
 }
 
 .empty-map-text p {

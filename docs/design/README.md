@@ -37,8 +37,8 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 2 | Login opened Dashboard, which does not say what to do now. Today does | Match the user's goal | 🟠 High | UI-04 | Fixed |
 | 3 | On Today, a focus form with up to 4 fields was above the tasks | Most important thing first | 🟠 High | UI-05 | Fixed |
 | 4 | A red Delete on every card was louder than "Mark done" | Visual hierarchy, error prevention | 🟠 High | UI-03 | Fixed |
-| 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Open |
-| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed, waiting for merge |
+| 5 | Tasks lists only the last 7 days. A task saved for a later day is not there | Show the state of the system | 🟠 High | UI-09 | Built, waiting for merge |
+| 6 | Opening or refreshing Tasks shows only today's tasks. This is a real bug: [BUG-008](../bugs/BUG-008-tasks-page-shows-only-today.md) | Show the state of the system | 🟠 High | BUG-008 | Fixed in PR #51 |
 | 7 | No brand: standard blue and grey, the system font, and a purple lightning icon that matched nothing | Identity | 🟠 High | UI-01, UI-02 | Fixed |
 | 8 | One card style for everything, and cards hardly differed from the page (contrast 1.05:1) | Visual hierarchy | 🟡 Medium | UI-01, UI-05 | Fixed on Today. Other pages have the new colours, but still their old layout |
 | 9 | Today had 7 equal blue Complete buttons | Visual hierarchy | 🟡 Medium | UI-05 | Fixed |
@@ -46,7 +46,7 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 11 | Focus metrics can only be reached from a link on Insights | Recognise, do not remember | 🟡 Medium | UI-14 | Built, waiting for merge |
 | 12 | Finishing a task had no Undo, and Reopen was inside a closed section | User control | 🟡 Medium | UI-03, UI-05 | Fixed |
 | 13 | No icon set: an emoji bell and the text marks ‹ › × | Consistency | 🟡 Medium | UI-02 | Fixed |
-| 14 | While loading, the whole page is replaced by a spinner, title too. Empty pages are only text | Feedback | 🟡 Medium | UI-15 | Fixed on Today and Insights. Open on Week |
+| 14 | While loading, the whole page is replaced by a spinner, title too. Empty pages are only text | Feedback | 🟡 Medium | UI-15 | Built, waiting for merge |
 | 15 | Dark mode users could see a white flash when the page loads | Comfort | 🟡 Medium | UI-01 | Fixed |
 | 16 | The day boxes on Week look like buttons but do nothing | Looks must match behaviour | 🟡 Medium | UI-08 | Fixed in PR #55 |
 | 17 | Calendar says "9 planned" and shows 3, with no "6 more". The 3 are the first of the day, even if they are over | Show the state of the system | 🟡 Medium | UI-07 | Fixed in PR #56 |
@@ -65,6 +65,9 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | 30 | Escape threw away a typed plan or routine without asking (found 30 December 2026) | User control | 🟡 Medium | UI-10 | Fixed in PR #58 |
 | 31 | "Delete category" in the Wallet also removed its budgets of every other month, without asking (found 30 December 2026) | Error prevention | 🟠 High | UI-13 | Fixed in PR #59 |
 | 32 | On Insights, a new title such as "The last 90 days" stood over the numbers of other days while loading, or for good after a slow answer (found 30 December 2026) | Show the state of the system | 🟠 High | UI-14 | Built, waiting for merge |
+| 33 | With the server off, Try again made pages say that a planned day was empty (found 30 December 2026) | Show the state of the system | 🟠 High | UI-15 | Built, waiting for merge |
+| 34 | A page file that could not be loaded turned the whole app white (found 30 December 2026) | Help users recover from errors | 🟠 High | UI-15 | Built, waiting for merge |
+| 35 | After a refresh, the title and the menu were missing until the server answered, up to a minute (found 30 December 2026) | Feedback | 🟠 High | UI-15 | Built, waiting for merge |
 
 **Already good, and kept:** the skip link, keyboard calendars, messages for screen readers, the focus moving to the page title, the confirm dialog before a delete, and a table for every chart.
 
@@ -79,14 +82,14 @@ Levels: **High** = users get lost, or use the app wrongly. **Medium** = slower o
 | [UI-05](UI-05-today-as-a-course.md) | Today as a course, with the punch card | Done in PR #49 |
 | [UI-06](UI-06-login-and-register.md) | Login and Register | Done in PR #57 |
 | [UI-07](UI-07-calendar.md) | Calendar | Done in PR #56 |
-| [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Open |
-| [UI-09](UI-09-tasks.md) | Tasks, with later days | Open |
-| [UI-10](UI-10-routines-and-planner.md) | Routines and the day planner | Open |
+| [UI-08](UI-08-week-and-recap.md) | Week and the weekly recap | Done in PR #55 |
+| [UI-09](UI-09-tasks.md) | Tasks, with later days | Built, waiting for merge |
+| [UI-10](UI-10-routines-and-planner.md) | Routines and the day planner | Done in PR #58 |
 | [UI-11](UI-11-focus-scene.md) | Full-screen focus scene | Done in PR #53 |
 | [UI-12](UI-12-streaks-and-stamps.md) | Kind streaks and stamps | Done in PR #54 |
 | [UI-13](UI-13-wallet.md) | Wallet | Done in PR #59 |
 | [UI-14](UI-14-insights.md) | Insights and Focus metrics | Built, waiting for merge |
-| [UI-15](UI-15-settings-and-states.md) | Settings; loading, empty and error states | Open |
+| [UI-15](UI-15-settings-and-states.md) | Settings; loading, empty and error states | Built, waiting for merge |
 | [UI-16](UI-16-final-check.md) | Final check of every page | Open, always last |
 
 When a task is merged, change its status here and in its own file, and add the pull request number.
@@ -94,11 +97,11 @@ When a task is merged, change its status here and in its own file, and add the p
 ## Suggested order
 
 1. ~~Merge `feature/course-theme`.~~ Done.
-2. **BUG-008**, because it hides the user's own tasks. Then UI-09 on the same page.
-3. **UI-11 and UI-12.** They give people a reason to come back.
-4. UI-08, UI-07, UI-06.
-5. UI-10, UI-13, UI-14, UI-15 in any order.
-6. UI-16.
+2. ~~BUG-008, then UI-09 on the same page.~~ Built.
+3. ~~UI-11 and UI-12.~~ Done.
+4. ~~UI-08, UI-07, UI-06.~~ Done.
+5. ~~UI-10, UI-13, UI-14, UI-15.~~ Done or built.
+6. **UI-16,** after UI-09, UI-14 and UI-15 are merged.
 
 Use one branch and one pull request for each task.
 

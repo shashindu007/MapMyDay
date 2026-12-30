@@ -1,8 +1,8 @@
 // MapMyDay · client/src/components/schedule/ScheduleEditor.jsx
 // Edit a day's slots. Shows the day as a route and marks what cannot be saved while the user types.
-// Steps 3.3, 5.8, UI-10 · Weeks 3, 5 · docs/design/UI-10-routines-and-planner.md
+// Steps 3.3, 5.8, UI-10, UI-15 · Weeks 3, 5 · docs/design/UI-10-routines-and-planner.md
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { listRoutines } from '../../api/routines';
 import { TASK_PRIORITIES } from '../../api/tasks';
 import { useAuth } from '../../context/AuthContext';
@@ -16,6 +16,7 @@ import { checkRows, nextSlotTimes, planRoute } from '../../utils/planner';
 import Button from '../common/Button';
 import EditorDialog from '../common/EditorDialog';
 import Icon from '../common/Icon';
+import LoadError from '../common/LoadError';
 import Spinner from '../common/Spinner';
 import PlanRoute from './PlanRoute';
 
@@ -45,49 +46,53 @@ export default function ScheduleEditor() {
   // rows: null until THIS day is loaded. Without that rule the rows of the day before stayed when a
   // load failed, and Save wrote them over the wrong day (UI-10).
   const [{ rows, saved, steps, error: loadError }, setDay] = useState(BLANK);
-  const [attempt, setAttempt] = useState(0);
+  const latestLoad = useRef(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const today = todayIn(user.timezone);
   const isToday = editingDate === today;
 
-  // Opening: load that day fresh from the server into editable rows.
+  // Load a day fresh from the server into editable rows.
   // A row keeps every field of its slot (its id, routine links), so saving loses nothing.
-  useEffect(() => {
-    if (!editingDate) return undefined;
-    let active = true;
-    const now = todayIn(user.timezone);
-    const load = async () => {
-      setDay(BLANK);
-      setError('');
+  const load = useCallback(
+    async (date) => {
+      const request = ++latestLoad.current; // only the day that was opened last may be shown
+      const now = todayIn(user.timezone);
       try {
         // Today: first let the server put today's routine steps in, so the planner shows the same day
         // as the Today page. If only this fails, the day can still be planned.
-        if (editingDate === now) await fetchDaily(editingDate).catch(() => {});
+        if (date === now) await fetchDaily(date).catch(() => {});
         const [slots, routines] = await Promise.all([
-          fetchDay(editingDate, { force: true }),
-          editingDate > now ? listRoutines(true).then((data) => data.routines, () => []) : [],
+          fetchDay(date, { force: true }),
+          date > now ? listRoutines(true).then((data) => data.routines, () => []) : [],
         ]);
-        if (!active) return;
+        if (request !== latestLoad.current) return;
         const loaded = slots.map((slot) => ({ ...slot, key: slot.id }));
-        setDay({ rows: loaded, saved: JSON.stringify(loaded), steps: stepsFor(routines, editingDate), error: '' });
+        setDay({ rows: loaded, saved: JSON.stringify(loaded), steps: stepsFor(routines, date), error: '' });
       } catch (err) {
-        if (active) setDay({ ...BLANK, error: err.message });
+        if (request === latestLoad.current) setDay({ ...BLANK, error: err.message });
       }
-    };
-    load();
+    },
+    [user.timezone, fetchDay, fetchDaily],
+  );
+
+  useEffect(() => {
+    if (!editingDate) return undefined;
+    setDay(BLANK);
+    setError('');
+    load(editingDate);
     return () => {
-      active = false;
+      latestLoad.current += 1; // closed, or another day: an answer for this one is too late
     };
-  }, [editingDate, attempt, user.timezone, fetchDay, fetchDaily]);
+  }, [editingDate, load]);
 
   // Step 5.8: showModal() puts the focus on the first control, but what is there changes when the day
   // is loaded, and the focus then fell out to the page. The title stays, and it says which day is
   // being planned; the next Tab goes on to the first field.
   useEffect(() => {
     if (editingDate) titleRef.current?.focus();
-  }, [editingDate, attempt]);
+  }, [editingDate]);
 
   useEffect(() => {
     if (!focusNext.current) return;
@@ -160,16 +165,7 @@ export default function ScheduleEditor() {
             Plan {dayLabel(editingDate, today).toLowerCase()} <span className="editor-date">{formatDay(editingDate)}</span>
           </h2>
 
-          {loadError && (
-            <div>
-              <p className="form-error" role="alert">
-                {loadError}
-              </p>
-              <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
-                Try again
-              </Button>
-            </div>
-          )}
+          {loadError && <LoadError what="This day" error={loadError} onRetry={() => load(editingDate)} />}
           {!rows && !loadError && <Spinner label="Loading this day…" />}
 
           {rows && (

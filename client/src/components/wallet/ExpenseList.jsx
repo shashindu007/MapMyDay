@@ -1,9 +1,10 @@
 // MapMyDay · client/src/components/wallet/ExpenseList.jsx
 // The month's expenses by day, newest first, with edit in place and delete (with Undo).
-// Steps 5.3, UI-13 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.3, UI-13, UI-15 · Week 5 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef, useState } from 'react';
 import Button from '../common/Button';
+import EmptyState from '../common/EmptyState';
 import { useToast } from '../../context/ToastContext';
 import { useWallet } from '../../context/WalletContext';
 import useUndo from '../../hooks/useUndo';
@@ -12,8 +13,8 @@ import { formatMoney } from '../../utils/money';
 import { groupByDay } from '../../utils/walletSummary';
 import ExpenseForm from './ExpenseForm';
 
-// props: expenses (the month's), categories, currency, today, emptyText
-export default function ExpenseList({ expenses, categories, currency, today, emptyText }) {
+// props: expenses (the month's), categories, currency, today, emptyText, onAdd (goes to the form)
+export default function ExpenseList({ expenses, categories, currency, today, emptyText, onAdd }) {
   const { editExpense, removeExpense, restoreExpense } = useWallet();
   const { pushToast } = useToast();
   const offerUndo = useUndo();
@@ -69,9 +70,11 @@ export default function ExpenseList({ expenses, categories, currency, today, emp
       </h2>
 
       {groups.length === 0 ? (
-        <div className="card tasks-empty">
-          <p>{emptyText}</p>
-        </div>
+        <EmptyState as="h3" seed="expenses" title={emptyText} text="An amount is enough. The day and a note are behind More.">
+          <Button variant="secondary" onClick={onAdd}>
+            Add an expense
+          </Button>
+        </EmptyState>
       ) : (
         groups.map((group) => (
           <section key={group.date} className="task-group">

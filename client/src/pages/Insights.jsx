@@ -1,10 +1,11 @@
 // MapMyDay · client/src/pages/Insights.jsx
 // The frame of the Insights page: the title, the tabs Plans and Focus, and how many days the charts show.
-// UI-14 · docs/design/UI-14-insights.md
+// UI-14, UI-15 · docs/design/UI-14-insights.md
 
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import Spinner from '../components/common/Spinner';
+import PageGuard from '../components/common/PageGuard';
+import { ReportFrame } from '../components/insights/Report';
 
 const RANGES = [7, 14, 30, 90];
 // The tabs are links, because each one has its own address: a refresh, a bookmark and the Back button
@@ -47,9 +48,11 @@ export default function Insights() {
         ))}
       </nav>
       {/* The charts are loaded when they are needed. The title and the tabs are here at once. */}
-      <Suspense fallback={<Spinner label="Loading the charts…" />}>
-        <Outlet context={days} />
-      </Suspense>
+      <PageGuard inPage>
+        <Suspense fallback={<ReportFrame days={days} />}>
+          <Outlet context={days} />
+        </Suspense>
+      </PageGuard>
     </section>
   );
 }
