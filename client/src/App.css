@@ -192,7 +192,8 @@
   }
 
   .shell-rail {
-    position: static; /* it scrolls away: the bottom bar is the one that stays */
+    position: relative; /* it scrolls away: the bottom bar is the one that stays */
+    z-index: auto; /* so its menus can lie over the bottom bar */
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -227,6 +228,13 @@
     right: 0;
     bottom: auto;
     left: auto;
+    z-index: 110; /* over the messages (100): the user has just opened it */
+  }
+
+  /* The bell is in the middle of the bar. A panel that ends under it went over the left edge of a
+     phone, and the times of the reminders could not be seen. So it is placed from the bar itself. */
+  .shell-bell {
+    position: static;
   }
 
   .shell-tabs {
@@ -236,10 +244,14 @@
     left: 0;
     z-index: 15;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0 var(--space-1) env(safe-area-inset-bottom);
     border-top: 2px solid var(--border);
     background: var(--surface);
+  }
+
+  .shell-tabs:has(.shell-more) {
+    z-index: 110;
   }
 
   /* Tab moves the page so that what it reaches is not under the bottom bar (WCAG 2.4.11). */
@@ -291,6 +303,19 @@
 /* The main action, in the middle, standing out of the bar like a flag on the course. */
 .shell-tab-plan {
   color: var(--text);
+}
+
+/* Very large text on a phone (a setting of the phone or the browser). The name of the app and big words in the
+   bottom bar pushed the user menu and More off the screen. No screen with normal text is this narrow. */
+@media (max-width: 18rem) {
+  .shell-rail .shell-brand {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .shell-tab {
+    font-size: 3.4vw;
+  }
 }
 
 .shell-tab-disc {
@@ -731,8 +756,10 @@ button.task-check:hover:not(:disabled) .checkpoint-disc {
 }
 
 .dash-cal-month {
+  min-width: 0;
   margin: 0;
   font-size: var(--font-size-md);
+  text-align: center;
 }
 
 .dash-cal {
@@ -861,14 +888,6 @@ button.task-check:hover:not(:disabled) .checkpoint-disc {
 }
 
 /* ---------- Today page (pages/Today.jsx) ---------- */
-
-.today-summary {
-  margin-top: var(--space-4);
-}
-
-.today-summary-line {
-  margin: 0 0 var(--space-2);
-}
 
 /* A thin bar that fills from the left. Used for the day and for the running slot. */
 .progress {
@@ -1072,6 +1091,7 @@ button.day-pick.on {
 
 .routine-marks {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 3px;
 }
 
@@ -1316,11 +1336,12 @@ button.day-pick.on {
 }
 
 .chart-table {
-  margin-top: var(--space-3);
+  margin-top: var(--space-1);
   font-size: var(--font-size-sm);
 }
 
 .chart-table summary {
+  padding-block: 0.75rem; /* 44 px high, as every control */
   cursor: pointer;
   color: var(--primary);
 }
@@ -1333,6 +1354,7 @@ button.day-pick.on {
 
 .chart-table th,
 .chart-table td {
+  overflow-wrap: anywhere;
   text-align: left;
   padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--border);
@@ -1484,10 +1506,6 @@ button.day-pick.on {
 }
 
 /* Step 4.7: the bell and the notification settings */
-.shell-bell {
-  position: relative;
-}
-
 .shell-bell-button {
   position: relative;
   width: 2.75rem;
@@ -1513,6 +1531,13 @@ button.day-pick.on {
   max-height: 70vh;
   padding: var(--space-3) var(--space-4);
   overflow-y: auto;
+}
+
+@media (max-width: 60rem) {
+  .shell-bell-panel {
+    right: var(--space-4);
+    max-height: max(12rem, calc(100vh - 11rem)); /* it ends above the bottom bar */
+  }
 }
 
 .bell-title {
@@ -1837,6 +1862,7 @@ button.day-pick.on {
 .budget-badge-near {
   border-color: var(--warning);
   color: var(--warning);
+  white-space: normal; /* the longest badge: "Near the limit, 98% used" */
 }
 
 .budget-badge-over {
@@ -1865,6 +1891,7 @@ button.day-pick.on {
 
 .budget-new .field {
   flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .expense-section {

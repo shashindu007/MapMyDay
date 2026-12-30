@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/common/NotificationBell.jsx
 // Bell with today's sent reminders and what is coming up.
-// Step 4.7 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.7, UI-16 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -47,7 +47,8 @@ export default function NotificationBell() {
         {sent.length > 0 && <span className="shell-bell-count" aria-hidden="true">{sent.length}</span>}
       </button>
       {open && (
-        <div id="bell-panel" className="shell-user-menu shell-bell-panel">
+        // tabIndex 0: a long list scrolls, and it has nothing inside that Tab could reach. Then the arrow keys scroll it.
+        <div id="bell-panel" className="shell-user-menu shell-bell-panel" tabIndex={0} role="region" aria-label="Notifications">
           {!prefs.enabled && (
             <p className="page-note">
               Reminders are off. <Link to="/settings/reminders" onClick={() => setOpen(false)}>Turn them on in Settings</Link>

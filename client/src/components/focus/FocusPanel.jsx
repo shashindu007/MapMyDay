@@ -1,6 +1,6 @@
 // MapMyDay · client/src/components/focus/FocusPanel.jsx
 // Timer controls on Today: duration, start, pause, resume, finish. Opens the focus screen. Shows if a finished session is saved.
-// Steps 4.1, 4.2, UI-05, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
+// Steps 4.1, 4.2, UI-05, UI-11, UI-16 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,14 +18,16 @@ import SaveLine from './SaveLine';
 function FocusSetup({ currentSlot, nowMinutes, onStart }) {
   const categoryListId = useId();
   const [categories, setCategories] = useState([]);
-  const [mode, setMode] = useState(currentSlot ? 'bound' : 'adhoc');
+  const [chosenMode, setMode] = useState(null); // null until the user chooses
   const [title, setTitle] = useState('');
   const [typedMinutes, setTypedMinutes] = useState(null); // null until the user chooses a time
   const [category, setCategory] = useState('');
   const [goal, setGoal] = useState('');
   const [error, setError] = useState('');
 
-  // The slot can end while the form is open. Then "this slot" is gone, so fall back to free work.
+  // What is on now is offered first, also when it was planned or began while the form was open. Somebody
+  // who has typed something else is not interrupted. The slot can also end: then it is free work again.
+  const mode = chosenMode ?? (title ? 'adhoc' : 'bound');
   const bound = mode === 'bound' && currentSlot !== null;
 
   // Calculated, not kept in state: Today can stay open for hours, and the offer must follow the clock
@@ -51,10 +53,12 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
     const whole = Number(minutes);
     if (!Number.isInteger(whole) || whole < MIN_MINUTES || whole > MAX_MINUTES) {
       setError(`Choose a whole number of minutes from ${MIN_MINUTES} to ${MAX_MINUTES}.`);
+      e.currentTarget.elements.minutes.select();
       return;
     }
     if (!bound && !title.trim()) {
       setError('Say what you will work on.');
+      e.currentTarget.elements.title.focus();
       return;
     }
     setError('');
@@ -96,6 +100,7 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
         {!bound && (
           <Input
             label="What will you work on?"
+            name="title"
             value={title}
             maxLength={200}
             onChange={(e) => setTitle(e.target.value)}
@@ -105,6 +110,7 @@ function FocusSetup({ currentSlot, nowMinutes, onStart }) {
         <div className="focus-length">
           <Input
             label="Minutes"
+            name="minutes"
             type="number"
             inputMode="numeric"
             min={MIN_MINUTES}

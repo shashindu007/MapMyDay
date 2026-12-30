@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #61 |
 | **Do first** | UI-06 to UI-14 |
 | **Files** | `client/src/pages/Settings.jsx` with new `client/src/components/settings/` and `client/src/hooks/useSettingsForm.js`; new `EmptyState.jsx`, `LoadError.jsx` and `PageGuard.jsx`, and `Spinner.jsx` in `client/src/components/common/`; new `client/src/api/slowServer.js` with tests, `client/src/hooks/useSlowServer.js`, `client/src/api/client.js`; new `client/src/utils/focus.js` and `pages.js`; `client/src/context/AuthContext.jsx`; all pages |
 

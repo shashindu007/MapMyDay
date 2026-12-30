@@ -18,7 +18,7 @@ import { useSchedule } from '../context/ScheduleContext';
 import { useScheduleEditor } from '../context/ScheduleEditorContext';
 import useCalendarKeys from '../hooks/useCalendarKeys';
 import { useNowMinutes } from '../hooks/useTodayItems';
-import { addDays, dayLabel, dayParts, formatDay, monthGrid, monthRange, todayIn } from '../utils/dates';
+import { addDays, dayLabel, dayParts, formatDay, formatMonth, monthGrid, monthRange, todayIn } from '../utils/dates';
 import { dayOf, dotsFor, openItems } from '../utils/dayItems';
 import { dayWords } from '../utils/recap';
 import '../styles/course.css';
@@ -130,9 +130,7 @@ export default function Dashboard() {
 
   const days = monthGrid(month); // utils/dates.js, shared with the Wallet's spending calendar
   const { start, end } = monthRange(month);
-  const monthWords = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${month}-01T00:00:00Z`),
-  );
+  const monthWords = formatMonth(month);
   const inShownMonth = (day) => day >= start && day <= end;
 
   // Step 5.8: one Tab stop, arrow keys between days, as in the Wallet's calendar (hooks/useCalendarKeys.js).

@@ -1,6 +1,6 @@
 // MapMyDay · client/src/pages/Today.jsx
 // The day as a course: what is on now, today's card, the route, any time, focus and spending.
-// Steps 3.7, 4.1, 5.3, UI-05, UI-11, UI-12, UI-15 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
+// Steps 3.7, 4.1, 5.3, UI-05, UI-11, UI-12, UI-15, UI-16 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -275,10 +275,12 @@ export default function Today() {
     return (
       <div className="item">
         <div className="task-body">
-          <p className="item-when">
-            {item.startMinutes !== null && <span className="task-time">{timeWords(item)}</span>}
-            {word && <span className={`item-state is-${state}`}>{word}</span>}
-          </p>
+          {(item.startMinutes !== null || word) && (
+            <p className="item-when">
+              {item.startMinutes !== null && <span className="task-time">{timeWords(item)}</span>}
+              {word && <span className={`item-state is-${state}`}>{word}</span>}
+            </p>
+          )}
           <h3 id={headingId(item)} className="item-title" tabIndex={-1}>
             {item.title}
           </h3>
@@ -331,7 +333,7 @@ export default function Today() {
               <h2 id="course-title">Your route</h2>
               {reviewCount > 0 && <p className="course-review">{countWords(reviewCount, 'item')} to answer</p>}
               <Button variant="quiet" onClick={planToday}>
-                Change the plan
+                Plan today
               </Button>
             </div>
             {stops.length > 0 ? (

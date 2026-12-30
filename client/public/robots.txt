@@ -1,0 +1,3 @@
+# MapMyDay: search engines may read the site. Everything private is behind the login.
+User-agent: *
+Allow: /

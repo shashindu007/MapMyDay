@@ -119,6 +119,14 @@ describe('contours', () => {
     expect(contourMap('2026-12-25')).not.toEqual(contourMap('2026-12-26'));
     expect(JSON.stringify(contourMap('2026-12-25'))).not.toContain('NaN');
   });
+
+  it('skips the empty squares without losing a line (UI-16)', () => {
+    // Two hills and flat ground between them: most squares have no line in them.
+    const hills = (x, y) => Math.exp(-((x - 5) ** 2 + (y - 5) ** 2) / 8) + Math.exp(-((x - 11) ** 2 + (y - 11) ** 2) / 8);
+    const lines = contourLines(hills, 16, 16, 0.5);
+    expect(lines).toHaveLength(2); // one ring round each hill
+    for (const line of lines) expect(line[0]).toEqual(line.at(-1)); // both are closed
+  });
 });
 
 describe('countWords', () => {

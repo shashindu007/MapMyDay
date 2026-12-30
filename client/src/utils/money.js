@@ -1,6 +1,8 @@
 // MapMyDay · client/src/utils/money.js
 // parseMoney and formatMoney with whole-number cents.
-// Step 5.1 · Week 5 · docs/FILE-STRUCTURE.md
+// Steps 5.1, UI-16 · Week 5 · docs/FILE-STRUCTURE.md
+
+import { numberFormat } from './intl';
 
 // THE BIG IDEA: a computer cannot store most decimals exactly. In JavaScript
 //   0.1 + 0.2   is 0.30000000000000004
@@ -20,7 +22,7 @@ export const DEFAULT_CURRENCY = 'LKR';
 // null for a code that is not a currency, such as 'XYZ1'.
 export const currencyDecimals = (currency) => {
   try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+    return numberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
   } catch {
     return null; // Intl throws a RangeError for an unknown code
   }
@@ -74,7 +76,7 @@ export const centsToText = (cents, currency = DEFAULT_CURRENCY) => {
 // A number that is not whole cents is a bug in our code, so it throws instead of showing a wrong amount.
 export const formatMoney = (cents, currency = DEFAULT_CURRENCY, locale = undefined) => {
   const code = isCurrency(currency) ? currency : DEFAULT_CURRENCY;
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(centsToText(cents, code));
+  return numberFormat(locale, { style: 'currency', currency: code }).format(centsToText(cents, code));
 };
 
 // ---------- For forms (Step 5.3) ----------
@@ -104,7 +106,7 @@ export const readAmount = (text, currency) => {
 // for a calendar cell, where 'LKR 1,234.50' does not fit. Always show the full amount nearby
 // (a label or a title), because this one is rounded. Display only: never read it back.
 export const formatMoneyShort = (cents, currency = DEFAULT_CURRENCY, locale = undefined) =>
-  new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(centsToText(cents, isCurrency(currency) ? currency : DEFAULT_CURRENCY));
+  numberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(centsToText(cents, isCurrency(currency) ? currency : DEFAULT_CURRENCY));
 
 // ---------- The currencies a user can choose (Step 5.5) ----------
 
