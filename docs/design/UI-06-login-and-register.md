@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #57 |
 | **Do first** | UI-05 |
 | **Files** | `client/src/pages/Login.jsx`, `Register.jsx` and `Settings.jsx`, `client/src/App.jsx`, new `client/src/components/course/Welcome.jsx`, `client/src/components/common/PasswordInput.jsx` and `client/src/hooks/useAuthForm.js`, `client/src/components/common/Input.jsx`, `client/src/styles/base.css` |
 

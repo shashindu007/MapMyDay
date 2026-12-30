@@ -829,11 +829,117 @@ button.day-pick.on {
   margin-top: var(--space-4);
 }
 
-.routine-dot {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
+/* the loop | name, days and steps | the buttons */
+.routine-card {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.loop {
+  width: 100%;
+}
+
+.loop path {
+  fill: var(--surface-sunk);
+  stroke: var(--loop);
+  stroke-width: 4;
+}
+
+.loop circle {
+  fill: var(--surface);
+  stroke: var(--loop);
+  stroke-width: 2.5;
+}
+
+.loop text {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.loop .loop-count {
+  font-size: 26px;
+}
+
+/* Off: a track that nobody runs now. The word "Off" is beside the name. */
+.loop.is-off path {
+  stroke-dasharray: 5 5;
+}
+
+.loop.is-off path,
+.loop.is-off circle {
+  stroke: var(--text-muted);
+}
+
+.routine-when {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.routine-marks {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.routine-marks span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+
+.routine-marks .on {
+  border: 0;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+/* All steps, in one or two columns. The number is the one on the loop. */
+.routine-steps {
+  margin: var(--space-3) 0 0;
+  padding-left: 1.75rem;
+  columns: 16rem;
+  column-gap: var(--space-6);
+}
+
+.routine-steps li {
+  padding: 0.125rem 0;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.routine-steps li::marker {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.routine-off {
+  margin-left: var(--space-1);
+}
+
+.routine-steps .task-time {
   margin-right: var(--space-2);
+}
+
+.routine-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
   border-radius: 50%;
 }
 
@@ -884,7 +990,7 @@ button.day-pick.on {
 
 /* title (grows) | start | end | remove */
 .routine-item-row {
-  grid-template-columns: minmax(8rem, 1fr) auto auto auto;
+  grid-template-columns: minmax(8rem, 1fr) 8.5rem 8.5rem auto;
 }
 
 @media (max-width: 42rem) {
@@ -892,13 +998,58 @@ button.day-pick.on {
     grid-template-columns: 1fr;
   }
 
-  /* the title, then the two times and remove */
+  /* the title and remove, then the two times below them: wide enough for AM and PM */
+  .editor-row.routine-item-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .routine-item-row .editor-slot-title {
-    flex: 1 1 100%;
+    grid-area: 1 / 1 / 2 / -1;
+    margin-right: calc(2.75rem + var(--space-2));
   }
 
   .routine-item-row .editor-remove {
-    margin-left: auto;
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .routine-item-row input[type='time'] {
+    grid-row: 2;
+  }
+
+  /* the loop beside name and days, and the steps below them with the whole width */
+  .routine-card {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0 var(--space-3);
+  }
+
+  .routine-card .loop {
+    grid-row: 1 / span 4;
+  }
+
+  .routine-body {
+    display: contents;
+  }
+
+  .routine-steps,
+  .routine-card .task-actions {
+    grid-column: 1 / -1;
+  }
+
+  .routine-card .task-actions {
+    margin-top: var(--space-3);
+  }
+}
+
+@media (max-width: 22rem) {
+  .routine-card {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .routine-marks span {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }
 

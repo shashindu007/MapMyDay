@@ -13,7 +13,8 @@ const {
 } = require('../controllers/categoryController');
 const { requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { KINDS, HEX_COLOR } = require('../models/Category');
+const { KINDS } = require('../models/Category');
+const { HEX_COLOR, COLOR_MESSAGE } = require('../utils/colors');
 
 // optional: the field may be left out, as in an update. If it is sent, it is still checked.
 const field = (name, optional) => (optional ? body(name).optional() : body(name));
@@ -30,7 +31,7 @@ const colorRule = () =>
     .optional()
     .isString().withMessage('Colour must be text').bail()
     .trim()
-    .matches(HEX_COLOR).withMessage('Colour must look like #3B82F6');
+    .matches(HEX_COLOR).withMessage(COLOR_MESSAGE);
 
 const iconRule = () =>
   body('icon')
