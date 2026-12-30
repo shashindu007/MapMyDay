@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import * as authApi from '../api/auth';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
+import PasswordInput from '../components/common/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
@@ -339,9 +340,9 @@ function PasswordSettings() {
     <form className="card settings-card" onSubmit={save} noValidate aria-labelledby="password-title">
       <h2 id="password-title">Password</h2>
       {/* autoComplete: a password manager fills the right box, and offers to save the new one. */}
-      <Input label="Current password" name="currentPassword" type="password" autoComplete="current-password" value={form.currentPassword} onChange={update} error={errors.currentPassword} />
-      <Input label="New password (8 to 72 characters)" name="newPassword" type="password" autoComplete="new-password" value={form.newPassword} onChange={update} error={errors.newPassword} />
-      <Input label="New password again" name="confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={update} error={errors.confirm} />
+      <PasswordInput label="Current password" name="currentPassword" autoComplete="current-password" value={form.currentPassword} onChange={update} error={errors.currentPassword} />
+      <PasswordInput label="New password (8 to 72 characters)" name="newPassword" autoComplete="new-password" value={form.newPassword} onChange={update} error={errors.newPassword} />
+      <PasswordInput label="New password again" name="confirm" autoComplete="new-password" value={form.confirm} onChange={update} error={errors.confirm} />
       <p className="settings-hint">Changing it logs you out on every other device.</p>
       <div>
         <Button type="submit" disabled={saving}>

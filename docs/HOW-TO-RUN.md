@@ -57,7 +57,7 @@ Wait until you see:
 Leave this terminal open too. The website updates by itself when you save a file.
 
 ### Step 5. Open it in the browser
-- **Website:** http://localhost:5173. You see the **Login** page. The first time, click **Create one** (under the form). Registering logs you in and opens **Today**.
+- **Website:** http://localhost:5173. You see the **Login** page. The first time, click **Create one** (under the form). **Show** in the password box lets you read what you type. Registering logs you in and opens **Today**.
 - **Server check:** http://localhost:3010/health. You see `{"ok":true}`. A line like `GET /health 200 4ms` also appears in Terminal 1.
 
 ### Step 6. Stop everything

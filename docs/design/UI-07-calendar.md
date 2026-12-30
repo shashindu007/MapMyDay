@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built, waiting for merge |
+| **Status** | Done in PR #56 |
 | **Do first** | UI-05, UI-08 (the list of a day, and the counts of routine steps) |
 | **Files** | `client/src/pages/Dashboard.jsx` and `Week.jsx`, `client/src/utils/dayItems.js` with tests, `client/src/hooks/useTodayItems.js`, new `client/src/components/course/DayPlan.jsx`, `client/src/api/tasks.js` and `analytics.js`, `client/src/App.css` |
 

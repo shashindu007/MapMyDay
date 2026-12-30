@@ -42,6 +42,7 @@ MapMyDay/
 |   |   |   |   |-- Icon.jsx
 |   |   |   |   |-- Input.jsx
 |   |   |   |   |-- NotificationBell.jsx
+|   |   |   |   |-- PasswordInput.jsx
 |   |   |   |   |-- ProtectedRoute.jsx
 |   |   |   |   |-- RouteFocus.jsx
 |   |   |   |   `-- Spinner.jsx
@@ -55,7 +56,8 @@ MapMyDay/
 |   |   |   |   |-- StampBook.jsx
 |   |   |   |   |-- StreakLine.jsx
 |   |   |   |   |-- WeekLegs.jsx
-|   |   |   |   `-- WeekRecap.jsx
+|   |   |   |   |-- WeekRecap.jsx
+|   |   |   |   `-- Welcome.jsx
 |   |   |   |-- focus/
 |   |   |   |   |-- FocusPanel.jsx
 |   |   |   |   |-- FocusScene.jsx
@@ -81,6 +83,7 @@ MapMyDay/
 |   |   |   |-- ToastContext.jsx
 |   |   |   `-- WalletContext.jsx
 |   |   |-- hooks/
+|   |   |   |-- useAuthForm.js
 |   |   |   |-- useCalendarKeys.js
 |   |   |   |-- useChartColors.js
 |   |   |   |-- useFocusEngine.js
@@ -422,6 +425,7 @@ MapMyDay/
 
 | File | What goes in it | Step | Week |
 |---|---|---|---|
+| `useAuthForm.js` | What Login and Register share: sending once, error messages, and the focus on the box to change. | UI-06 | - |
 | `useCalendarKeys.js` | Keyboard moves for a month calendar: one Tab stop, arrow keys between days (roving tabindex). Used by the Dashboard and the Wallet. | 5.4, 5.8 | 5 |
 | `useChartColors.js` | The theme's colours for Chart.js, read again when the theme changes. | 4.5 | 4 |
 | `useFocusEngine.js` | Focus timer state: idle, running, paused, done. Saved to localStorage. | 4.1, 4.2 | 4 |
@@ -436,8 +440,8 @@ MapMyDay/
 | `Analytics.jsx` | Summary numbers, trend line, time-management charts. | 4.5 | 4 |
 | `Dashboard.jsx` | The Calendar page: a month with a mark on each day, the plan of the chosen day, tasks of the next 7 days. | 3.8, 5.8, UI-07 | 3, 5 |
 | `FocusMetrics.jsx` | Focus totals, charts and insights. | 4.5 | 4 |
-| `Login.jsx` | Login form. | 2.4 | 2 |
-| `Register.jsx` | Register form. | 2.4 | 2 |
+| `Login.jsx` | Login form. | 2.4, UI-06 | 2 |
+| `Register.jsx` | Register form. | 2.4, UI-06 | 2 |
 | `Routines.jsx` | List and edit routine templates. | 3.4, 5.8 | 3, 5 |
 | `Settings.jsx` | Profile, photo, timezone, currency, notifications (asks browser permission on switch-on), password. | 4.7, 5.5 | 4, 5 |
 | `Tasks.jsx` | Task log: search, filters, groups by day, mark done, delete (confirm dialog, then a toast). | 2.8, 2.9 | 2 |
@@ -454,8 +458,9 @@ MapMyDay/
 | `ChartCard.jsx` | One chart in a card: title, empty state, the chart (its canvas named with a summary), and the numbers as a table. Also StatTile. | 4.5, 5.8 | 4, 5 |
 | `ConfirmDialog.jsx` | 'Are you sure?' dialog. Closes on Escape and returns focus. | 2.9 | 2 |
 | `Icon.jsx` | Our own icons and the logo. | UI-02 | - |
-| `Input.jsx` | A labelled input that uses only theme variables. | 2.2 | 2 |
+| `Input.jsx` | A labelled input that uses only theme variables. It can have a button at its end. | 2.2, UI-06 | 2 |
 | `NotificationBell.jsx` | Bell with today's sent reminders and what is coming up. | 4.7 | 4 |
+| `PasswordInput.jsx` | A password box with a Show button inside. | UI-06 | - |
 | `ProtectedRoute.jsx` | Spinner while loading, the page when logged in, otherwise redirect to /login. | 2.5 | 2 |
 | `RouteFocus.jsx` | On every page change: the tab's title says the page, and the focus goes to the page's h1. | 5.8 | 5 |
 | `Spinner.jsx` | Loading indicator shown by ProtectedRoute while /auth/me runs. Uses only theme variables. | 2.5 | 2 |
@@ -503,6 +508,7 @@ MapMyDay/
 | `StreakLine.jsx` | "12 days on course" and one kind sentence. | UI-12 | - |
 | `WeekLegs.jsx` | The week as seven legs of a route. Each day is a button. | UI-08 | - |
 | `WeekRecap.jsx` | The recap on the Week page: time, focus, best day and one sentence. | UI-08 | - |
+| `Welcome.jsx` | Around Login and Register: a map that says what the app does. | UI-06 | - |
 
 ### `client/src/utils/`
 

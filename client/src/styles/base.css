@@ -114,11 +114,12 @@ p[tabindex='-1']:focus {
 }
 
 /* The button goes down a little under the finger, like the punch it stands for. */
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled='true']) {
   transform: translateY(2px) scale(0.98);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -128,7 +129,7 @@ p[tabindex='-1']:focus {
   color: var(--on-primary);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--primary-hover);
 }
 
@@ -138,7 +139,7 @@ p[tabindex='-1']:focus {
   border-color: var(--border-strong);
 }
 
-.btn-secondary:hover:not(:disabled) {
+.btn-secondary:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -148,7 +149,7 @@ p[tabindex='-1']:focus {
   color: var(--on-danger);
 }
 
-.btn-danger:hover:not(:disabled) {
+.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--danger-hover);
 }
 
@@ -162,7 +163,7 @@ p[tabindex='-1']:focus {
   font-weight: 600;
 }
 
-.btn-quiet:hover:not(:disabled) {
+.btn-quiet:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--border-strong);
   color: var(--text);
 }
@@ -249,32 +250,260 @@ p[tabindex='-1']:focus {
   font-size: var(--font-size-sm);
 }
 
-/* ---------- Login and Register (pages/Login.jsx, pages/Register.jsx) ---------- */
+/* A box with a button inside, at its end (components/common/PasswordInput.jsx). */
+.field-box {
+  position: relative;
+  display: grid;
+}
 
-.auth-page {
+.field-box .field-input {
+  padding-right: 4.5rem;
+}
+
+.field-end {
+  position: absolute;
+  inset: 0 0 0 auto;
+  min-width: 4rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field-end:hover {
+  text-decoration: underline;
+}
+
+/* Edge has its own eye button in password boxes. One is enough. */
+.field-input::-ms-reveal {
+  display: none;
+}
+
+/* ---------- Login and Register (components/course/Welcome.jsx, pages/Login.jsx, pages/Register.jsx) ---------- */
+
+/* Phones first: a strip of the map with its three checkpoints side by side, and the form below it. */
+.welcome {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+
+.welcome-map {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--bg);
+}
+
+.welcome-map > :not(.contours) {
+  position: relative;
+}
+
+.welcome-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 100vh;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.welcome-line {
+  display: none;
+}
+
+.welcome-steps {
+  --mark: 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.welcome-steps strong {
+  font-family: var(--font-display);
+}
+
+/* The height lines stop around the words, as on a printed map. Text with lines through it is hard to read. */
+.welcome-steps li > div:last-child {
+  background: var(--bg);
+  box-shadow: 0 0 0.5rem 0.5rem var(--bg);
+}
+
+.welcome-steps p,
+.welcome-steps .course-leg {
+  display: none;
+}
+
+.welcome-steps .course-mark {
+  position: relative;
+  display: block;
+  transform: none;
+}
+
+.welcome-steps .checkpoint {
+  width: var(--mark);
+  height: var(--mark);
+}
+
+/* The route between the marks, from the middle of one to the middle of the next. */
+.welcome-steps li + li::before {
+  position: absolute;
+  top: calc(var(--mark) / 2 - 2px);
+  right: 50%;
+  width: 100%;
+  border-top: 4px solid var(--primary);
+  content: '';
+  animation: welcome-draw 0.4s calc(var(--i) * 0.4s) linear backwards;
+}
+
+@keyframes welcome-draw {
+  from {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+  to {
+    clip-path: inset(-4px 0 -4px 0);
+  }
+}
+
+.welcome-form {
+  display: grid;
+  align-items: start;
+  justify-items: center;
   padding: var(--space-4);
 }
 
-.auth-card {
+.auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
   max-width: 24rem;
-  padding: var(--space-6) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
-.auth-card h1 {
+.auth-form h1 {
   margin: 0;
   font-size: var(--font-size-lg);
+}
+
+/* Wide screens: the map on the left as tall as the window, the form on the right. */
+@media (min-width: 60rem) {
+  .welcome {
+    grid-template-rows: none;
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .welcome-map {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-6);
+  }
+
+  .welcome-map > .welcome-brand {
+    position: absolute;
+    top: var(--space-5);
+    left: var(--space-6);
+  }
+
+  .welcome-line {
+    display: block;
+    margin: var(--space-6) 0 var(--space-6);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1rem + 2.6vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    align-self: flex-start;
+    background: var(--bg);
+    box-shadow: 0 0 0.5rem 0.25rem var(--bg);
+  }
+
+  .welcome-steps {
+    --mark: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 34rem;
+    margin: 0;
+  }
+
+  .welcome-steps li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: start;
+    justify-items: start;
+    gap: 0;
+    min-height: 8rem;
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .welcome-steps li:last-child {
+    min-height: 0;
+  }
+
+  .welcome-steps strong {
+    display: block;
+    padding-top: var(--space-2);
+    font-size: var(--font-size-lg);
+    line-height: 1.25;
+  }
+
+  .welcome-steps p {
+    display: block;
+    margin: var(--space-1) 0 0;
+    color: var(--text-muted);
+  }
+
+  .welcome-steps .course-track {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+
+  .welcome-steps .course-leg {
+    display: block;
+    animation: draw-leg 0.5s calc(0.2s + var(--i) * 0.5s) linear backwards;
+  }
+
+  .welcome-steps .course-mark {
+    position: absolute;
+    left: var(--bend);
+    transform: translateX(-50%);
+  }
+
+  .welcome-steps li + li::before {
+    content: none;
+  }
+
+  .welcome-form {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .auth-form {
+    gap: var(--space-4);
+  }
+
+  .auth-form h1 {
+    font-size: var(--font-size-xl);
+  }
 }
 
 .form-error {
