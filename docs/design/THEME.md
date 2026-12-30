@@ -86,6 +86,7 @@ Lively at key moments, calm while you work.
 | An item is completed | Its box on the card is punched |
 | The last item is completed | A stamp comes down on the card |
 | Today opens | The route is drawn |
+| A focus session runs | A runner goes slowly from the start to the checkpoint |
 | A message or dialog opens | It slides in |
 | Loading | A compass needle looks for north |
 

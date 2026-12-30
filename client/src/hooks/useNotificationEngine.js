@@ -1,6 +1,6 @@
 // MapMyDay · client/src/hooks/useNotificationEngine.js
 // Wakes every 30 s, asks notificationRules what is due, delivers it once.
-// Step 4.7 · Week 4 · docs/FILE-STRUCTURE.md
+// Step 4.7, UI-11 · Week 4 · docs/FILE-STRUCTURE.md
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -34,6 +34,18 @@ export const mergePrefs = (saved) => ({
 const clock = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 export const notificationSupport = () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+
+// A system notification, for when nobody can see the page. Only when the user switched it on (wanted),
+// the browser allows it, and the tab is hidden. When the tab is open, the page itself says it.
+// tag: a second one with the same tag replaces the first, so two tabs do not show it twice.
+export const notifyIfHidden = (message, tag, wanted) => {
+  if (!wanted || notificationSupport() !== 'granted' || document.visibilityState !== 'hidden') return;
+  try {
+    new Notification('MapMyDay', { body: message, tag });
+  } catch {
+    // Some phones only allow notifications from a service worker. The message in the page is enough.
+  }
+};
 
 // THE DOING PART. notificationRules.js decides what is due; this hook only:
 //   1. wakes every 30 seconds (and when the tab comes back),
@@ -77,15 +89,7 @@ export default function useNotificationEngine() {
 
       for (const trigger of due) {
         pushToast(trigger.message, 'info');
-        // A system notification only when the user switched it on, the browser allows it, and the
-        // tab is hidden. When the tab is open, the toast is already on screen.
-        if (prefs.browser_push && notificationSupport() === 'granted' && document.visibilityState === 'hidden') {
-          try {
-            new Notification('MapMyDay', { body: trigger.message, tag: trigger.key });
-          } catch {
-            // Some phones only allow notifications from a service worker. The toast is enough.
-          }
-        }
+        notifyIfHidden(trigger.message, trigger.key, prefs.browser_push);
       }
       const entries = due.map(({ key, type, title, message }) => ({ key, type, title, message, at: clock(now) }));
       setLog(addToSentLog(logKey, today, entries));

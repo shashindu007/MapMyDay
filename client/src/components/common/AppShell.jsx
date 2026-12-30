@@ -1,7 +1,7 @@
 // MapMyDay · client/src/components/common/AppShell.jsx
 // The frame of every private page: side rail on a wide screen, top bar and bottom bar on a small one.
 // Plan day (opens the schedule editor), focus badge, bell, user menu.
-// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
+// Steps 2.5, 3.3, 4.1, 4.7, 5.8, UI-04, UI-11 · Weeks 2, 3, 4, 5 · docs/design/UI-04-navigation.md
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -54,15 +54,16 @@ function NavItem({ link, className, onClick }) {
 // Its own component on purpose: it reads the timer, which changes every second, so only this
 // little link draws again each second, not the whole frame.
 function FocusBadge() {
-  const { status, remainingMs } = useFocus();
+  const { timer, status, remainingMs } = useFocus();
   if (status === 'idle') return null;
-  const words = { running: 'Focus', paused: 'Paused', done: 'Focus done' }[status];
-  const label = status === 'done' ? 'Focus session finished. Open Today' : `${words}, ${formatClock(remainingMs)} left. Open Today`;
+  const isBreak = timer.mode === 'break';
+  const words = { running: isBreak ? 'Break' : 'Focus', paused: 'Paused', done: isBreak ? 'Break over' : 'Focus done' }[status];
   return (
-    <Link to="/today" className={`shell-focus ${status}`} aria-label={label}>
+    <Link to="/focus" state={{ inApp: true }} className={`shell-focus ${status}`}>
       <Icon name="focus" />
-      {words}
+      <span className="shell-focus-word">{words}</span>{' '}
       {status !== 'done' && <span className="shell-focus-time">{formatClock(remainingMs)}</span>}
+      <span className="visually-hidden">{status === 'done' ? '' : ' left'}. Open the focus screen</span>
     </Link>
   );
 }

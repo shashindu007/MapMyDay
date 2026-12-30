@@ -1,6 +1,7 @@
 /* MapMyDay · client/src/styles/course.css */
 /* The Today page: the Now panel, the punch card, the route map, any time, focus and spending. */
-/* UI-05 · docs/design/UI-05-today-as-a-course.md */
+/* And the focus screen (/focus). */
+/* UI-05, UI-11 · docs/design/UI-05-today-as-a-course.md, UI-11-focus-scene.md */
 
 .panel-title {
   margin: 0 0 var(--space-2);
@@ -80,6 +81,10 @@
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) 0 var(--space-2);
   font-size: 1.125rem;
+}
+
+.now-why {
+  flex-basis: 100%;
 }
 
 .now-panel .progress {
@@ -743,4 +748,217 @@
 .empty-map-text p {
   margin: 0 0 var(--space-5);
   font-size: 1.125rem;
+}
+
+/* ---------- The focus screen: components/focus/FocusScene.jsx ---------- */
+
+/* Focus time is water blue everywhere, so here the route and the main button are too. */
+.scene {
+  --primary: var(--water);
+  --primary-hover: color-mix(in srgb, var(--water) 82%, var(--text));
+  --focus: var(--water);
+  --contour: var(--water);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh; /* on a phone: without the browser's own bars */
+  padding: var(--space-5) var(--space-4);
+  overflow: hidden;
+  background: var(--water-soft);
+}
+
+.scene-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 46rem;
+  text-align: center;
+}
+
+.scene-body p {
+  margin: 0;
+}
+
+/* The halo of a printed map again: the contour lines never touch the letters. */
+.scene-kicker,
+.scene-title,
+.scene-goal-text,
+.scene-clock,
+.scene-note,
+.scene .page-note,
+.scene .focus-saved {
+  --halo: 0 0 4px var(--water-soft);
+  text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
+}
+
+.scene .page-note,
+.scene-note {
+  color: var(--text);
+}
+
+.scene-kicker {
+  color: var(--water);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.scene-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.scene-goal-text {
+  padding-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.scene .scene-clock {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(4.25rem, 19vw, 10rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.is-paused .scene-clock {
+  opacity: 0.65;
+}
+
+.scene-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.scene-note {
+  padding-top: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+/* Room at both ends for the two marks, which sit with their middle on the ends of the line. */
+.scene-route {
+  position: relative;
+  width: calc(100% - 4rem);
+  height: 8rem;
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.scene-route > svg:not(.scene-start, .scene-runner) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scene-route .leg-ahead,
+.scene-route .leg-behind {
+  fill: none;
+  stroke: var(--primary);
+  vector-effect: non-scaling-stroke;
+}
+
+.scene-start,
+.scene-goal,
+.scene-runner {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.scene-start {
+  left: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 4;
+}
+
+.scene-goal {
+  left: 100%;
+}
+
+.scene-runner {
+  width: 2rem;
+  height: 2.5rem;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(-50%, -100%);
+}
+
+.scene-runner circle {
+  fill: var(--text);
+  stroke: none;
+}
+
+/* The timer changes once a second. The transition joins the steps to one slow movement. */
+.scene-runner {
+  transition: left 1s linear, top 1s linear;
+}
+
+.scene-walked {
+  transition: clip-path 1s linear;
+}
+
+/* There, the runner stands on top of the mark, not in it. */
+.scene.is-done .scene-runner {
+  margin-top: -1.4rem;
+}
+
+/* The runner shows the progress. The bar is for screen readers, for a break, and for people who do not
+   want movement. */
+.scene-progress {
+  width: 100%;
+  max-width: 28rem;
+  margin: var(--space-5) 0 0;
+}
+
+.scene-progress .progress-fill {
+  background: var(--water);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene:not(.is-break) .scene-progress {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene:not(.is-done) .scene-route,
+  .scene-runner {
+    display: none;
+  }
+}
+
+/* A phone lying on its side has little height: the time and the buttons come first. */
+@media (max-height: 30rem) {
+  .scene {
+    padding-block: var(--space-3);
+  }
+
+  .scene .scene-clock {
+    font-size: 4.25rem;
+  }
+
+  .scene-route {
+    height: 4rem;
+  }
+
+  .scene-actions {
+    margin-top: var(--space-3);
+  }
 }

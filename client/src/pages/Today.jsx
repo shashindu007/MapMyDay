@@ -1,9 +1,9 @@
 // MapMyDay · client/src/pages/Today.jsx
 // The day as a course: what is on now, today's card, the route, any time, focus and spending.
-// Steps 3.7, 4.1, 5.3, UI-05 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
+// Steps 3.7, 4.1, 5.3, UI-05, UI-11 · Weeks 3, 4, 5 · docs/design/UI-05-today-as-a-course.md
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getTodaySpend } from '../api/wallet';
 import Button from '../components/common/Button';
 import Icon from '../components/common/Icon';
@@ -21,7 +21,7 @@ import useTodayItems from '../hooks/useTodayItems';
 import { buildCourse, minutesLeft, minutesUntil } from '../utils/course';
 import { countWords, formatDay, formatMinutes } from '../utils/dates';
 import { minutesToTime } from '../utils/dayItems';
-import { slotMinutes } from '../utils/focusTimer';
+import { slotOffer } from '../utils/focusTimer';
 import { DEFAULT_CURRENCY, formatMoney } from '../utils/money';
 import '../styles/course.css';
 
@@ -102,18 +102,29 @@ function ItemActions({ item, actions, children }) {
   );
 }
 
-// One press to focus on the slot that is on now, for the time it has left. Its own component: it
+// One press to focus on the slot that is on now, for the time on the button. Its own component: it
 // reads the timer, which changes every second, so only this button draws again.
 function FocusOnThis({ item, nowMinutes }) {
   const { status, start } = useFocus();
-  if (status !== 'idle' || item.kind !== 'slot') return null;
+  const navigate = useNavigate();
+  // Not while a timer runs. A finished one is no reason to hide the button: it is already saved.
+  if (status === 'running' || status === 'paused' || item.kind !== 'slot') return null;
+  const { minutes, left, extended } = slotOffer(item, nowMinutes);
+  const focus = () => {
+    start({ mode: 'bound', slotId: item.id, title: item.title, category: item.category, goal: '', minutes });
+    navigate('/focus', { state: { inApp: true } });
+  };
   return (
-    <Button
-      variant="secondary"
-      onClick={() => start({ mode: 'bound', slotId: item.id, title: item.title, category: item.category, goal: '', minutes: slotMinutes(item, nowMinutes) })}
-    >
-      <Icon name="focus" /> Focus on this
-    </Button>
+    <>
+      <Button variant="secondary" onClick={focus}>
+        <Icon name="focus" /> Focus on this ({formatMinutes(minutes)})
+      </Button>
+      {extended && (
+        <p className="page-note now-why">
+          Only {countWords(left, 'minute')} left here, so focus takes {minutes}.
+        </p>
+      )}
+    </>
   );
 }
 

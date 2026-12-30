@@ -60,7 +60,10 @@ export const routeBends = (count, seed) => {
 // One leg is this curve, in a box of 100 x 100: down from (from, 0) to (to, 100).
 export const legPath = (from, to) => `M${from} 0C${from} 50 ${to} 50 ${to} 100`;
 
-// The x on that curve at height part (0 to 1). The curve gives x and y for a step t, so find the t
+// The same curve lying on its side, for the focus screen: from (0, from) to (100, to).
+export const legAcross = (from, to) => `M0 ${from}C50 ${from} 50 ${to} 100 ${to}`;
+
+// The x on that curve at height part (0 to 1), or for legAcross the height at x. The curve gives x and y for a step t, so find the t
 // whose y is the wanted height by halving the range again and again.
 export const legX = (from, to, part) => {
   let low = 0;
